@@ -635,12 +635,120 @@ function loop(){requestAnimationFrame(loop);if(!net||!sim)return;
   if(S.run&&sim.ok&&net.n+net.m>0){const spf=Math.max(1,Math.round(NS/90));for(let i=0;i<spf;i++)step()}
   scope();if(++fr%8===0){if(net.phasor&&fr%24===0||!PH&&net.phasor)PH=phasor();if(!net.phasor)PH=null;dmm();table();status();draw()}}
 function save(){try{localStorage.setItem('nazon-lab-v1',JSON.stringify({parts:S.parts,wires:S.wires,probes:S.probes,ex:S.ex,uid}))}catch(e){}}
+window.__lab={S,PT,EX,term,meas,step,names,rebuild,loadEx,draw,fit,net:()=>net,sim:()=>sim,uid:()=>uid,setUid:v=>{uid=v}};
 window.claude?.hot?.snapshot?.(()=>({parts:S.parts,wires:S.wires,probes:S.probes,ex:S.ex,uid}));
-const start=d=>{let v=d&&d.parts?d:null;if(!v){try{v=JSON.parse(localStorage.getItem('nazon-lab-v1'))}catch(e){}}
+function validSave(v){if(!v||!Array.isArray(v.parts))return null;const n0=v.parts.length,w0=(v.wires||[]).length,fin=x=>typeof x==='number'&&isFinite(x);
+  v.parts=v.parts.filter(p=>p&&PT[p.t]&&fin(p.x)&&fin(p.y)&&[0,1,2,3].includes(p.r)&&p.v&&typeof p.v==='object'&&Object.values(p.v).every(x=>typeof x!=='number'||isFinite(x)));
+  v.wires=(v.wires||[]).filter(w=>w&&[w.x1,w.y1,w.x2,w.y2].every(fin));const d=n0-v.parts.length+w0-v.wires.length;
+  if(d)window.__labRepair=`Saved circuit had ${d} broken item${d>1?'s':''}; removed ${d>1?'them':'it'} and kept the rest.`;return v}
+const start0=d=>{let v=d&&d.parts?d:null;if(!v){try{v=JSON.parse(localStorage.getItem('nazon-lab-v1'))}catch(e){window.__labRepair='Saved circuit could not be read; started fresh.'}}v=validSave(v);
   if(v&&v.parts&&v.parts.length){S.parts=v.parts;S.wires=v.wires||[];S.probes=v.probes||{A:null,B:null};S.ex=v.ex||'';uid=v.uid||100;$('#exSel').value=S.ex;names();rebuild();fit();renderLesson();S.sel=EX[S.ex]?S.parts[EX[S.ex].sel]?.id:null}
   else{$('#exSel').value='sp';loadEx('sp')}props();status();loop()};
+const start=d=>{try{start0(d)}catch(e){let g=null;try{g=validSave(JSON.parse(localStorage.getItem('nazon-lab-good')))}catch(x){}window.__labRepair='The saved circuit crashed the Lab ('+e.message+'). '+(g&&g.parts.length?'Loaded the last good circuit instead.':'Loaded the first example instead.');
+  try{if(g&&g.parts.length){S.parts=g.parts;S.wires=g.wires;S.probes=g.probes||{A:null,B:null};S.ex=g.ex||'';uid=g.uid||200;names();rebuild();fit()}else loadEx('sp');props();status();loop()}catch(x){}}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<style>
+#docBtn{position:relative}#docBtn .bd{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#c0392b;color:#fff;font:700 12px/22px Inter,sans-serif;padding:0 6px;text-align:center}
+#docBtn .bd.ok{background:#1a7f37}
+#docPanel{border:2px solid var(--volt);margin-bottom:12px}
+#docPanel h2{font-size:clamp(22px,4vw,28px)}
+.dx{display:grid;gap:8px;margin:10px 0}
+.di{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:var(--bg);border-radius:12px;padding:10px 12px}
+.di .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px Archivo,sans-serif;color:#fff}
+.di.err .ic{background:#c0392b}.di.warn .ic{background:#d4880f}.di.info .ic{background:#1f6feb}.di.good .ic{background:#1a7f37}
+.di b{display:block}.di p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+#docBanner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fdecea;color:#7a1d14;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}
+#docBanner.warn{background:#fff4e0;color:#6b4400}
+@media (prefers-color-scheme:dark){#docBanner{background:#3a1512;color:#ffd7d2}#docBanner.warn{background:#3a2a0c;color:#ffe2a8}}
+</style>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),L=()=>window.__lab;
+const HKEY='nazon-lab-health',GKEY='nazon-lab-good';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let health=[];try{health=JSON.parse(localStorage.getItem(HKEY))||[]}catch(e){}
+const logH=(kind,msg)=>{health.unshift({t:new Date().toISOString(),kind,msg:String(msg).slice(0,300)});health=health.slice(0,20);try{localStorage.setItem(HKEY,JSON.stringify(health))}catch(e){}refresh()};
+addEventListener('error',e=>logH('crash',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));
+addEventListener('unhandledrejection',e=>logH('crash',e.reason&&e.reason.message||e.reason||'Promise error'));
+if(window.__labRepair)logH('repair',window.__labRepair);
+
+// ---------- circuit diagnosis ----------
+const eng=(v,u)=>{if(!isFinite(v))return'—';const a=Math.abs(v),P=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ']];for(const[f,s]of P)if(a>=f*.999)return(+(v/f).toPrecision(3))+' '+s+u;return(+(v*1e6).toPrecision(3))+' µ'+u};
+function diagnose(){const lab=L();if(!lab)return[];const{S,PT,term}=lab,net=lab.net(),sim=lab.sim(),out=[];
+  if(!S.parts.length){out.push({lv:'info',t:'The bench is empty',d:'Pick an example or place parts to start.'});return out}
+  const src=S.parts.filter(p=>['V','AC','I'].includes(p.t));
+  if(!src.length)out.push({lv:'info',t:'No source',d:'Nothing powers this circuit. Add a DC source, AC source or current source.'});
+  if(net&&net.warn)out.push({lv:'info',t:'No ground symbol',d:net.warn+' Placing a ground makes every reading clear.'});
+  if(sim&&!sim.ok)out.push({lv:'err',t:'The circuit cannot be solved',d:sim.err||'Usually a source shorted by a wire, a loop made only of voltage sources, or two sources in parallel. Remove the wire or source, or add a resistor.'});
+  // unconnected ends
+  if(net&&net.deg){const k=(x,y)=>x+','+y;S.parts.forEach(p=>{const loose=term(p).filter(([x,y])=>(net.deg[k(x,y)]||0)<=1);if(loose.length)out.push({lv:'warn',t:`${p.nm||PT[p.t].n} has ${loose.length===2&&p.t!=='GND'?'both ends':'an end'} not connected`,d:p.t==='GND'?'Join the ground to the circuit with a wire.':'A part with a loose end carries no current. Draw a wire to its terminal dot.',id:p.id})})}
+  if(!net||!sim||!sim.ok)return out;
+  const ac=!!net.freq;
+  for(const p of S.parts){const m=lab.meas(p);if(!m)continue;const V=Math.abs(ac?m.vrms:m.v),I=Math.abs(ac?m.irms:m.i),P=Math.abs(ac?m.pavg:m.v*m.i),nm=p.nm||PT[p.t].n;
+    if((p.t==='V'||p.t==='AC')&&I>20)out.push({lv:'err',t:`Short circuit on ${nm}`,d:`${eng(I,'A')} flows from the source. Something connects its two terminals with almost no resistance. A real fuse or breaker would blow.`,id:p.id});
+    else if((p.t==='V'||p.t==='AC')&&I>5)out.push({lv:'warn',t:`High current from ${nm}`,d:`${eng(I,'A')}. Check that the wire sizes and the source can deliver this.`,id:p.id});
+    if(p.t==='AM'&&I>10)out.push({lv:'err',t:`${nm} looks connected across the supply`,d:'An ammeter has almost no resistance, so it must go in series with the part, never across it.',id:p.id});
+    if(p.t==='I'&&V>1000)out.push({lv:'err',t:`${nm} has nowhere to push its current`,d:`It is forcing ${eng(V,'V')} across itself. Give the current a path, for example a resistor across it.`,id:p.id});
+    if(p.t==='R'&&P>0.25){const rate=[.5,1,2,5,10,25,50,100].find(r=>r>=P*2)||100;out.push({lv:lab.EX[S.ex]?'info':P>5?'err':'warn',t:`${nm} gets hot: ${eng(P,'W')}`,d:(lab.EX[S.ex]?'Fine for this exercise, but in a real build ':'')+`a standard ¼ W resistor would burn. Use a ${rate} W power resistor, or a bigger resistance.`,id:p.id})}
+    if(p.t==='LAMP'){const Vr=p.v.Vr;if(V>Vr*1.1)out.push({lv:'err',t:`${nm} will burn out`,d:`It sees ${eng(V,'V')} but is rated ${Vr} V. Lower the supply or add a series resistor.`,id:p.id});else if(src.length&&V<Vr*.5&&V>0.01)out.push({lv:'info',t:`${nm} is dim`,d:`Only ${eng(V,'V')} of its rated ${Vr} V.`,id:p.id})}
+    if(p.t==='D'&&I>1)out.push({lv:'warn',t:`${nm} carries ${eng(I,'A')}`,d:'A 1N4007 is rated 1 A. Use a bigger diode or limit the current.',id:p.id});
+  }
+  return out}
+
+// ---------- self-test of the solver ----------
+function runSteps(lab,tEnd,max){let k=0;const sim=lab.sim();while(lab.sim().t<tEnd&&k<max){lab.step();k++}for(let i=0;i<3;i++)lab.step();return k}
+function selfTest(){const lab=L();if(!lab)return[{ok:false,n:'Circuit bench not loaded'}];const{S}=lab;
+  const keep=JSON.stringify({parts:S.parts,wires:S.wires,probes:S.probes,ex:S.ex,uid:lab.uid()}),res=[];
+  const setC=(parts,wires)=>{S.parts=parts.map(([t,x,y,r,v],i)=>({id:900+i,t,x,y,r,v:Object.assign({},lab.PT[t].d,v)}));S.wires=wires.map(([x1,y1,x2,y2])=>({x1,y1,x2,y2}));S.probes={A:null,B:null};lab.names();lab.rebuild()};
+  const T=(n,exp,fn,unit)=>{try{const v=fn();const ok=isFinite(v)&&Math.abs(v-exp)<=Math.abs(exp)*.01+1e-6;res.push({ok,n,d:`expected ${exp} ${unit}, got ${isFinite(v)?(+v.toPrecision(4)):'nothing'} ${unit}`})}catch(e){res.push({ok:false,n,d:'crashed: '+e.message})}};
+  try{
+    T('Voltage divider: 12 V across 1 kΩ and 2 kΩ',8,()=>{setC([['V',0,0,1,{V:12}],['R',0,0,0,{R:1000}],['R',2,0,1,{R:2000}],['GND',0,2,0,{}]],[[0,2,2,2]]);runSteps(lab,0,5);return Math.abs(lab.meas(S.parts[2]).v)},'V');
+    T('Series and parallel example: battery current',4.70,()=>{lab.loadEx('sp');runSteps(lab,0,5);return +Math.abs(lab.meas(S.parts.find(p=>p.t==='V')).i).toFixed(2)},'A');
+    T('RC charging: 10 V, 1 kΩ, 1 µF after 5 time constants',9.93,()=>{setC([['V',0,0,1,{V:10}],['R',0,0,0,{R:1000}],['C',2,0,1,{C:1e-6}],['GND',0,2,0,{}]],[[0,2,2,2]]);lab.sim().h=5e-6;runSteps(lab,5e-3,20000);return +Math.abs(lab.meas(S.parts[2]).v).toFixed(2)},'V');
+    T('Ohm\'s law with a current source: 10 mA into 470 Ω',4.7,()=>{setC([['I',0,0,1,{I:.01}],['R',2,0,1,{R:470}],['GND',0,2,0,{}]],[[0,0,2,0],[0,2,2,2]]);runSteps(lab,0,5);return +Math.abs(lab.meas(S.parts[1]).v).toFixed(3)},'V');
+  }finally{const k=JSON.parse(keep);S.parts=k.parts;S.wires=k.wires;S.probes=k.probes;S.ex=k.ex;lab.setUid(k.uid);lab.names();lab.rebuild();lab.draw()}
+  const bad=res.filter(r=>!r.ok);if(bad.length)logH('selftest',bad.length+' reference circuit(s) failed: '+bad.map(b=>b.n).join('; '));return res}
+
+// ---------- last good circuit ----------
+let issues=[],lastGood=0;
+function keepGood(){const lab=L();if(!lab)return;const sim=lab.sim();if(!sim||!sim.ok||!lab.S.parts.length||issues.some(i=>i.lv==='err'))return;if(Date.now()-lastGood<5000)return;lastGood=Date.now();
+  try{localStorage.setItem(GKEY,JSON.stringify({parts:lab.S.parts,wires:lab.S.wires,probes:lab.S.probes,ex:lab.S.ex,uid:lab.uid(),at:new Date().toISOString()}))}catch(e){}}
+function restoreGood(){const lab=L();let g=null;try{g=JSON.parse(localStorage.getItem(GKEY))}catch(e){}if(!g||!g.parts){alert('No good circuit has been kept yet.');return}
+  const{S}=lab;S.parts=g.parts;S.wires=g.wires||[];S.probes=g.probes||{A:null,B:null};S.ex=g.ex||'';lab.setUid(g.uid||200);lab.names();lab.rebuild();lab.fit();lab.draw();logH('repair','Restored the last good circuit from '+new Date(g.at).toLocaleString());render()}
+
+// ---------- UI ----------
+const ICON={err:'!',warn:'!',info:'i',good:'✓'};
+function item(lv,t,d,extra){return `<div class="di ${lv}"><span class="ic">${ICON[lv]}</span><div><b>${esc(t)}</b><p>${d}</p></div>${extra||'<span></span>'}</div>`}
+let lastTest=null;
+function render(){const p=$('#docPanel');if(!p||p.hidden)return;
+  const circ=issues.length?issues.map(i=>item(i.lv,i.t,esc(i.d),i.id?`<button data-show="${i.id}">Show</button>`:'')).join(''):item('good','No problems found','The circuit on the bench is safe and solvable.');
+  const hl=health.length?health.slice(0,8).map(h=>item(h.kind==='crash'?'err':h.kind==='selftest'?'warn':'info',h.kind==='crash'?'Something broke':h.kind==='repair'?'Repaired':'Self-test',esc(h.msg)+`<br><span style="font-size:12px">${new Date(h.t).toLocaleString()}</span>`)).join(''):item('good','No crashes recorded','The Lab has run without errors on this device.');
+  const tst=lastTest?lastTest.map(r=>item(r.ok?'good':'err',r.n,esc(r.d))).join(''):'<p class="note">Runs reference circuits with known answers to prove the solver still calculates correctly.</p>';
+  p.innerHTML=`<h2>Lab Doctor</h2><p class="note" style="margin:4px 0 0">Watches your circuit and the Lab itself, explains every problem and helps you fix it.</p>
+  <h3 style="margin-top:14px">Your circuit</h3><div class="dx">${circ}</div>
+  <h3 style="margin-top:14px">Solver self-test</h3><div class="dx">${tst}</div><div class="bar"><button id="docTest">Run self-test</button></div>
+  <h3 style="margin-top:14px">Lab health</h3><div class="dx">${hl}</div><div class="bar"><button id="docGood">Restore last good circuit</button><button id="docClr">Clear health log</button><button id="docClose">Close</button></div>`}
+function badge(){const b=$('#docBtn .bd');if(!b)return;const e=issues.filter(i=>i.lv==='err').length,w=issues.filter(i=>i.lv==='warn').length,c=health.filter(h=>h.kind==='crash'&&Date.now()-new Date(h.t)<864e5).length,n=e+w+c;
+  b.textContent=n?n:'✓';b.classList.toggle('ok',!n);
+  const ban=$('#docBanner');if(ban){const top=issues.find(i=>i.lv==='err')||issues.find(i=>i.lv==='warn');ban.hidden=!top;if(top){ban.className=top.lv==='err'?'':'warn';ban.querySelector('span').textContent='Lab Doctor: '+top.t+(e+w>1?` (+${e+w-1} more)`:'')}}}
+function refresh(){badge();render()}
+function tick(){const lab=L();if(!lab)return;try{issues=diagnose()}catch(e){issues=[];logH('crash','Doctor: '+e.message)}keepGood();refresh()}
+function open(){$('#docPanel').hidden=false;render();$('#docPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+function init(){const nav=$('#deptNav');if(!nav){setTimeout(init,200);return}
+  nav.insertAdjacentHTML('beforeend','<button id="docBtn">Lab Doctor<small>checks and repairs</small><span class="bd ok">✓</span></button>');
+  nav.insertAdjacentHTML('afterend','<div class="card" id="docPanel" hidden></div>');
+  $('#pgCircuit').insertAdjacentHTML('afterbegin','<div id="docBanner" hidden><span></span><button id="docOpen">Open Lab Doctor</button></div>');
+  $('#docBtn').onclick=e=>{e.stopPropagation();const p=$('#docPanel');p.hidden?open():(p.hidden=true)};
+  $('#docOpen').onclick=open;
+  $('#docPanel').addEventListener('click',e=>{const t=e.target;if(t.id==='docTest'){t.textContent='Testing…';setTimeout(()=>{lastTest=selfTest();render()},30)}
+    if(t.id==='docGood')restoreGood();if(t.id==='docClr'){health=[];try{localStorage.removeItem(HKEY)}catch(x){}refresh()}if(t.id==='docClose')$('#docPanel').hidden=true;
+    if(t.dataset.show){const lab=L();lab.S.sel=+t.dataset.show;lab.draw();const b=document.querySelector('#deptNav [data-d=circuit]');b&&b.click();$('#sch').scrollIntoView({behavior:'smooth',block:'center'})}});
+  setInterval(tick,1000);tick()}
+init();
+})();
+</script>
+
 </body>
 </html>
