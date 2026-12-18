@@ -865,5 +865,126 @@ window.__lessons={LESSONS,start,goto:k=>goto(k),state:()=>run,exit};
 })();
 </script>
 
+<style>
+#pgSec .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#pgSec .ck{display:grid;gap:8px}
+#pgSec .ci{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:var(--bg);border-radius:12px;padding:10px 12px}
+#pgSec .ci select{min-height:36px;font-size:13px;padding:4px 8px}
+#pgSec .ci b{display:block}#pgSec .ci p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+#pgSec .st-ok{border-left:5px solid #1a7f37}#pgSec .st-bad{border-left:5px solid #c0392b}#pgSec .st-part{border-left:5px solid #d4880f}#pgSec .st-na{opacity:.6}
+#pgSec .score{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}#pgSec .score div{background:var(--bg);border-radius:10px;padding:8px 12px}#pgSec .score b{font:800 22px Archivo,sans-serif;display:block}
+#pgSec table input,#pgSec table select{min-height:34px;font-size:13px;padding:2px 6px}
+#pgSec .hit{background:rgba(255,196,0,.25)}
+.ho h3{margin-top:14px}.ho li{margin:4px 0}
+@media print{body *{visibility:hidden}#hoOut,#hoOut *{visibility:visible}#hoOut{position:absolute;left:0;top:0;width:100%}}
+</style>
+<div id="pgSec" hidden><div class="card">
+<h2 style="font-size:clamp(22px,4vw,30px)">Security department</h2>
+<p class="note" style="margin:4px 0 0">Protecting what NAZON builds and installs. Defence only: test systems you own or are hired to protect, never someone else's.</p>
+<div class="tabs" id="scTabs"><button data-t="apps" aria-pressed="true">App audit</button><button data-t="guess">Password strength</button><button data-t="fw">Firewall rules</button><button data-t="ho">Client handover</button></div>
+<div id="scBody"></div>
+</div></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='nazon-lab-sec-v1';let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+// ---------------- App audit ----------------
+const CHECKS=[
+['rls','Every table has Row Level Security on','The public key in your web page is meant to be seen. Row Level Security is what stops it reading or changing tables. One table without it is open to anyone.'],
+['svc','No service_role key or password in the page or on GitHub','The service_role key skips all security. It belongs only on a server. Search your repo for "service_role", "secret" and "password".'],
+['adm','Admin functions cannot be called by the public','Functions that delete data, make PINs or close contests must have EXECUTE revoked from anon and authenticated.'],
+['pin','PINs and passwords are long, random and stored hashed','Use 8 or more random characters, store only a salted hash, never the PIN itself.'],
+['val','The server checks every input','Never trust the browser. The database or server must check lengths, formats and limits, because anyone can call your API directly.'],
+['rate','Guessing is slowed down or noticed','Count failed codes and PINs. Block or alert when there are too many in a short time.'],
+['pii','Personal data is kept to a minimum','Only collect what you need (for example the phone number). Public pages show names, never phone numbers.'],
+['https','The site uses HTTPS only','GitHub Pages and Supabase use HTTPS. Never load scripts over http.'],
+['dep','Libraries come from trusted places with fixed versions','Load libraries from a known CDN with an exact version number, not "latest".'],
+['bak','There is a backup and a way back','Export data regularly. Know how to restore it before you need to.'],
+['err','Errors do not leak secrets','Show short error codes to users. Keep details in the server logs.'],
+['upd','Someone checks security every month','Run the Supabase security advisor, review new tables and functions, and rotate PINs when staff leave.']];
+const ST={ok:'Done',part:'Partly',bad:'Not yet',na:'Not used','':'Not checked'};
+const PRE={'Tap to Win':{rls:['ok','All 10 tables have RLS on with no policies, so the public key cannot touch them directly (checked 18 Dec 2026).'],adm:['ok','17 admin functions, including start_new_contest and add_owner_pin, are blocked for the public. 11 game functions are public by design.'],pin:['ok','Owner and staff PINs are 8 random characters (about 1 trillion combinations), stored as salted SHA-256 hashes.'],val:['ok','Scores are checked: hits ≤ shots, 500 points per hit, a cap, and one game per 15 seconds. Phone numbers and names are checked.'],pii:['ok','The public leaderboard shows names only. Phone numbers appear only on the owner dashboard, behind the owner PIN.'],rate:['part','Codes are 6 random characters, so guessing one is about 1 in 5 million a try, but failed tries are not counted or blocked yet.'],https:['ok','Supabase and GitHub Pages use HTTPS.'],upd:['part','Two internal functions (norm_phone, rand_code) need a fixed search path. Small fix.'],svc:['',''],dep:['',''],bak:['',''],err:['','']}};
+if(!D.apps){D.apps={};for(const[k,v]of Object.entries(PRE)){D.apps[k]={};for(const[c,[s,n]]of Object.entries(v))D.apps[k][c]={s,n}}D.app='Tap to Win';for(const a of['FirstLink Register','Campus Mall','Lexmat website'])D.apps[a]={};save()}
+function apps(){const a=D.apps[D.app]||{},vals=CHECKS.map(c=>(a[c[0]]||{}).s||''),used=vals.filter(v=>v!=='na'),pts=used.reduce((s,v)=>s+(v==='ok'?1:v==='part'?.5:0),0),pct=used.length?Math.round(pts/used.length*100):0;
+  return `<div class="bar"><label class="note" style="display:flex;gap:6px;align-items:center">App<select id="apSel">${Object.keys(D.apps).map(k=>`<option ${k===D.app?'selected':''}>${esc(k)}</option>`).join('')}</select></label><button id="apAdd">Add an app</button><button id="apPrint">Print</button></div>
+  <div class="score"><div><b>${pct}%</b><span class="note">security score</span></div><div><b>${vals.filter(v=>v==='bad').length}</b><span class="note">not yet done</span></div><div><b>${vals.filter(v=>!v).length}</b><span class="note">not checked</span></div></div>
+  <div class="ck">${CHECKS.map(([k,t,d])=>{const v=a[k]||{};return `<div class="ci st-${v.s||'x'}"><select data-ck="${k}" aria-label="Status">${Object.entries(ST).map(([s,l])=>`<option value="${s}" ${s===(v.s||'')?'selected':''}>${l}</option>`).join('')}</select><div><b>${t}</b><p>${d}</p><input data-cn="${k}" value="${esc(v.n||'')}" placeholder="Notes: what you found or did" style="margin-top:6px;min-height:34px;font-size:14px"></div></div>`}).join('')}</div>`}
+// ---------------- Password strength ----------------
+const G={set:'32',len:8,rate:10,lock:0};
+const SETS={'10':'Digits only (0–9)','26':'Lower-case letters','32':'NAZON code letters (no 0/O, 1/I)','36':'Letters and digits','62':'Upper, lower and digits','94':'Everything on the keyboard'};
+function human(s){if(!isFinite(s))return'forever';const u=[[31557600*1e9,'billion years'],[31557600*1e6,'million years'],[31557600*1e3,'thousand years'],[31557600,'years'],[2592000,'months'],[86400,'days'],[3600,'hours'],[60,'minutes'],[1,'seconds']];for(const[f,n]of u)if(s>=f)return(+(s/f).toPrecision(2)).toLocaleString('en-GB')+' '+n;return'under a second'}
+function guess(){const N=Math.pow(+G.set,G.len),eff=G.lock?Math.min(G.rate,G.lock/3600):G.rate,t=N/2/eff;
+  return `<p class="note">How long would someone need to guess a PIN or code by trying over the internet? Half the combinations, on average.</p>
+  <div class="ctl"><label>Characters<select data-g="set">${Object.entries(SETS).map(([k,v])=>`<option value="${k}" ${k===G.set?'selected':''}>${v}</option>`).join('')}</select></label><label>Length<input data-g="len" type="number" min="1" max="20" value="${G.len}"></label><label>Guesses a second<input data-g="rate" type="number" min="0.01" step="any" value="${G.rate}"></label><label>Lockout: max tries an hour (0 = none)<input data-g="lock" type="number" min="0" value="${G.lock}"></label></div>
+  <div class="res"><div><b>${N.toExponential(2).replace('e+','×10^')}</b><span>combinations</span></div><div><b>${human(t)}</b><span>to guess on average</span></div><div><b class="${t>31557600*100?'ok':t<86400*30?'bad':''}">${t>31557600*100?'Strong':t<86400*30?'Weak':'Fair'}</b><span>verdict</span></div></div>
+  <table style="margin-top:12px"><thead><tr><th>Example</th><th>Combinations</th><th>At 10 guesses a second</th><th>With 20 tries an hour</th></tr></thead><tbody>${[['4-digit PIN',10,4],['6-digit PIN',10,6],['Tap to Win receipt code (6)',32,6],['Tap to Win staff PIN (8)',32,8],['8 random lower-case letters',26,8],['12 characters, mixed',62,12]].map(([n,s,l])=>{const N=Math.pow(s,l);return`<tr><td>${n}</td><td>${N.toExponential(1).replace('e+','×10^')}</td><td>${human(N/20)}</td><td>${human(N/2/(20/3600))}</td></tr>`}).join('')}</tbody></table>
+  <p class="note">Length matters more than anything. A lockout turns even a short PIN into years. Real attackers also try common passwords first, so never use names, birthdays or 1234.</p>`}
+// ---------------- Firewall rules ----------------
+const FW0={rules:[['allow','tcp','LAN','NVR','80'],['allow','tcp','LAN','NVR','443'],['deny','any','WAN','NVR','any'],['allow','tcp','WAN','Router','443'],['allow','any','LAN','WAN','any'],['deny','any','any','any','any']],pk:['tcp','WAN','NVR','80']};
+if(!D.fw)D.fw=JSON.parse(JSON.stringify(FW0));
+const ZONES=['LAN','WAN','NVR','Router','Guest','IoT','any'],PROTO=['tcp','udp','icmp','any'];
+const mt=(r,v)=>r==='any'||r===v||(r.includes('-')&&+v>=+r.split('-')[0]&&+v<=+r.split('-')[1]);
+function fwHit(){const[pr,src,dst,port]=D.fw.pk;return D.fw.rules.findIndex(([a,p,s,d,po])=>mt(p,pr)&&mt(s,src)&&mt(d,dst)&&(po==='any'||pr==='icmp'||mt(po,port)))}
+function fw(){const h=fwHit(),r=D.fw.rules[h],sel=(k,arr,v,i)=>`<select data-fw="${i}" data-k="${k}">${arr.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+  return `<p class="note">A firewall checks rules from the top and uses the first one that matches. Anything that matches no rule should be blocked. Example: a home with a CCTV recorder (NVR) that must never be reachable from the internet (WAN).</p>
+  <table class="stack"><thead><tr><th>#</th><th>Action</th><th>Protocol</th><th>From</th><th>To</th><th>Port</th><th></th></tr></thead><tbody>${D.fw.rules.map(([a,p,s,d,po],i)=>`<tr class="${i===h?'hit':''}"><td>${i+1}</td><td>${sel(0,['allow','deny'],a,i)}</td><td>${sel(1,PROTO,p,i)}</td><td>${sel(2,ZONES,s,i)}</td><td>${sel(3,ZONES,d,i)}</td><td><input data-fw="${i}" data-k="4" value="${esc(po)}" style="width:80px"></td><td><button data-up="${i}" aria-label="Move up">↑</button> <button data-rm="${i}" aria-label="Remove">×</button></td></tr>`).join('')}</tbody></table>
+  <div class="bar" style="margin-top:8px"><button id="fwAdd">Add rule</button><button id="fwReset">Reset example</button></div>
+  <h3 style="margin-top:14px">Test a packet</h3><div class="ctl"><label>Protocol<select data-pk="0">${PROTO.slice(0,3).map(x=>`<option ${x===D.fw.pk[0]?'selected':''}>${x}</option>`).join('')}</select></label><label>From<select data-pk="1">${ZONES.slice(0,6).map(x=>`<option ${x===D.fw.pk[1]?'selected':''}>${x}</option>`).join('')}</select></label><label>To<select data-pk="2">${ZONES.slice(0,6).map(x=>`<option ${x===D.fw.pk[2]?'selected':''}>${x}</option>`).join('')}</select></label><label>Port<input data-pk="3" value="${esc(D.fw.pk[3])}"></label></div>
+  <div class="res"><div><b class="${!r||r[0]==='deny'?'bad':'ok'}">${!r?'Blocked':r[0]==='allow'?'Allowed':'Blocked'}</b><span>${r?'by rule '+(h+1):'no rule matched, so the default is to block'}</span></div></div>
+  <p class="note">Try it: test WAN → NVR port 80: blocked. Now add a rule <i>allow any from WAN to any</i> and move it to the top. Test again: the recorder is open to the whole internet. That is why rule order matters, and why a broad allow rule must never sit above your deny rules. Common ports: 80 web, 443 secure web, 554 camera video (RTSP), 22 remote login, 53 DNS.</p>`}
+// ---------------- Client handover ----------------
+const HO0={client:'',site:'',date:new Date().toISOString().slice(0,10),dev:{nvr:true,router:true,wifi:true,inv:false,gate:false,alarm:false,cams:4},ret:30};
+if(!D.ho)D.ho=JSON.parse(JSON.stringify(HO0));
+const DEV=[['nvr','CCTV recorder (NVR) and cameras'],['router','Internet router'],['wifi','Wi-Fi access point'],['inv','Solar inverter with Wi-Fi monitoring'],['gate','Gate motor with app or remote'],['alarm','Alarm or electric fence with app']];
+function ho(){const h=D.ho,d=h.dev;
+  const items=[['General',['Every default password changed to a unique strong one (12+ characters).','Passwords handed to the client in a sealed note or their password manager. NAZON keeps no copy unless the client asks in writing.','Each device updated to the latest firmware on the date below.','Date and time set correctly on every device, so recordings are evidence.']],
+    d.router&&['Router',['Admin login changed and remote admin from the internet turned off.','UPnP turned off, so devices cannot open holes in the firewall by themselves.','No port forwarding to the recorder or cameras.','Guest network for visitors, separate from the home devices.']],
+    d.wifi&&['Wi-Fi',['WPA2 or WPA3 security, never WEP or open.','Wi-Fi password of 12+ characters, not the phone number or house name.','WPS button feature turned off.']],
+    d.nvr&&['CCTV',[`${d.cams||0} cameras connected to the recorder's own ports or a separate camera network, not the main Wi-Fi.`,'Remote viewing through the maker\'s official app only, with two-step login if available.',`Recording kept for ${h.ret} days, overwriting the oldest.`,'Camera views checked: no neighbour\'s private areas, bathrooms or bedrooms.','Recorder placed out of sight or locked, so a thief cannot take the evidence.']],
+    d.inv&&['Solar inverter',['Monitoring dongle on the guest or device network.','Monitoring app account in the client\'s name and email.']],
+    d.gate&&['Gate motor',['Remotes counted and recorded; lost remotes deleted from the motor memory.','App access, if any, in the client\'s name.']],
+    d.alarm&&['Alarm and fence',['Installer code changed; user codes set by the client.','Armed response or alert numbers tested.']]].filter(Boolean);
+  return `<p class="note">Fill this in on site, tick each item with the client, print it and both sign. It proves the installation was handed over securely.</p>
+  <div class="ctl"><label>Client<input data-h="client" value="${esc(h.client)}"></label><label>Site<input data-h="site" value="${esc(h.site)}"></label><label>Date<input data-h="date" type="date" value="${esc(h.date)}"></label><label>Number of cameras<input data-hd="cams" type="number" min="0" value="${d.cams}"></label><label>Recording kept (days)<input data-h="ret" type="number" min="1" value="${h.ret}"></label></div>
+  <div class="chips" style="margin-top:8px">${DEV.map(([k,t])=>`<button data-dv="${k}" aria-pressed="${!!d[k]}">${t}</button>`).join('')}</div>
+  <div class="bar"><button id="hoPrint">Print handover sheet</button></div>
+  <div id="hoOut" class="card ho" style="margin-top:10px"><h2 style="font-size:22px">NAZON Engineering &amp; Technical Services</h2><p style="margin:2px 0 0"><b>Security handover</b> · ${esc(h.client||'Client')} · ${esc(h.site||'Site')} · ${esc(h.date)}</p>
+  ${items.map(([t,l])=>`<h3>${t}</h3><ul>${l.map(x=>`<li>☐ ${esc(x)}</li>`).join('')}</ul>`).join('')}
+  <p style="margin-top:24px">Installer: ______________________ &nbsp; Client: ______________________</p></div>`}
+// ---------------- wiring ----------------
+let tab='apps';
+function draw(){$('#scBody').innerHTML=tab==='apps'?apps():tab==='guess'?guess():tab==='fw'?fw():ho();for(const b of document.querySelectorAll('#scTabs button'))b.setAttribute('aria-pressed',b.dataset.t===tab)}
+function wire(){const body=$('#scBody');
+  $('#scTabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;draw()}};
+  body.addEventListener('change',e=>{const t=e.target;
+    if(t.id==='apSel'){D.app=t.value;save();draw();return}
+    if(t.dataset.ck){const a=D.apps[D.app];a[t.dataset.ck]=Object.assign(a[t.dataset.ck]||{},{s:t.value});save();draw();return}
+    if(t.dataset.cn){const a=D.apps[D.app];a[t.dataset.cn]=Object.assign(a[t.dataset.cn]||{},{n:t.value});save();return}
+    if(t.dataset.g){G[t.dataset.g]=t.dataset.g==='set'?t.value:Math.max(+t.min||0,+t.value||0);draw();return}
+    if(t.dataset.fw!=null){D.fw.rules[+t.dataset.fw][+t.dataset.k]=t.value.trim()||'any';save();draw();return}
+    if(t.dataset.pk!=null){D.fw.pk[+t.dataset.pk]=t.value.trim();save();draw();return}
+    if(t.dataset.h){D.ho[t.dataset.h]=t.dataset.h==='ret'?+t.value||30:t.value;save();draw();return}
+    if(t.dataset.hd){D.ho.dev[t.dataset.hd]=+t.value||0;save();draw();return}});
+  body.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.id==='apAdd'){const n=prompt('App name');if(n&&n.trim()){D.apps[n.trim()]={};D.app=n.trim();save();draw()}}
+    if(t.id==='apPrint'){const w=window.open('','_blank');if(!w)return;const a=D.apps[D.app];w.document.write(`<title>${esc(D.app)} security audit</title><body style="font:14px Arial;padding:24px"><h2>NAZON security audit: ${esc(D.app)}</h2><p>${new Date().toLocaleDateString()}</p><table border="1" cellpadding="6" style="border-collapse:collapse">${CHECKS.map(([k,tt])=>`<tr><td>${tt}</td><td>${ST[(a[k]||{}).s||'']}</td><td>${esc((a[k]||{}).n||'')}</td></tr>`).join('')}</table></body>`);w.document.close();w.print()}
+    if(t.dataset.rm!=null){D.fw.rules.splice(+t.dataset.rm,1);save();draw()}
+    if(t.dataset.up!=null){const i=+t.dataset.up;if(i>0){const r=D.fw.rules;[r[i-1],r[i]]=[r[i],r[i-1]];save();draw()}}
+    if(t.id==='fwAdd'){D.fw.rules.splice(D.fw.rules.length-1,0,['allow','tcp','LAN','any','80']);save();draw()}
+    if(t.id==='fwReset'){D.fw=JSON.parse(JSON.stringify(FW0));save();draw()}
+    if(t.dataset.dv){D.ho.dev[t.dataset.dv]=!D.ho.dev[t.dataset.dv];save();draw()}
+    if(t.id==='hoPrint')print()});
+}
+function init(){const nav=$('#deptNav');if(!nav){setTimeout(init,200);return}
+  const lk=nav.querySelector('[data-d=link]');lk.insertAdjacentHTML('afterend','<button data-d="sec" aria-pressed="false">Security<small>defend our systems</small></button>');
+  document.querySelector('#pgSoon').insertAdjacentElement('beforebegin',$('#pgSec'));
+  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;$('#pgSec').hidden=b.dataset.d!=='sec';if(b.dataset.d==='sec'){for(const x of nav.querySelectorAll('[data-d]'))x.setAttribute('aria-pressed',x===b);['#pgCircuit','#pgLib','#pgLink','#pgSoon','#pgLearn'].forEach(s=>{const el=$(s);if(el)el.hidden=true});draw()}});
+  wire();try{if(localStorage.getItem('nazon-lab-dept')==='sec')nav.querySelector('[data-d=sec]').click()}catch(e){}}
+init();
+})();
+</script>
+
 </body>
 </html>
