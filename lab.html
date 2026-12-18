@@ -635,7 +635,7 @@ function loop(){requestAnimationFrame(loop);if(!net||!sim)return;
   if(S.run&&sim.ok&&net.n+net.m>0){const spf=Math.max(1,Math.round(NS/90));for(let i=0;i<spf;i++)step()}
   scope();if(++fr%8===0){if(net.phasor&&fr%24===0||!PH&&net.phasor)PH=phasor();if(!net.phasor)PH=null;dmm();table();status();draw()}}
 function save(){try{localStorage.setItem('nazon-lab-v1',JSON.stringify({parts:S.parts,wires:S.wires,probes:S.probes,ex:S.ex,uid}))}catch(e){}}
-window.__lab={S,PT,EX,term,meas,step,names,rebuild,loadEx,draw,fit,net:()=>net,sim:()=>sim,uid:()=>uid,setUid:v=>{uid=v}};
+window.__lab={S,PT,EX,term,meas,step,names,rebuild,loadEx,draw,fit,props:()=>{$('#props').dataset.k='';props();dmm()},net:()=>net,sim:()=>sim,uid:()=>uid,setUid:v=>{uid=v}};
 window.claude?.hot?.snapshot?.(()=>({parts:S.parts,wires:S.wires,probes:S.probes,ex:S.ex,uid}));
 function validSave(v){if(!v||!Array.isArray(v.parts))return null;const n0=v.parts.length,w0=(v.wires||[]).length,fin=x=>typeof x==='number'&&isFinite(x);
   v.parts=v.parts.filter(p=>p&&PT[p.t]&&fin(p.x)&&fin(p.y)&&[0,1,2,3].includes(p.r)&&p.v&&typeof p.v==='object'&&Object.values(p.v).every(x=>typeof x!=='number'||isFinite(x)));
@@ -691,7 +691,7 @@ function diagnose(){const lab=L();if(!lab)return[];const{S,PT,term}=lab,net=lab.
     else if((p.t==='V'||p.t==='AC')&&I>5)out.push({lv:'warn',t:`High current from ${nm}`,d:`${eng(I,'A')}. Check that the wire sizes and the source can deliver this.`,id:p.id});
     if(p.t==='AM'&&I>10)out.push({lv:'err',t:`${nm} looks connected across the supply`,d:'An ammeter has almost no resistance, so it must go in series with the part, never across it.',id:p.id});
     if(p.t==='I'&&V>1000)out.push({lv:'err',t:`${nm} has nowhere to push its current`,d:`It is forcing ${eng(V,'V')} across itself. Give the current a path, for example a resistor across it.`,id:p.id});
-    if(p.t==='R'&&P>0.25){const rate=[.5,1,2,5,10,25,50,100].find(r=>r>=P*2)||100;out.push({lv:lab.EX[S.ex]?'info':P>5?'err':'warn',t:`${nm} gets hot: ${eng(P,'W')}`,d:(lab.EX[S.ex]?'Fine for this exercise, but in a real build ':'')+`a standard ¼ W resistor would burn. Use a ${rate} W power resistor, or a bigger resistance.`,id:p.id})}
+    if(p.t==='R'&&P>0.25){const rate=[.5,1,2,5,10,25,50,100].find(r=>r>=P*2)||100;out.push({lv:(lab.EX[S.ex]||S.ex==='lesson')?'info':P>5?'err':'warn',t:`${nm} gets hot: ${eng(P,'W')}`,d:((lab.EX[S.ex]||S.ex==='lesson')?'Fine for this exercise, but in a real build ':'')+`a standard ¼ W resistor would burn. Use a ${rate} W power resistor, or a bigger resistance.`,id:p.id})}
     if(p.t==='LAMP'){const Vr=p.v.Vr;if(V>Vr*1.1)out.push({lv:'err',t:`${nm} will burn out`,d:`It sees ${eng(V,'V')} but is rated ${Vr} V. Lower the supply or add a series resistor.`,id:p.id});else if(src.length&&V<Vr*.5&&V>0.01)out.push({lv:'info',t:`${nm} is dim`,d:`Only ${eng(V,'V')} of its rated ${Vr} V.`,id:p.id})}
     if(p.t==='D'&&I>1)out.push({lv:'warn',t:`${nm} carries ${eng(I,'A')}`,d:'A 1N4007 is rated 1 A. Use a bigger diode or limit the current.',id:p.id});
   }
@@ -747,6 +747,121 @@ function init(){const nav=$('#deptNav');if(!nav){setTimeout(init,200);return}
     if(t.dataset.show){const lab=L();lab.S.sel=+t.dataset.show;lab.draw();const b=document.querySelector('#deptNav [data-d=circuit]');b&&b.click();$('#sch').scrollIntoView({behavior:'smooth',block:'center'})}});
   setInterval(tick,1000);tick()}
 init();
+})();
+</script>
+
+<style>
+#pgLearn .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+#pgLearn .lc{display:flex;flex-direction:column;gap:6px;text-align:left;white-space:normal;padding:16px;border-radius:14px;min-height:150px}
+#pgLearn .lc b{font:800 19px Archivo,sans-serif}#pgLearn .lc span{font-size:14px;color:var(--mute)}#pgLearn .lc em{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);margin-top:auto}
+#pgLearn .lc .done{color:#1a7f37}
+#lsBar{background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 8px}
+#lsBar .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#b9cadb}
+#lsBar .cap{font:600 clamp(17px,2.6vw,22px)/1.35 Inter,sans-serif;margin:8px 0;min-height:2.7em}
+#lsBar .dots{display:flex;gap:4px;flex:1 1 120px;max-width:300px}#lsBar .dots i{flex:1;height:5px;border-radius:3px;background:#3c5670}#lsBar .dots i.on{background:var(--volt)}
+#lsBar .row{display:flex;gap:6px;flex-wrap:wrap}#lsBar button{background:#203f5e;color:#fff;border-color:#3c5670;min-height:38px}#lsBar button[aria-pressed=true]{background:var(--volt);color:#0f2b46;border-color:var(--volt)}
+</style>
+<div id="pgLearn" hidden><div class="card">
+<h2 style="font-size:clamp(22px,4vw,30px)">Lab Instructor</h2>
+<p class="note" style="margin:4px 0 0">Short lessons of about 30 seconds. The instructor builds each circuit on the bench step by step, speaks each step and reads the real meter values. Then it's your turn.</p>
+<div class="lg" id="lsList"></div>
+</div></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),L=()=>window.__lab;
+const eng=(v,u)=>{if(v==null||!isFinite(v))return'—';const a=Math.abs(v);if(a<1e-7)return'0 '+u;for(const[f,s]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ']])if(a>=f*.999)return(+(a/f).toPrecision(3))+' '+s+u;return(+(a*1e6).toPrecision(3))+' µ'+u};
+const SAY={ohm:'ohm',kΩ:'kilohm',Ω:'ohms',mA:'milliamps',A:'amps',V:'volts',W:'watts',µF:'microfarads',ms:'milliseconds'};
+const speakable=t=>t.replace(/(\d)\s*kΩ/g,'$1 kilohms').replace(/(\d)\s*Ω/g,'$1 ohms').replace(/(\d)\s*mA/g,'$1 milliamps').replace(/(\d)\s*µA/g,'$1 microamps').replace(/(\d)\s*A\b/g,'$1 amps').replace(/(\d)\s*mV/g,'$1 millivolts').replace(/(\d)\s*V\b/g,'$1 volts').replace(/(\d)\s*mW/g,'$1 milliwatts').replace(/(\d)\s*W\b/g,'$1 watts').replace(/(\d)\s*µF/g,'$1 microfarads').replace(/(\d)\s*ms\b/g,'$1 milliseconds').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/=/g,' equals ').replace(/R1/g,'R 1').replace(/R2/g,'R 2').replace(/R3/g,'R 3');
+// part helpers
+let nid=700;
+const P=(t,x,y,r,v)=>({id:nid++,t,x,y,r,v:Object.assign({},L().PT[t].d,v||{})});
+const W=(x1,y1,x2,y2)=>({x1,y1,x2,y2});
+function put(parts,wires,opt){const l=L(),S=l.S;if(parts)S.parts.push(...parts);if(wires)S.wires.push(...wires);if(opt&&opt.probes)S.probes=opt.probes;l.names();l.rebuild();l.fit();l.draw()}
+function clear(){const l=L(),S=l.S;S.parts=[];S.wires=[];S.probes={A:null,B:null};S.ex='lesson';S.sel=null;l.names();l.rebuild();l.draw()}
+const byN=nm=>L().S.parts.find(p=>p.nm===nm);
+function sel(nm){const l=L(),p=byN(nm);l.S.sel=p?p.id:null;l.draw();try{l.props()}catch(e){}}
+function set(nm,k,v){const l=L(),p=byN(nm);if(p){p.v[k]=v;l.rebuild();l.draw();try{l.props()}catch(e){}}}
+const I=nm=>{const p=byN(nm),m=p&&L().meas(p);return m?eng(Math.abs(m.i),'A'):'—'},V=nm=>{const p=byN(nm),m=p&&L().meas(p);return m?eng(Math.abs(m.v),'V'):'—'},Pw=nm=>{const p=byN(nm),m=p&&L().meas(p);return m?eng(Math.abs(m.v*m.i),'W'):'—'};
+const probeV=()=>{const l=L(),S=l.S,net=l.net(),sim=l.sim();if(!S.probes.A||!net||!sim)return'—';const n=net.nodeOf(S.probes.A.x,S.probes.A.y);if(n<0)return'—';
+  // find a part touching that node and read its terminal voltage relative to ground through meas of a part to ground
+  const pt=S.parts.find(p=>p.t!=='GND'&&l.term(p).some(([x,y])=>net.nodeOf(x,y)===n)&&l.term(p).some(([x,y])=>net.nodeOf(x,y)===0));return pt?V(pt.nm):'—'};
+
+const LESSONS=[
+{id:'ohm',t:'Ohm\'s law',d:'Voltage, current and resistance: V = I × R. Why more resistance means less current.',steps:[
+ {s:()=>'Ohm\'s law links voltage, current and resistance. Voltage equals current times resistance.',do:clear},
+ {s:()=>'Start with a 12 V supply.',do:()=>put([P('V',1,1,1,{V:12}),P('GND',1,3,0)])},
+ {s:()=>'Add a 1 kΩ resistor, and an ammeter in series to measure the current.',do:()=>put([P('AM',1,1,0),P('R',5,1,1,{R:1000})],[W(3,1,5,1),W(1,3,5,3)])},
+ {s:()=>`Current equals 12 V ÷ 1000 Ω, which is 12 mA. The meter reads ${I('A1')}.`,do:()=>sel('A1'),wait:600},
+ {s:()=>`Now double the resistance to 2 kΩ. The current halves to ${I('A1')}.`,do:()=>set('R1','R',2000),wait:600},
+ {s:()=>'Remember: more resistance, less current. Your turn: tap R1 and try 500 Ω.',do:()=>sel('R1')}]},
+{id:'sp',t:'Series and parallel',d:'How resistors combine, and why currents in parallel branches add up.',steps:[
+ {s:()=>'Resistors in series add up. Resistors in parallel share the current.',do:clear},
+ {s:()=>'A 24 V battery and a 1 Ω resistor in series.',do:()=>put([P('V',1,2,1,{V:24}),P('R',3,1,0,{R:1}),P('GND',5,5,0)],[W(1,2,1,1),W(1,1,3,1),W(1,4,1,5),W(1,5,9,5)])},
+ {s:()=>'Then 13 Ω and 6 Ω side by side, in parallel.',do:()=>put([P('R',7,2,1,{R:13}),P('R',9,2,1,{R:6})],[W(5,1,9,1),W(7,1,7,2),W(9,1,9,2),W(7,4,7,5),W(9,4,9,5)])},
+ {s:()=>'The pair is 13 × 6 ÷ 19, about 4.1 Ω. Add the 1 Ω and the total is 5.1 Ω.',do:()=>sel('R2')},
+ {s:()=>`So the battery gives 24 ÷ 5.1, about ${I('V1')}.`,do:()=>sel('V1'),wait:600},
+ {s:()=>`R2 takes ${I('R2')} and R3 takes ${I('R3')}. Together they make the battery current.`,do:()=>sel('R3'),wait:300}]},
+{id:'div',t:'Voltage divider',d:'Two resistors make a smaller voltage, for example to feed 12 V into a 5 V Arduino input.',steps:[
+ {s:()=>'A voltage divider makes a smaller voltage from a bigger one.',do:clear},
+ {s:()=>'Take a 12 V supply and two resistors in a line: 1 kΩ on top, 2 kΩ below.',do:()=>put([P('V',1,2,1,{V:12}),P('R',4,1,1,{R:1000}),P('R',4,3,1,{R:2000}),P('GND',1,5,0)],[W(1,2,1,1),W(1,1,4,1),W(1,4,1,5),W(1,5,4,5)])},
+ {s:()=>'Put probe A on the middle point.',do:()=>{const l=L();l.S.probes={A:{x:4,y:3},B:null};l.rebuild();l.draw()}},
+ {s:()=>`Out = 12 × 2000 ÷ 3000 = 8 V. R2 has ${V('R2')} across it.`,do:()=>sel('R2'),wait:600},
+ {s:()=>`An Arduino input takes at most 5 V. Swap them: 2 kΩ on top, 1 kΩ below, and the output is ${V('R2')}. Safe.`,do:()=>{set('R1','R',2000);set('R2','R',1000);sel('R2')},wait:600},
+ {s:()=>'Rule: output equals input × bottom resistor ÷ total. Your turn: make 3.3 V.',do:()=>{}}]},
+{id:'rc',t:'Capacitor charging',d:'How a capacitor fills up, and what the time constant R × C means.',steps:[
+ {s:()=>'A capacitor stores charge. Through a resistor it fills slowly, not at once.',do:clear},
+ {s:()=>'Here is 10 V, a 1 kΩ resistor and a 1 µF capacitor.',do:()=>put([P('V',1,1,1,{V:10}),P('R',1,1,0,{R:1000}),P('C',3,1,1,{C:1e-6}),P('GND',1,3,0)],[W(1,3,3,3)],{probes:{A:{x:3,y:1},B:{x:1,y:1}}})},
+ {s:()=>'Watch the scope. Yellow is the capacitor. It rises fast, then slows down.',do:()=>L().rebuild()},
+ {s:()=>'The time constant is R × C: 1000 × 0.000001 = 1 ms. After 1 ms it reaches 63 percent.',do:()=>L().rebuild()},
+ {s:()=>'After five time constants, 5 ms, it is almost full.',do:()=>L().rebuild()},
+ {s:()=>'Make the resistor 2 kΩ and it charges twice as slowly. This is how timers and filters work.',do:()=>set('R1','R',2000)}]},
+{id:'lamp',t:'Switch, lamp and power',d:'A real lighting circuit: switching, current, power P = V × I, and choosing a fuse.',steps:[
+ {s:()=>'A lighting circuit: a supply, a switch and a lamp.',do:clear},
+ {s:()=>'12 V supply, a switch, and a 12 V 5 W lamp, with an ammeter.',do:()=>put([P('V',1,1,1,{V:12}),P('SW',1,1,0,{on:false}),P('AM',3,1,0),P('LAMP',5,1,1,{Vr:12,P:5}),P('GND',1,3,0)],[W(1,3,5,3)])},
+ {s:()=>`The switch is open, so no current flows: ${I('A1')}.`,do:()=>sel('A1'),wait:500},
+ {s:()=>`Close the switch. The lamp lights and the current is ${I('A1')}.`,do:()=>{set('S1','on',true);sel('A1')},wait:700},
+ {s:()=>`Power equals volts × amps: 12 × 0.42 = ${Pw('H1')}.`,do:()=>sel('H1'),wait:300},
+ {s:()=>'Pick a fuse a bit above normal current, here 1 A. It blows on a fault, not in normal use.',do:()=>{}}]},
+];
+let run=null,voice=true;try{voice=localStorage.getItem('nazon-lab-voice')!=='0'}catch(e){}
+let done={};try{done=JSON.parse(localStorage.getItem('nazon-lab-done'))||{}}catch(e){}
+function list(){$('#lsList').innerHTML=LESSONS.map((l,i)=>`<button class="lc" data-l="${i}"><b>${i+1}. ${l.t}</b><span>${l.d}</span><em>${l.steps.length} steps · about 30 s ${done[l.id]?'<span class="done">· done ✓</span>':''}</em></button>`).join('')}
+function bar(){let b=$('#lsBar');if(!b){$('#pgCircuit').insertAdjacentHTML('afterbegin','<div id="lsBar" hidden></div>');b=$('#lsBar')}return b}
+function show(){const b=bar(),r=run;const lc=$('#lesson');if(lc)lc.hidden=!!r;if(!r){b.hidden=true;return}const l=LESSONS[r.i];b.hidden=false;
+  b.innerHTML=`<div class="top"><span>LAB INSTRUCTOR · Lesson ${r.i+1}: ${l.t} · Step ${r.k+1} of ${l.steps.length}</span><span class="dots">${l.steps.map((_,j)=>`<i class="${j<=r.k?'on':''}"></i>`).join('')}</span></div>
+  <div class="cap" aria-live="polite">${r.cap||''}</div>
+  <div class="row"><button id="lsPlay">${r.play?'Pause':'Play'}</button><button id="lsBack">Back</button><button id="lsNext">Next</button><button id="lsRe">Restart</button><button id="lsVoice" aria-pressed="${voice}">Voice ${voice?'on':'off'}</button><button id="lsExit">${r.k===l.steps.length-1&&!r.play?'Finish':'Exit'}</button></div>`}
+let timer=null;
+function stopVoice(){try{speechSynthesis.cancel()}catch(e){}}
+function doStep(){const r=run;if(!r)return;clearTimeout(timer);stopVoice();const l=LESSONS[r.i],st=l.steps[r.k];
+  // rebuild from scratch up to step k so Back works
+  try{for(let j=r.built+1;j<=r.k;j++)l.steps[j].do();r.built=r.k}catch(e){console.error(e)}
+  r.cap='…';show();
+  setTimeout(()=>{if(run!==r)return;r.cap=st.s();show();const next=()=>{if(run!==r||!r.play)return;if(r.k<l.steps.length-1){r.k++;doStep()}else{r.play=false;done[l.id]=1;try{localStorage.setItem('nazon-lab-done',JSON.stringify(done))}catch(e){}show();list()}};
+    const words=r.cap.split(/\s+/).length,ms=Math.max(2500,words*380);
+    if(voice&&'speechSynthesis'in window){const u=new SpeechSynthesisUtterance(speakable(r.cap));u.lang='en-GB';u.rate=1;let fired=false;u.onend=()=>{if(!fired){fired=true;timer=setTimeout(next,700)}};speechSynthesis.speak(u);timer=setTimeout(()=>{if(!fired){fired=true;next()}},ms+4000)}
+    else timer=setTimeout(next,ms)},(st.wait||0)+250)}
+function goto(k){const r=run,l=LESSONS[r.i];k=Math.max(0,Math.min(l.steps.length-1,k));if(k<=r.built){r.built=-1}r.k=k;doStep()}
+function start(i){const l=L();if(!l)return;if(!run){const S=l.S;keep=JSON.stringify({parts:S.parts,wires:S.wires,probes:S.probes,ex:S.ex,uid:l.uid()})}
+  run={i,k:0,built:-1,play:true,cap:''};const b=document.querySelector('#deptNav [data-d=circuit]');b&&b.click();doStep();$('#lsBar').scrollIntoView({behavior:'smooth',block:'start'})}
+let keep=null;
+function exit(restore){clearTimeout(timer);stopVoice();run=null;show();if(restore&&keep){const l=L(),k=JSON.parse(keep),S=l.S;S.parts=k.parts;S.wires=k.wires;S.probes=k.probes;S.ex=k.ex;l.setUid(k.uid);l.names();l.rebuild();l.fit();l.draw()}keep=null}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.l!=null){start(+t.dataset.l);return}
+  if(!run)return;const r=run;
+  if(t.id==='lsPlay'){r.play=!r.play;if(r.play){if(r.k===LESSONS[r.i].steps.length-1)goto(0);else{r.k++;doStep()}}else{clearTimeout(timer);stopVoice();show()}}
+  if(t.id==='lsNext'){r.play=false;goto(r.k+1)}if(t.id==='lsBack'){r.play=false;goto(r.k-1)}if(t.id==='lsRe'){r.play=true;r.built=-1;r.k=0;doStep()}
+  if(t.id==='lsVoice'){voice=!voice;try{localStorage.setItem('nazon-lab-voice',voice?'1':'0')}catch(x){}if(!voice)stopVoice();show()}
+  if(t.id==='lsExit'){const fin=r.k===LESSONS[r.i].steps.length-1;exit(!fin||!confirm('Keep this lesson circuit on the bench to practise with? (Cancel brings back your own circuit)'))}});
+// goto with rebuild: Back needs to rebuild from start
+const _doStep=doStep;
+function init(){const nav=$('#deptNav');if(!nav||!L()){setTimeout(init,200);return}
+  const cb=nav.querySelector('[data-d=circuit]');cb.insertAdjacentHTML('afterend','<button data-d="learn" aria-pressed="false">Instructor<small>30-second lessons</small></button>');
+  $('main').insertAdjacentHTML('beforeend','');document.querySelector('#pgSoon').insertAdjacentElement('beforebegin',$('#pgLearn'));
+  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;$('#pgLearn').hidden=b.dataset.d!=='learn';if(b.dataset.d==='learn'){for(const x of nav.querySelectorAll('[data-d]'))x.setAttribute('aria-pressed',x===b);['#pgCircuit','#pgLib','#pgLink','#pgSoon'].forEach(s=>$(s).hidden=true);list()}});
+  list();bar();try{if(localStorage.getItem('nazon-lab-dept')==='learn')nav.querySelector('[data-d=learn]').click()}catch(e){}}
+init();
+window.__lessons={LESSONS,start,goto:k=>goto(k),state:()=>run,exit};
 })();
 </script>
 
