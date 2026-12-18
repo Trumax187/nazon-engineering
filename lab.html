@@ -115,7 +115,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;b
 <div id="pgLib" hidden>
 <div class="card">
 <h2 style="font-size:clamp(22px,4vw,30px)">Parts library</h2>
-<p class="note" style="margin:4px 0 0">Every part NAZON designs with, with its ratings and a test bench. Wiring Studio and the telecom bench take their parts from here. Specs are typical datasheet values: fill in the make and model you actually buy, and your price.</p>
+<p class="note" style="margin:4px 0 0">Every part NAZON designs with, with its ratings and a test bench. Wiring Studio and the telecom bench take their parts, makes and prices from here. Specs are typical datasheet values: fill in the make and model you actually buy, and your price.</p>
 <div class="chips" id="lCats"></div>
 <div class="bar"><input id="lFind" placeholder="Search parts, e.g. 550 W, LFP, 2.5 mm², 5 GHz" style="flex:1 1 220px"><button id="lExp">Download parts file</button><label class="note" style="display:flex;gap:6px;align-items:center"><span>Import</span><input type="file" id="lImp" accept=".json" style="width:180px;min-height:0;font-size:13px"></label></div>
 <div class="libg">
@@ -151,9 +151,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;b
 (()=>{
 const $=s=>document.querySelector(s);
 const DEPTS=[['circuit','Circuit bench','simulation'],['lib','Parts library','all parts'],['link','Telecom link','radio planning'],['soon','More','mechanical, surveying']];
-const CATS={pv:['Power','Solar panels'],bat:['Power','Batteries'],inv:['Power','Inverters'],cab:['Power','Cables'],prot:['Power','Protection'],load:['Power','Loads and motors'],acc:['Power','Earthing and accessories'],semi:['Electronics','Semiconductors'],ic:['Electronics','ICs and boards'],pas:['Electronics','Passives and modules'],ant:['Telecom','Antennas'],fdr:['Telecom','Feeders and fibre'],rad:['Telecom','Radios']};
+const CATS={pv:['Power','Solar panels'],bat:['Power','Batteries'],inv:['Power','Inverters'],cab:['Power','Cables'],prot:['Power','Protection'],load:['Power','Loads and motors'],acc:['Power','Accessories and earthing'],semi:['Electronics','Semiconductors'],ic:['Electronics','ICs and boards'],pas:['Electronics','Passives and modules'],ant:['Telecom','Antennas'],fdr:['Telecom','Feeders and fibre'],rad:['Telecom','Radios']};
 // p: [code,cat,name,spec object]
-const P=[
+const P=/*NZP*/[
 ['NZ-PV-450','pv','Monocrystalline panel 450 W',{Pmax:450,Vmp:41.6,Imp:10.82,Voc:49.5,Isc:11.5,cVoc:-0.27,cP:-0.35,NOCT:45,Size:'2094 × 1038 mm',Mass:'24 kg'}],
 ['NZ-PV-550','pv','Monocrystalline panel 550 W',{Pmax:550,Vmp:41.96,Imp:13.11,Voc:49.9,Isc:14.0,cVoc:-0.27,cP:-0.35,NOCT:45,Size:'2279 × 1134 mm',Mass:'28 kg'}],
 ['NZ-PV-100','pv','Polycrystalline panel 100 W (12 V)',{Pmax:100,Vmp:18.2,Imp:5.5,Voc:22.0,Isc:5.9,cVoc:-0.32,cP:-0.40,NOCT:45,Size:'1010 × 670 mm',Mass:'7.5 kg'}],
@@ -161,15 +161,28 @@ const P=[
 ['NZ-BAT-2K','bat','Lithium iron phosphate battery 2.56 kWh',{chem:'LFP',V:25.6,Ah:100,Imax:100,DoD:90,cyc:6000,Vmin:22.4,Vmax:28.8,Mass:'23 kg'}],
 ['NZ-BAT-G200','bat','Gel lead-acid battery 12 V 200 Ah',{chem:'Gel',V:12,Ah:200,Imax:60,DoD:50,cyc:1200,Vmin:10.8,Vmax:14.4,Mass:'60 kg'}],
 ['NZ-INV-5K','inv','Hybrid inverter 5 kW, 48 V',{P:5000,Vbat:48,PVmax:6500,Voc:500,MPPT:'120–450 V',Ipv:18,Ichg:100,eff:97,Out:'230 V 50 Hz pure sine'}],
+['NZ-INV-6K','inv','Hybrid inverter 6 kW, 48 V',{P:6000,Vbat:48,PVmax:7800,Voc:500,MPPT:'120–450 V',Ipv:22,Ichg:120,eff:97,Out:'230 V 50 Hz pure sine'}],
+['NZ-INV-8K','inv','Hybrid inverter 8 kW, 48 V',{P:8000,Vbat:48,PVmax:10400,Voc:500,MPPT:'125–425 V',Ipv:26,Ichg:190,eff:97,Out:'230 V 50 Hz pure sine'}],
+['NZ-INV-10K','inv','Hybrid inverter 10 kW, 48 V',{P:10000,Vbat:48,PVmax:13000,Voc:500,MPPT:'125–425 V',Ipv:26,Ichg:210,eff:97,Out:'230 V 50 Hz pure sine'}],
+['NZ-INV-12K3P','inv','Hybrid inverter 12 kW three-phase, 48 V',{P:12000,Vbat:48,PVmax:15600,Voc:800,MPPT:'160–650 V',Ipv:26,Ichg:240,eff:97,Out:'400 V three-phase 50 Hz'}],
 ['NZ-INV-3K','inv','Hybrid inverter 3 kW, 24 V',{P:3000,Vbat:24,PVmax:4000,Voc:450,MPPT:'60–400 V',Ipv:15,Ichg:80,eff:95,Out:'230 V 50 Hz pure sine'}],
 ...[[1.5,1,20,29],[2.5,1.5,27,18],[4,1.5,37,11],[6,2.5,47,7.3],[10,4,64,4.4],[16,6,85,2.8]].map(([a,e,I,mv])=>[`NZ-CAB-${a}`,'cab',`${a} mm² twin and earth (copper, PVC)`,{csa:a,cpc:e,Iz:I,mV:mv,meth:'C, clipped direct',Vr:'300/500 V',T:'70 °C'}]),
 ['NZ-CAB-PV4','cab','4 mm² solar DC cable',{csa:4,cpc:0,Iz:55,mV:11,meth:'Free air',Vr:'1.5 kV DC',T:'90 °C'}],
 ['NZ-CAB-PV6','cab','6 mm² solar DC cable',{csa:6,cpc:0,Iz:70,mV:7.3,meth:'Free air',Vr:'1.5 kV DC',T:'90 °C'}],
-...[6,10,16,20,32].map(n=>[`NZ-MCB-B${n}`,'prot',`Miniature circuit breaker B${n}`,{In:n,curve:'B',Icn:'6 kA',poles:1}]),
+...[6,10,16,20,25,32,40,50].map(n=>[`NZ-MCB-B${n}`,'prot',`Miniature circuit breaker B${n}`,{In:n,curve:'B',Icn:'6 kA',poles:1}]),
 ['NZ-MCB-C63','prot','Main breaker C63, double pole',{In:63,curve:'C',Icn:'10 kA',poles:2}],
 ['NZ-RCD-63','prot','Residual current device 63 A, 30 mA',{In:63,IDn:30,type:'Type A',poles:2}],
 ['NZ-DCB-32','prot','DC breaker 32 A, 550 V',{In:32,curve:'C',Icn:'6 kA DC',poles:2}],
 ['NZ-SPD-DC','prot','Surge protector, PV side 600 V',{Uc:'600 V DC',In:'20 kA',Imax:'40 kA',poles:2}],
+...[[1.5,17.5,29],[2.5,24,18],[4,32,11],[6,41,7.3],[10,57,4.4],[16,76,2.8]].map(([a,I,mv])=>[`NZ-SC-${a}`,'cab',`${a} mm² single-core cable (copper, PVC)`,{csa:a,cpc:0,Iz:I,mV:mv,meth:'B, in conduit',Vr:'450/750 V',T:'70 °C'}]),
+['NZ-SPD-AC','prot','Surge protector type 2, AC 275 V',{Uc:'275 V AC',In:'20 kA',Imax:'40 kA',poles:2}],
+['NZ-PMP-110','load','Borehole pump 1.1 kW, single phase',{P:1100,Iflc:7.5,start:'3–5 × FLC',pf:0.8,head:'up to 80 m'}],
+['NZ-SKT-13D','acc','Double switched socket 13 A',{In:13,poles:2,type:'BS 1363, flush'}],
+['NZ-SW-1W','acc','Light switch, 1-gang 1-way',{In:10,type:'Flush'}],
+['NZ-SW-2W','acc','Light switch, 1-gang 2-way',{In:10,type:'Flush'}],
+['NZ-SW-INT','acc','Intermediate switch',{In:10,type:'Flush'}],
+['NZ-CCU-45','acc','Cooker control unit 45 A',{In:45,poles:2,type:'With 13 A socket'}],
+['NZ-ISO-20','acc','Double-pole isolator 20 A',{In:20,poles:2,type:'With neon, for geyser or aircon'}],
 ['NZ-ROD-12','acc','Copper-bonded earth rod 1.2 m × 16 mm',{len:'1.2 m',dia:'16 mm',target:'under 200 Ω with 30 mA RCD (TT)'}],
 ['NZ-PMP-075','load','Borehole pump 0.75 kW, single phase',{P:750,Iflc:5.2,start:'3–5 × FLC',pf:0.8,head:'up to 60 m'}],
 ['NZ-AC-12K','load','Split aircon 12 000 BTU, inverter',{P:1100,cool:3500,COP:3.2,I:5,breaker:'B16'}],
@@ -201,7 +214,7 @@ const P=[
 ['NZ-RAD-5AC','rad','5 GHz point-to-point radio',{f:5500,Ptx:25,sens:-96,sensTop:-65,BW:'20/40/80 MHz',rate:'up to 450 Mbps'}],
 ['NZ-RAD-24','rad','2.4 GHz access point radio',{f:2400,Ptx:23,sens:-95,sensTop:-70,BW:'20/40 MHz',rate:'up to 150 Mbps'}],
 ['NZ-RAD-900','rad','900 MHz long-range radio',{f:900,Ptx:27,sens:-100,sensTop:-80,BW:'5/10 MHz',rate:'up to 20 Mbps'}],
-];
+]/*/NZP*/;
 const LBL={Pmax:['Maximum power','W'],Vmp:['Voltage at max power','V'],Imp:['Current at max power','A'],Voc:['Open-circuit voltage','V'],Isc:['Short-circuit current','A'],cVoc:['Voc temperature coefficient','%/°C'],cP:['Power temperature coefficient','%/°C'],NOCT:['Cell temperature (NOCT)','°C'],chem:['Chemistry',''],V:['Nominal voltage','V'],Ah:['Capacity','Ah'],Imax:['Maximum continuous current','A'],DoD:['Usable depth of discharge','%'],cyc:['Cycle life','cycles'],Vmin:['Cut-off voltage','V'],Vmax:['Charge voltage','V'],P:['Rated power','W'],Vbat:['Battery voltage','V'],PVmax:['Maximum PV array','W'],Ipv:['Maximum PV input current','A'],Ichg:['Maximum charge current','A'],eff:['Efficiency','%'],Out:['Output',''],csa:['Conductor size','mm²'],cpc:['Earth conductor','mm²'],Iz:['Current rating (30 °C)','A'],mV:['Voltage drop','mV/A/m'],meth:['Installation method',''],Vr:['Voltage rating',''],T:['Maximum temperature',''],In:['Rated current','A'],curve:['Trip curve',''],Icn:['Breaking capacity',''],poles:['Poles',''],IDn:['Trip sensitivity','mA'],type:['Type',''],Uc:['Max operating voltage',''],len:['Length',''],dia:['Diameter',''],target:['Target resistance',''],Iflc:['Full-load current','A'],start:['Starting current',''],pf:['Power factor',''],head:['Head',''],cool:['Cooling output','W'],COP:['Efficiency (COP)',''],I:['Running current','A'],breaker:['Breaker',''],cable:['Cable',''],lm:['Light output','lm'],life:['Life',''],If:['Forward current','A'],Vrrm:['Reverse voltage','V'],Vf:['Forward voltage','V'],Ifsm:['Surge current','A'],pkg:['Package',''],Vceo:['Collector-emitter voltage','V'],Ic:['Collector current','mA'],hFE:['Current gain (hFE)',''],Pd:['Power dissipation','mW'],Vds:['Drain-source voltage','V'],Id:['Drain current','A'],Rds:['On-resistance','mΩ'],Vgs:['Gate voltage',''],Vout:['Output voltage','V'],Vdrop:['Dropout voltage','V'],Vinmax:['Maximum input','V'],Vcc:['Supply',''],Iout:['Output current','mA'],fmax:['Maximum frequency',''],GBW:['Gain-bandwidth',''],GPIO:['I/O pins',''],clock:['Clock',''],radio:['Radio',''],ADC:['Analogue inputs',''],coil:['Coil',''],contacts:['Contacts',''],iso:['Isolation',''],Vp:['Primary','V'],Vs:['Secondary','V'],Is:['Secondary current','A'],VA:['Rating','VA'],C:['Capacitance',''],ripple:['Ripple current',''],f:['Frequency','MHz'],G:['Gain','dBi'],bw:['Beamwidth',''],pol:['Polarisation',''],conn:['Connector',''],Z:['Impedance','Ω'],od:['Outer diameter',''],use:['Use',''],max:['Maximum length',''],rate:['Data rate',''],att1310:['Loss at 1310 nm','dB/km'],att1550:['Loss at 1550 nm','dB/km'],splice:['Splice loss','dB'],Ptx:['Transmit power','dBm'],sens:['Sensitivity (lowest rate)','dBm'],sensTop:['Sensitivity (top rate)','dBm'],BW:['Channel width','']};
 // user data: make/model, price, notes
 const KEY='nazon-lab-parts-v1';let U={};try{U=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
