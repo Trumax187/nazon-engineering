@@ -111,7 +111,7 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 <div class="bar" id="etools" style="margin:0 0 6px"><button data-et="room" aria-pressed="true">Draw rooms</button><button data-et="scale">Set scale</button><button data-et="door">Add doors</button><button data-et="movebg">Move photo</button><button id="phAI">Read with Claude</button></div>
 <div class="bar" id="scRow" hidden style="margin:0 0 6px"><label style="font-size:14px">That length is<input id="scLen" type="number" step="0.05" min="0.3" style="width:90px"> m</label><button id="scOk">Set scale</button><span class="note">Tip: 3600 on a plan = 3.6 m</span></div>
 <p id="phMsg" class="note" style="margin:0 0 8px">Trace a client's plan in 5 steps: 1. Photo of plan. 2. Set scale: tap both ends of a dimension you can read, then type its length. 3. Draw rooms: drag over each room on the photo. 4. Name each room. 5. Add doors: tap on a wall where each door is. Then tap Auto-design. Read with Claude does steps 2 to 5 for you when Claude is available.</p>
-<div class="bar" style="margin:0"><select id="rPre"><option>4-bedroom</option><option>3-bedroom</option><option>2-bedroom flat</option><option>Blank</option></select><button id="rLoad">Load house</button></div>
+<div class="bar" style="margin:0"><select id="rPre"><option>NAZON model house (2 rooms)</option><option>4-bedroom</option><option>3-bedroom</option><option>2-bedroom flat</option><option>Blank</option></select><button id="rLoad">Load house</button></div>
 <div id="rSel"></div>
 </div>
 <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -314,6 +314,10 @@ h3.s{font-size:22px;margin:22px 0 8px}
 const k=50,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const PRESETS={
+'NAZON model house (2 rooms)':[
+{n:'Living & kitchen',x:0,y:0,w:4.6,h:6,d:[{s:'W',o:3.6,w:1}]},
+{n:'Bedroom',x:4.6,y:0,w:3.4,h:3.8,d:[{s:'W',o:2.7,w:.8}]},
+{n:'Bathroom',x:4.6,y:3.8,w:3.4,h:2.2,d:[{s:'W',o:.6,w:.8}]}],
 '4-bedroom':[
 {n:'Master bedroom',x:0,y:0,w:5,h:4,d:[{s:'S',o:3.8,w:.9}]},
 {n:'En-suite',x:5,y:0,w:2.2,h:4,d:[{s:'S',o:.4,w:.8}]},
