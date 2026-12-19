@@ -748,6 +748,7 @@ function init(){const nav=$('#deptNav');if(!nav){setTimeout(init,200);return}
     if(t.dataset.show){const lab=L();lab.S.sel=+t.dataset.show;lab.draw();const b=document.querySelector('#deptNav [data-d=circuit]');b&&b.click();$('#sch').scrollIntoView({behavior:'smooth',block:'center'})}});
   setInterval(tick,1000);tick()}
 init();
+window.__doctor={diagnose,selfTest};
 })();
 </script>
 
@@ -984,6 +985,98 @@ function init(){const nav=$('#deptNav');if(!nav){setTimeout(init,200);return}
   nav.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;$('#pgSec').hidden=b.dataset.d!=='sec';if(b.dataset.d==='sec'){for(const x of nav.querySelectorAll('[data-d]'))x.setAttribute('aria-pressed',x===b);['#pgCircuit','#pgLib','#pgLink','#pgSoon','#pgLearn'].forEach(s=>{const el=$(s);if(el)el.hidden=true});draw()}});
   wire();try{if(localStorage.getItem('nazon-lab-dept')==='sec')nav.querySelector('[data-d=sec]').click()}catch(e){}}
 init();
+})();
+</script>
+
+<style>
+#pgAI .chat{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:62vh;overflow:auto;padding:4px 2px 10px}
+#pgAI .m{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.45;font-size:15px}
+#pgAI .m.u{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+#pgAI .m.a{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+#pgAI .m.t{align-self:flex-start;font-size:12px;color:var(--mute);background:none;padding:0 6px}
+#pgAI .qs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#pgAI .qs button{font-size:13px;min-height:34px;border-radius:99px;padding:4px 12px}
+#pgAI form{display:flex;gap:8px;margin-top:6px}#pgAI textarea{flex:1;min-height:52px;max-height:160px;resize:vertical;font:15px/1.4 Inter,sans-serif;padding:10px 12px}
+#pgAI .off{background:var(--bg);border-radius:12px;padding:14px;margin-top:10px}
+</style>
+<div id="pgAI" hidden><div class="card">
+<h2 style="font-size:clamp(22px,4vw,30px)">NAZON AI</h2>
+<p class="note" style="margin:4px 0 0">Your engineering assistant. It can read the circuit on the bench, run the Lab Doctor, look up parts in the library and build circuits for you to test. Always check its work: the Doctor and the meters have the final word.</p>
+<div class="qs" id="aiQs">
+<button data-q="Look at the circuit on my bench. What does it do, and is anything wrong?">Check my circuit</button>
+<button data-q="Explain the circuit on the bench step by step, with the real meter values.">Explain my circuit</button>
+<button data-q="Build a circuit that powers a red LED from a 9 V battery safely, then tell me the current.">Build an LED circuit</button>
+<button data-q="Build a voltage divider that turns 12 V into about 5 V for an Arduino input, then check it.">Build a 12 V to 5 V divider</button>
+<button data-q="Which panels, battery and inverter from the parts library would you pick for a small two-roomed house using about 4 kWh a day? Show the numbers.">Pick solar parts</button>
+</div>
+<div class="chat" id="aiChat" aria-live="polite"></div>
+<form id="aiForm"><textarea id="aiIn" placeholder="Ask NAZON AI, e.g. why does my lamp not light?" rows="2"></textarea><div style="display:flex;flex-direction:column;gap:6px"><button type="submit" id="aiSend">Ask</button><button type="button" id="aiClear">New chat</button></div></form>
+<div class="off" id="aiOff" hidden></div>
+</div></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),L=()=>window.__lab;
+let sample=null,ready=false,hist=[],busy=false,ctrl=null;
+const eng=v=>{if(v==null||!isFinite(v))return null;return +(+v).toPrecision(4)};
+function circuitData(){const l=L();if(!l)return{error:'bench not loaded'};const{S,PT,term}=l,sim=l.sim(),net=l.net(),ac=!!(net&&net.freq);
+  return{example:l.EX[S.ex]?l.EX[S.ex].n:(S.ex||'own circuit'),ac,solved:!!(sim&&sim.ok),solver_error:sim&&sim.err||null,
+    parts:S.parts.map(p=>{let m=null;try{m=l.meas(p)}catch(e){}return{name:p.nm,type:p.t,kind:PT[p.t].n,values:p.v,terminals:term(p),
+      reading:m?(ac?{V_rms:eng(m.vrms),I_rms:eng(m.irms),P_avg:eng(m.pavg)}:{V:eng(m.v),I:eng(m.i),P:eng(m.v*m.i)}):null}}),
+    wires:S.wires.map(w=>[w.x1,w.y1,w.x2,w.y2]),probes:S.probes}}
+const PTDOC=()=>{const l=L();return Object.entries(l.PT).map(([k,v])=>`${k} (${v.n}): values ${JSON.stringify(v.d)}`).join('; ')};
+function tools(){return[
+ {name:'get_circuit',description:'Read the circuit on the bench: every part with its name, type, values, terminal grid points and its live meter reading (DC: V, I, P; AC: rms values). Always call this before talking about the user\'s circuit.',inputSchema:{type:'object',properties:{}},execute:()=>circuitData()},
+ {name:'run_doctor',description:'Run the Lab Doctor on the bench circuit. Returns problems found (short circuits, loose ends, overheating resistors, lamps over voltage and more), each with level err, warn or info.',inputSchema:{type:'object',properties:{}},execute:()=>{try{return window.__doctor.diagnose().map(i=>({level:i.lv,problem:i.t,detail:i.d}))}catch(e){return{error:e.message}}}},
+ {name:'build_circuit',description:'Replace the bench with a new circuit, solve it, and return the parts with readings plus Lab Doctor results. Grid: integer x,y points. A two-terminal part at (x,y) with rotation r has terminals (x,y) and (x+2dx,y+2dy) where r=0 right (dx=1), 1 down (dy=1), 2 left, 3 up. For sources the first terminal (x,y) is positive. GND has one terminal at (x,y). Wires join grid points with straight segments (x1,y1)-(x2,y2), horizontal or vertical. Every terminal must touch another terminal or a wire end. Include one GND. Part types: '+'(set at call time)'+'. Example voltage divider: parts [{t:"V",x:0,y:0,r:1,v:{V:12}},{t:"R",x:0,y:0,r:0,v:{R:1000}},{t:"R",x:2,y:0,r:1,v:{R:2000}},{t:"GND",x:0,y:2,r:0}] with wires [[0,2,2,2]].',
+  inputSchema:{type:'object',properties:{parts:{type:'array',items:{type:'object',properties:{t:{type:'string'},x:{type:'integer'},y:{type:'integer'},r:{type:'integer'},v:{type:'object'}},required:['t','x','y','r']}},wires:{type:'array',items:{type:'array',items:{type:'integer'},minItems:4,maxItems:4}},probeA:{type:'array',items:{type:'integer'}}},required:['parts']},
+  execute:(inp)=>{const l=L(),S=l.S;const parts=(inp.parts||[]).filter(p=>l.PT[p.t]);if(!parts.length)throw new Error('No valid parts. Types: '+Object.keys(l.PT).join(', '));
+   S.parts=parts.map((p,i)=>({id:5000+i,t:p.t,x:p.x|0,y:p.y|0,r:((p.r|0)%4+4)%4,v:Object.assign({},l.PT[p.t].d,p.v||{})}));
+   S.wires=(inp.wires||[]).filter(w=>Array.isArray(w)&&w.length===4).map(([x1,y1,x2,y2])=>({x1,y1,x2,y2}));
+   S.probes={A:inp.probeA?{x:inp.probeA[0],y:inp.probeA[1]}:null,B:null};S.ex='ai';S.sel=null;l.names();l.rebuild();l.fit();l.draw();
+   for(let i=0;i<8;i++)l.step();const b=document.querySelector('#deptNav [data-d=circuit]');
+   let doc=[];try{doc=window.__doctor.diagnose().map(i=>({level:i.lv,problem:i.t,detail:i.d}))}catch(e){}
+   const c=circuitData();return{built:true,solved:c.solved,solver_error:c.solver_error,parts:c.parts.map(p=>({name:p.name,type:p.type,values:p.values,reading:p.reading})),doctor:doc}}},
+ {name:'set_value',description:'Change one value of one part on the bench by its name (e.g. R1 R 2200, V1 V 9, S1 on true) and return the new readings.',inputSchema:{type:'object',properties:{name:{type:'string'},key:{type:'string'},value:{}},required:['name','key','value']},
+  execute:({name,key,value})=>{const l=L(),p=l.S.parts.find(p=>p.nm===name);if(!p)throw new Error('No part named '+name);p.v[key]=value;l.rebuild();l.draw();for(let i=0;i<8;i++)l.step();try{l.props()}catch(e){}return circuitData().parts.map(p=>({name:p.name,reading:p.reading}))}},
+ {name:'find_parts',description:'Search the NAZON parts library (solar panels, batteries, inverters, cables, breakers, electronics, antennas, feeders, radios). Returns code, name, full specs and the user\'s own make, price (Kwacha) and supplier if set.',inputSchema:{type:'object',properties:{query:{type:'string',description:'words to match, e.g. "inverter", "LFP", "2.5 mm", "antenna 5 GHz"; empty for all'}},required:['query']},
+  execute:({query})=>{let U={};try{U=JSON.parse(localStorage.getItem('nazon-lab-parts-v1'))||{}}catch(e){}const q=(query||'').toLowerCase().split(/\s+/).filter(Boolean);
+   return(window.NAZON_PARTS||[]).filter(p=>q.every(w=>(p[0]+' '+p[1]+' '+p[2]).toLowerCase().includes(w))).slice(0,25).map(([code,cat,name,spec])=>({code,category:cat,name,spec,make:(U[code]||{}).mk||null,price_K:(U[code]||{}).pr||null,supplier:(U[code]||{}).sup||null}))}},
+ {name:'run_self_test',description:'Run the Lab solver self-test (reference circuits with known answers). Use if results look wrong.',inputSchema:{type:'object',properties:{}},execute:()=>{try{return window.__doctor.selfTest().map(r=>({ok:r.ok,test:r.n,detail:r.d}))}catch(e){return{error:e.message}}}}]}
+const SYS=()=>`You are NAZON AI, the engineering assistant inside the NAZON Engineering Lab of NAZON Engineering & Technical Services, Lusaka, Zambia. Motto: solving everyday problems through engineering.
+Help with electrical, electronics and telecom engineering: circuits, house wiring (BS 7671 practice as used in Zambia, 230 V 50 Hz, ZESCO supply), solar, and the Lab's parts.
+Rules:
+- Use the tools. Before talking about the bench circuit, call get_circuit. Never invent meter readings: quote the tool's values. After building or changing a circuit, report the readings and any Lab Doctor problems.
+- When building, keep circuits small and tidy on the grid, include a GND, and check that every terminal connects. If the Doctor reports a problem with your build, fix it and build again (at most twice).
+- Show the working with real numbers (Ohm's law, power, voltage drop). Use SI units. Keep answers short and clear: plain text, short paragraphs or simple lists, no tables.
+- Safety: mains work must be done or checked by a qualified electrician; say so when the user plans real mains work. Never help defeat protection (RCDs, fuses, earthing).
+- The bench has no LED part: D is a silicon diode (about 0.7 V). For an LED, build with D but calculate with the real LED drop (red about 2 V, blue or white about 3 V) and say so.
+- If unsure, say what you are unsure about. The Lab is for learning and estimating.`;
+function bubble(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;$('#aiChat').append(d);$('#aiChat').scrollTop=1e9;return d}
+async function ensure(){if(ready)return sample;ready=true;try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}
+  if(!sample){$('#aiOff').hidden=false;$('#aiOff').textContent='NAZON AI runs inside the Claude app for now. On the public website it needs a NAZON server that holds the AI key safely and limits use (stage 2). Everything else in the Lab works without it.';$('#aiSend').disabled=true}
+  return sample}
+async function ask(q){if(busy||!q.trim())return;const s=await ensure();if(!s)return;busy=true;$('#aiSend').disabled=true;
+  bubble('u',q);hist.push({role:'user',content:q});const a=bubble('a','Thinking…');const toolLog=[];
+  const msgs=hist.map((m,i)=>i===0&&m.role==='user'?{role:'user',content:SYS()+'\n\nUser: '+m.content}:m);
+  ctrl=new AbortController();
+  const T=tools().map(t=>({...t,description:t.name==='build_circuit'?t.description.replace('(set at call time)',PTDOC()):t.description,
+    execute:async(inp)=>{toolLog.push(t.name);bubble('t','NAZON AI used: '+t.name.replace(/_/g,' '));$('#aiChat').append(a);try{return await t.execute(inp||{})}catch(e){return{error:e.message}}}}));
+  try{const r=await s(msgs,{tools:T,modelTier:'default',cache:false,signal:ctrl.signal,onText:({text})=>{a.textContent=text||'Thinking…';$('#aiChat').scrollTop=1e9}});
+    a.textContent=r.text||'(no answer)';hist.push({role:'assistant',content:r.text||''})}
+  catch(e){a.textContent=e&&e.code==='not_granted'?'NAZON AI needs your permission to ask Claude. Press Ask again and allow it.':e&&e.code==='rate_limited'?'Too many questions just now. Wait a minute and try again.':'Something went wrong: '+(e&&e.message||e);hist.pop()}
+  busy=false;$('#aiSend').disabled=false;try{localStorage.setItem('nazon-ai-hist',JSON.stringify(hist.slice(-20)))}catch(e){}}
+function init(){const nav=$('#deptNav');if(!nav||!L()){setTimeout(init,200);return}
+  const doc=$('#docBtn');doc.insertAdjacentHTML('beforebegin','<button data-d="ai" aria-pressed="false">NAZON AI<small>ask, check, build</small></button>');
+  document.querySelector('#pgSoon').insertAdjacentElement('beforebegin',$('#pgAI'));
+  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;$('#pgAI').hidden=b.dataset.d!=='ai';if(b.dataset.d==='ai'){for(const x of nav.querySelectorAll('[data-d]'))x.setAttribute('aria-pressed',x===b);['#pgCircuit','#pgLib','#pgLink','#pgSoon','#pgLearn','#pgSec'].forEach(s=>{const el=$(s);if(el)el.hidden=true})}});
+  try{hist=JSON.parse(localStorage.getItem('nazon-ai-hist'))||[]}catch(e){hist=[]}
+  hist.forEach(m=>bubble(m.role==='user'?'u':'a',m.content));
+  $('#aiForm').onsubmit=e=>{e.preventDefault();const q=$('#aiIn').value;$('#aiIn').value='';ask(q)};
+  $('#aiIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#aiForm').requestSubmit()}};
+  $('#aiQs').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.dataset.q)};
+  $('#aiClear').onclick=()=>{if(ctrl)ctrl.abort();hist=[];$('#aiChat').innerHTML='';try{localStorage.removeItem('nazon-ai-hist')}catch(e){}};
+  try{if(localStorage.getItem('nazon-lab-dept')==='ai')nav.querySelector('[data-d=ai]').click()}catch(e){}}
+init();
+window.__ai={tools,circuitData};
 })();
 </script>
 
