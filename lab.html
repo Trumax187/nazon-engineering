@@ -1026,7 +1026,7 @@ const PTDOC=()=>{const l=L();return Object.entries(l.PT).map(([k,v])=>`${k} (${v
 function tools(){return[
  {name:'get_circuit',description:'Read the circuit on the bench: every part with its name, type, values, terminal grid points and its live meter reading (DC: V, I, P; AC: rms values). Always call this before talking about the user\'s circuit.',inputSchema:{type:'object',properties:{}},execute:()=>circuitData()},
  {name:'run_doctor',description:'Run the Lab Doctor on the bench circuit. Returns problems found (short circuits, loose ends, overheating resistors, lamps over voltage and more), each with level err, warn or info.',inputSchema:{type:'object',properties:{}},execute:()=>{try{return window.__doctor.diagnose().map(i=>({level:i.lv,problem:i.t,detail:i.d}))}catch(e){return{error:e.message}}}},
- {name:'build_circuit',description:'Replace the bench with a new circuit, solve it, and return the parts with readings plus Lab Doctor results. Grid: integer x,y points. A two-terminal part at (x,y) with rotation r has terminals (x,y) and (x+2dx,y+2dy) where r=0 right (dx=1), 1 down (dy=1), 2 left, 3 up. For sources the first terminal (x,y) is positive. GND has one terminal at (x,y). Wires join grid points with straight segments (x1,y1)-(x2,y2), horizontal or vertical. Every terminal must touch another terminal or a wire end. Include one GND. Part types: '+'(set at call time)'+'. Example voltage divider: parts [{t:"V",x:0,y:0,r:1,v:{V:12}},{t:"R",x:0,y:0,r:0,v:{R:1000}},{t:"R",x:2,y:0,r:1,v:{R:2000}},{t:"GND",x:0,y:2,r:0}] with wires [[0,2,2,2]].',
+ {name:'build_circuit',description:'Replace the bench with a new circuit, solve it, and return each part with its reading plus Lab Doctor results. Follow the grid rules in your instructions.',
   inputSchema:{type:'object',properties:{parts:{type:'array',items:{type:'object',properties:{t:{type:'string'},x:{type:'integer'},y:{type:'integer'},r:{type:'integer'},v:{type:'object'}},required:['t','x','y','r']}},wires:{type:'array',items:{type:'array',items:{type:'integer'},minItems:4,maxItems:4}},probeA:{type:'array',items:{type:'integer'}}},required:['parts']},
   execute:(inp)=>{const l=L(),S=l.S;const parts=(inp.parts||[]).filter(p=>l.PT[p.t]);if(!parts.length)throw new Error('No valid parts. Types: '+Object.keys(l.PT).join(', '));
    S.parts=parts.map((p,i)=>({id:5000+i,t:p.t,x:p.x|0,y:p.y|0,r:((p.r|0)%4+4)%4,v:Object.assign({},l.PT[p.t].d,p.v||{})}));
@@ -1048,6 +1048,9 @@ Rules:
 - When building, keep circuits small and tidy on the grid, include a GND, and check that every terminal connects. If the Doctor reports a problem with your build, fix it and build again (at most twice).
 - Show the working with real numbers (Ohm's law, power, voltage drop). Use SI units. Keep answers short and clear: plain text, short paragraphs or simple lists, no tables.
 - Safety: mains work must be done or checked by a qualified electrician; say so when the user plans real mains work. Never help defeat protection (RCDs, fuses, earthing).
+- Building on the grid: integer x,y points. A two-terminal part at (x,y) with rotation r has terminals (x,y) and (x+2dx,y+2dy): r=0 right, 1 down, 2 left, 3 up. For sources the first terminal (x,y) is positive. GND has one terminal at (x,y). Wires are straight horizontal or vertical segments [x1,y1,x2,y2]. Every terminal must touch another terminal or a wire end. Include one GND.
+- Part types: ${PTDOC()}.
+- Example 12 V divider: parts [{t:"V",x:0,y:0,r:1,v:{V:12}},{t:"R",x:0,y:0,r:0,v:{R:1000}},{t:"R",x:2,y:0,r:1,v:{R:2000}},{t:"GND",x:0,y:2,r:0}], wires [[0,2,2,2]].
 - The bench has no LED part: D is a silicon diode (about 0.7 V). For an LED, build with D but calculate with the real LED drop (red about 2 V, blue or white about 3 V) and say so.
 - If unsure, say what you are unsure about. The Lab is for learning and estimating.`;
 function bubble(cls,txt){const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;$('#aiChat').append(d);$('#aiChat').scrollTop=1e9;return d}
@@ -1058,7 +1061,7 @@ async function ask(q){if(busy||!q.trim())return;const s=await ensure();if(!s)ret
   bubble('u',q);hist.push({role:'user',content:q});const a=bubble('a','Thinking…');const toolLog=[];
   const msgs=hist.map((m,i)=>i===0&&m.role==='user'?{role:'user',content:SYS()+'\n\nUser: '+m.content}:m);
   ctrl=new AbortController();
-  const T=tools().map(t=>({...t,description:t.name==='build_circuit'?t.description.replace('(set at call time)',PTDOC()):t.description,
+  const T=tools().map(t=>({...t,description:t.description,
     execute:async(inp)=>{toolLog.push(t.name);bubble('t','NAZON AI used: '+t.name.replace(/_/g,' '));$('#aiChat').append(a);try{return await t.execute(inp||{})}catch(e){return{error:e.message}}}}));
   try{const r=await s(msgs,{tools:T,modelTier:'default',cache:false,signal:ctrl.signal,onText:({text})=>{a.textContent=text||'Thinking…';$('#aiChat').scrollTop=1e9}});
     a.textContent=r.text||'(no answer)';hist.push({role:'assistant',content:r.text||''})}
