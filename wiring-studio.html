@@ -22,6 +22,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.bdB{border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid transparent}.bdB.bk,.tagB.bk{background:#e3f3e6;color:#17642a;border-color:#9fd3aa}.bdB.zo,.tagB.zo{background:#eceff2;color:#4a5866;border-color:#c3ccd5}.tagB{display:inline-block;margin-top:3px;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:600;border:1px solid}.printonly{display:none}@media print{.printonly{display:inline}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -204,7 +205,9 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <section id="solar" hidden>
 <div class="sheet">
 <h2 style="font-size:clamp(24px,4vw,34px)">Solar backup sizing</h2>
-<p class="note">Tick what the client wants to keep running when ZESCO power is off. Lights come from your plan.</p>
+<p class="note">Tick what the client wants to keep running when ZESCO power is off: those go on the backup board, fed by the inverter. Unticked loads go on a ZESCO-only board and switch off during load-shedding. Lights come from your plan.</p>
+<div class="bar noprint"><button id="sEss">Essential loads (most homes)</button><button id="sAll">Whole house on backup</button></div>
+<div id="sCmp"></div>
 <div class="pg" id="sParts"><label>Panel<select id="sPv"></select></label><label>Battery<select id="sBat"></select></label><label>Inverter<select id="sInv"></select></label></div>
 <p class="note" style="margin:4px 0 8px">Parts, makes and prices come from NAZON Engineering Lab. Set them in the Lab's parts library, or import its parts file on the Materials tab.</p>
 <div class="pg"><label>Sun hours a day<input id="sSun" type="number" step="0.1" min="2" max="8"></label><label>Hours without grid power a day<input id="sBk" type="number" min="0" max="24"></label></div>
@@ -295,6 +298,8 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <div id="chk"></div>
 <h3 class="s">Load schedule</h3>
 <table class="stack" id="sched"></table>
+<h3 class="s">Backup board and ZESCO-only board</h3>
+<div id="boardSum"></div>
 <h3 class="s">Aircon installation</h3>
 <table class="stack" id="acTab"></table>
 <h3 class="s">Water, lighting control and backup power</h3>
@@ -488,7 +493,8 @@ const PHC=()=>S.cc==='old'?{L1:'#d1242f',L2:'#e3b100',L3:'#1f6feb'}:{L1:'#8b4513
 const phCol=cid=>S.supply==='3ph'?PHC()[phaseMap(circuits()).m[cid]]:CC[S.cc].L;
 const hasT=t=>S.items.some(i=>i.t===t);
 function gridOK(){return hasT('cos')?(S.co==='mains'&&S.grid)||(S.co==='gen'&&S.genOn):S.grid}
-const essential=cid=>hasT('inv')&&/^[LS]/.test(cid);
+const essDef=cid=>/^[LSX]/.test(cid),essential=cid=>hasT('inv')&&(S.sol.ess&&cid in S.sol.ess?!!S.sol.ess[cid]:essDef(cid));
+const boards=cs=>{const b={bk:[],z:[]};cs.forEach(c=>(essential(c.id)?b.bk:b.z).push(c));return b};
 function supplied(cid){return gridOK()||(essential(cid)&&S.bat>.1)}
 function powered(cid){return !!cid&&S.main&&S.rcd!==false&&S.cb[cid]!==false&&supplied(cid)}
 function roomLit(rn){const sw=S.items.filter(i=>isSw(i.t)&&roomAt(i.x,i.y)===rn),on=i=>!!S.swpos[i.id];
@@ -1360,7 +1366,7 @@ function scope(){
   const c=t=>S.items.filter(i=>i.t===t).length,cs=circuits(),beds=S.house.filter(r=>has(r,'bed')).length,parts=[];
   parts.push(`Electrical installation for a ${beds?beds+'-bedroom ':''}house: ${c('light')} light points, ${c('socket')} sockets and ${cs.length} circuits on a board with RCD and surge protection, earthing and meter connection`);
   if(S.supply==='3ph')parts[0]+=' on a three-phase 400 V supply';
-  if(c('pv')&&S.q.sec.solar){const sc=solCalc();parts.push(`${c('pv')} × ${sc.pk*1000} W solar panels with a ${sc.kva} kW inverter and ${sc.cap.toFixed(1)} kWh battery (NAZON parts ${S.sol.pv}, ${sc.inv}, ${S.sol.bat})`)}
+  if(c('pv')&&S.q.sec.solar){const sc=solCalc();parts.push(`${c('pv')} × ${sc.pk*1000} W solar panels with a ${sc.kva} kW inverter and ${sc.cap.toFixed(1)} kWh battery (NAZON parts ${S.sol.pv}, ${sc.inv}, ${S.sol.bat})`+(hasT('inv')?(()=>{const b=boards(circuits());return b.z.length?`; backup board for ${b.bk.map(c=>c.id).join(', ')}, with ${b.z.map(c=>CT[c.c].n.toLowerCase()).filter((v,i,a)=>a.indexOf(v)===i).join(', ')} on a separate ZESCO-only board`:'; whole house on the backup'})():''))}
   if(c('bore')&&S.q.sec.water)parts.push('borehole pump with a 2,500 L tank on a 4 m stand and automatic float control');
   if(c('ac')&&S.q.sec.ac)parts.push(`${c('ac')} split aircon${c('ac')>1?'s':''} supplied and installed`);
   if(c('gen')&&S.q.sec.backup)parts.push('5 kVA generator with a changeover switch');
@@ -1404,11 +1410,11 @@ $('#qCopy').onclick=async()=>{const q=S.q,d=quoteData();let t=`*NAZON Engineerin
 // ---------- solar ----------
 function solRows(){
   if(!S.sol.rows){const nl=S.items.filter(i=>i.t==='light').length||10,na=S.items.filter(i=>i.t==='ac').length;
-    S.sol.rows=[{on:true,n:'LED lights',w:10,q:nl,h:5},{on:true,n:'Fridge',w:150,q:1,h:10},{on:true,n:'TV and decoder',w:120,q:1,h:5},{on:true,n:'Wi-Fi router',w:15,q:1,h:12},{on:true,n:'Phone and laptop charging',w:80,q:1,h:4},{on:true,n:'Fans',w:60,q:2,h:5},{on:false,n:'Aircons',w:1300,q:na,h:4},{on:false,n:'Geyser',w:3000,q:1,h:2},{on:false,n:'Borehole pump',w:1100,q:1,h:1}]}
+    S.sol.rows=[{on:true,n:'LED lights',w:10,q:nl,h:5},{on:true,n:'Fridge',w:150,q:1,h:10},{on:true,n:'TV and decoder',w:120,q:1,h:5},{on:true,n:'Wi-Fi router',w:15,q:1,h:12},{on:true,n:'Phone and laptop charging',w:80,q:1,h:4},{on:true,n:'Fans',w:60,q:2,h:5},{on:false,n:'Aircons',w:1300,q:na,h:4},{on:false,n:'Geyser',w:3000,q:1,h:2},{on:false,n:'Stove',w:2000,q:1,h:1.5},{on:false,n:'Borehole pump',w:1100,q:1,h:1}]}
   return S.sol.rows;
 }
-function solCalc(){
-  const rows=solRows().filter(r=>r.on),peak=rows.reduce((s,r)=>s+r.w*r.q,0),wh=rows.reduce((s,r)=>s+r.w*r.q*r.h,0),kwh=wh/1000;
+function solCalc(all){
+  const rows=solRows().filter(r=>all||r.on),hv=rows.filter(r=>r.w>=1000&&r.q>0).flatMap(r=>Array(Math.round(r.q)).fill(r.w)).sort((a,b)=>b-a),peak=rows.filter(r=>r.w<1000).reduce((s,r)=>s+r.w*r.q,0)+(hv[0]||0)+hv.slice(1).reduce((s,w)=>s+w*.5,0),wh=rows.reduce((s,r)=>s+r.w*r.q*r.h,0),kwh=wh/1000;
   if(!NZ(S.sol.pv))S.sol.pv='NZ-PV-550';if(!NZ(S.sol.bat))S.sol.bat='NZ-BAT-5K';
   const pvS=nzS(S.sol.pv),bt=nzS(S.sol.bat),pk=pvS.Pmax/1000,need=peak*1.25,warn=[];
   const sysV=bt.chem==='LFP'?bt.V*.9375:bt.V;
@@ -1434,7 +1440,7 @@ function drawSolar(){
   $('#sPv').innerHTML=opt('pv',S.sol.pv);$('#sBat').innerHTML=opt('bat',S.sol.bat);$('#sInv').innerHTML=opt('inv',S.sol.inv,1);
   $('#sSun').value=S.sol.sun;$('#sBk').value=S.sol.bk;S.sol.off=S.sol.off||[[8,14],[18,22]];['o1a','o1b','o2a','o2b'].forEach((id,i)=>$('#'+id).value=S.sol.off[i>>1][i&1]);
   const p=S.sol.price;$('#pPanel').value=p.panel;$('#pInv').value=p.inv;$('#pBat').value=p.bat;$('#pBos').value=p.bos;$('#pLab').value=p.lab;
-  $('#sTab').innerHTML='<thead><tr><th>Use</th><th>Appliance</th><th>Watts</th><th>Qty</th><th>Hours/day</th><th></th></tr></thead><tbody>'+solRows().map((r,i)=>`<tr><td><input type="checkbox" data-i="${i}" data-f="on" ${r.on?'checked':''} aria-label="Include"></td><td><input data-i="${i}" data-f="n" value="${esc(r.n)}"></td><td><input type="number" data-i="${i}" data-f="w" value="${r.w}"></td><td><input type="number" data-i="${i}" data-f="q" value="${r.q}"></td><td><input type="number" step="0.5" data-i="${i}" data-f="h" value="${r.h}"></td><td><button data-del="${i}" aria-label="Remove">×</button></td></tr>`).join('')+'</tbody>';
+  $('#sTab').innerHTML='<thead><tr><th>On backup</th><th>Appliance</th><th>Watts</th><th>Qty</th><th>Hours/day</th><th></th></tr></thead><tbody>'+solRows().map((r,i)=>`<tr><td><input type="checkbox" data-i="${i}" data-f="on" ${r.on?'checked':''} aria-label="Include"></td><td><input data-i="${i}" data-f="n" value="${esc(r.n)}"><br><span class="tagB ${r.on?'bk':'zo'}">${r.on?'Backup board':'ZESCO only'}</span></td><td><input type="number" data-i="${i}" data-f="w" value="${r.w}"></td><td><input type="number" data-i="${i}" data-f="q" value="${r.q}"></td><td><input type="number" step="0.5" data-i="${i}" data-f="h" value="${r.h}"></td><td><button data-del="${i}" aria-label="Remove">×</button></td></tr>`).join('')+'</tbody>';
   solOut();
 }
 function dayModel(){
@@ -1464,6 +1470,7 @@ function dayModel(){
 function solOut(){
   const c=solCalc();
   $('#sFigs').innerHTML=[[`${(c.peak/1000).toFixed(2)} kW`,'peak backup load'],[`${c.kwh.toFixed(1)} kWh`,'energy a day'],[`${c.invN>1?c.invN+' × ':''}${c.inv}`,`${c.kva} kW hybrid inverter, ${c.Vbat} V`],[`${c.panels} × ${S.sol.pv}`,`${c.kwp.toFixed(2)} kWp of ${c.pk*1000} W panels`],[`${c.mods} × ${S.sol.bat}`,`${c.cap.toFixed(1)} kWh battery${c.series>1?`, ${c.strings} string${c.strings>1?'s':''} of ${c.series}`:''}; ${c.batt.toFixed(1)} kWh needed`],[`K ${fmt(c.total)}`,'estimated total']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  {const a=solCalc(1),heavy=solRows().filter(r=>!r.on&&r.q>0);$('#sCmp').innerHTML=heavy.length?`<p class="note" style="margin:8px 0">Essential loads only: <b>K ${fmt(c.total)}</b> (${c.kva} kW inverter, ${c.cap.toFixed(1)} kWh battery). Putting ${heavy.map(r=>r.n.toLowerCase()).join(', ')} on the backup too would need about a ${a.kva} kW inverter and ${a.cap.toFixed(1)} kWh battery: <b>K ${fmt(a.total)}</b>, ${(a.total/c.total).toFixed(1)}× the cost.</p>`:`<p class="note" style="margin:8px 0">Whole house on backup: every load in the table is on the backup board.</p>`}
   if(c.warn.length)$('#sFigs').insertAdjacentHTML('beforeend',`<p class="bad" style="grid-column:1/-1;margin:0">${c.warn.map(esc).join('<br>')}</p>`);
   try{dayModel()}catch(e){}
   $('#sQuote').innerHTML='<thead><tr><th>Item</th><th>Qty</th><th>Unit (K)</th><th>Amount (K)</th></tr></thead><tbody>'+c.lines.map(l=>`<tr><td>${esc(l[0])}<br><span class="note">${l[3]}</span></td><td>${l[1]}</td><td>${fmt(l[2])}</td><td>${fmt(l[1]*l[2])}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td></td><td></td><td><b>K ${fmt(c.total)}</b></td></tr></tbody>`;
@@ -1477,6 +1484,10 @@ $('#solar').addEventListener('input',e=>{const t=e.target,f=t.dataset.f;
   solOut();save()});
 $('#mImp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=='nazon-parts-v1')throw 0;const U=NZU();let n=0;for(const p of d.parts||[]){if(NZ(p.code)&&(p.mk||p.pr||p.sup)){U[p.code]={mk:p.mk||'',pr:+p.pr||0,sup:p.sup||''};n++}}try{localStorage.setItem('nazon-lab-parts-v1',JSON.stringify(U))}catch(x){}NZUC=null;drawMat();toast(`Imported ${n} priced or named parts from the Lab`)}catch(x){toast('That is not a NAZON Lab parts file')}e.target.value=''});
 $('#solar').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){solRows().splice(+d,1);drawSolar();save()}});
+const HEAVY=/geyser|water heater|stove|cooker|oven|air|ac\b|pump|borehole/i;
+$('#sEss').onclick=()=>{solRows().forEach(r=>r.on=!HEAVY.test(r.n));S.sol.ess={};drawSolar();save();toast('Essential loads on backup; geyser, stove, aircons and pump on ZESCO only')};
+$('#sAll').onclick=()=>{solRows().forEach(r=>r.on=true);S.sol.ess={};circuits().forEach(c=>S.sol.ess[c.id]=true);drawSolar();save();toast('Whole house on backup: check the bigger inverter and battery')};
+$('#sched').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.ess;if(!id)return;S.sol.ess=S.sol.ess||{};S.sol.ess[id]=!essential(id);drawSheet();save()});
 $('#sAdd').onclick=()=>{solRows().push({on:true,n:'New appliance',w:100,q:1,h:4});drawSolar();save()};
 $('#sUse').onclick=()=>{const c=solCalc();push();S.sol.panels=c.panels;placePV(c.panels);draw();toast(`${c.panels} panels placed on the roof`)};
 
@@ -1533,7 +1544,11 @@ function drawSheet(){
   $('#shT').textContent=`Electrical layout: ${beds?beds+'-bedroom house':'house'}`;
   $('#date').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   $('#figs').innerHTML=[[`${S.items.filter(i=>T[i.t].c).length}`,'points on '+cs.length+' circuits'],[(cs.reduce((s,c)=>s+c.w,0)/1000).toFixed(1)+' kW','connected load'],[(d.md/1000).toFixed(1)+' kW','est. max demand, '+d.a.toFixed(0)+' A'],[d.main+' A','main switch'],[kwp.toFixed(1)+' kWp','solar, about '+(kwp*S.sol.sun*.75).toFixed(0)+' kWh a day']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
-  const pmS=phaseMap(cs).m,th3=S.supply==='3ph';$('#sched').innerHTML='<thead><tr><th>Circuit</th>'+(th3?'<th>Phase</th>':'')+'<th>Serves</th><th>Points</th><th>Load</th><th>Current</th><th>MCB</th><th>Cable</th></tr></thead><tbody>'+cs.map(c=>`<tr><td><b style="color:${c.col}">${c.id}</b></td>${th3?`<td>${pmS[c.id]}</td>`:''}<td>${esc(c.desc)}</td><td>${c.items.length}</td><td>${c.w} W</td><td>${c.a.toFixed(1)} A</td><td>${c.mcb} A</td><td>${c.cab}</td></tr>`).join('')+`<tr><td><b>Main</b></td>${th3?'<td>L1–L3</td>':''}<td>Incomer, ${th3?'4-pole, three-phase':'double-pole'} with RCD protection</td><td></td><td>${Math.round(d.md)} W est.</td><td>${d.a.toFixed(1)} A</td><td>${d.main} A</td><td>16 mm² tails</td></tr><tr><td><b>RCD</b></td>${th3?'<td></td>':''}<td>Earth leakage unit, trips at 30 mA</td><td></td><td></td><td></td><td>63 A</td><td></td></tr><tr><td><b>SPD</b></td>${th3?'<td></td>':''}<td>Surge arrester, type 2</td><td></td><td></td><td></td><td></td><td>10 mm² to earth bar</td></tr><tr><td><b>Earth</b></td>${th3?'<td></td>':''}<td>Earth rod and main earth bar</td><td></td><td></td><td></td><td></td><td>16 mm² green/yellow</td></tr></tbody>`;
+  const pmS=phaseMap(cs).m,th3=S.supply==='3ph';$('#sched').innerHTML='<thead><tr><th>Circuit</th>'+(th3?'<th>Phase</th>':'')+'<th>Serves</th>'+(hasT('inv')?'<th>Board</th>':'')+'<th>Points</th><th>Load</th><th>Current</th><th>MCB</th><th>Cable</th></tr></thead><tbody>'+cs.map(c=>`<tr><td><b style="color:${c.col}">${c.id}</b></td>${th3?`<td>${pmS[c.id]}</td>`:''}<td>${esc(c.desc)}</td>${hasT('inv')?`<td><button class="noprint bdB ${essential(c.id)?'bk':'zo'}" data-ess="${c.id}" title="Tap to move to the other board">${essential(c.id)?'Backup':'ZESCO only'}</button><span class="printonly">${essential(c.id)?'Backup':'ZESCO only'}</span></td>`:''}<td>${c.items.length}</td><td>${c.w} W</td><td>${c.a.toFixed(1)} A</td><td>${c.mcb} A</td><td>${c.cab}</td></tr>`).join('')+`<tr><td><b>Main</b></td>${th3?'<td>L1–L3</td>':''}<td>Incomer, ${th3?'4-pole, three-phase':'double-pole'} with RCD protection</td>${hasT('inv')?'<td></td>':''}<td></td><td>${Math.round(d.md)} W est.</td><td>${d.a.toFixed(1)} A</td><td>${d.main} A</td><td>16 mm² tails</td></tr><tr><td><b>RCD</b></td>${th3?'<td></td>':''}<td>Earth leakage unit, trips at 30 mA</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td>63 A</td><td></td></tr><tr><td><b>SPD</b></td>${th3?'<td></td>':''}<td>Surge arrester, type 2</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>10 mm² to earth bar</td></tr><tr><td><b>Earth</b></td>${th3?'<td></td>':''}<td>Earth rod and main earth bar</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>16 mm² green/yellow</td></tr></tbody>`;
+  $('#boardSum').innerHTML=hasT('inv')?(()=>{const b=boards(cs),W=a=>a.reduce((t,c)=>t+c.w*CT[c.c].div,0),sc=solCalc(),bkW=W(b.bk);
+    return `<div class="figs"><div><b>${b.bk.map(c=>c.id).join(', ')||'none'}</b><span>Backup board, fed by the inverter: about ${(bkW/1000).toFixed(1)} kW demand</span></div><div><b>${b.z.map(c=>c.id).join(', ')||'none'}</b><span>ZESCO-only board: ${b.z.length?'off during load-shedding':'whole house on backup'}</span></div></div>`+
+    (bkW>sc.kva*1000?`<p class="bad" style="margin:6px 0 0">The backup board can draw about ${(bkW/1000).toFixed(1)} kW, more than the ${sc.kva} kW inverter. Move heavy circuits (geyser, stove, aircons, pump) to the ZESCO-only board, or choose a bigger inverter on the Solar tab.</p>`:'')+
+    `<p class="note" style="margin:6px 0 0">Tap a circuit's Board button to move it. Most Zambian homes keep the stove and geyser on ZESCO only, which keeps the inverter and battery small and affordable.</p>`})():'<p class="note">No inverter on this plan, so every circuit is on ZESCO.</p>';
   {const iss=checks();$('#chk').innerHTML=iss.length?'<table class="stack"><thead><tr><th>Level</th><th>Problem</th></tr></thead><tbody>'+iss.map(q=>`<tr><td class="${q.lv}">${q.lv==='bad'?'Error':'Check'}</td><td>${esc(q.m)}</td></tr>`).join('')+'</tbody></table>':'<p class="ok">Every point passes the placement check.</p>'}
   const ar=acRuns();
   $('#acTab').innerHTML=ar.length?'<thead><tr><th>Unit</th><th>Room</th><th>Room needs</th><th>Pipe run</th><th>Copper pipe</th><th>Also</th><th>Check</th></tr></thead><tbody>'+ar.map((a,i)=>`<tr><td>AC${i+1}</td><td>${esc(a.room)} (${a.area.toFixed(1)} m²)</td><td>${fmt(a.btu)} BTU${a.btu>12000?' <span class="warn">bigger than 12k unit</span>':''}</td><td>${a.len??'–'} m</td><td>${a.btu>12000?'¼″ + ½″':'¼″ + ⅜″'}, insulated</td><td>Drain pipe, 4-core interconnect cable, wall bracket</td><td class="${a.st[0]}">${a.st[1]}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>No aircons on this plan.</td></tr></tbody>';
@@ -1545,7 +1560,7 @@ function drawSheet(){
     if(t)rows.push(['Pipe, tank to house',`about ${(L(t,waterTarget())+4).toFixed(0)} m of 25 mm PPR or HDPE`]);
     if(hasT('cos'))rows.push(['Changeover switch','Mains – Off – Generator. The generator can never feed back into ZESCO lines']);
     if(hasT('gen'))rows.push(['Generator','5 kVA, about 4 kW continuous, at least 3 m from the house. Switch off the geyser and stove when on generator']);
-    if(hasT('inv'))rows.push(['Inverter backup','Lighting and socket circuits stay on from the battery during load-shedding; geyser, stove, aircons and pump need ZESCO or the generator']);
+    if(hasT('inv')){const b=boards(circuits());rows.push(['Inverter backup',`Backup board (${b.bk.map(c=>c.id).join(', ')||'none'}) stays on from the battery during load-shedding; ${b.z.length?`the ZESCO-only board (${b.z.map(c=>c.id).join(', ')}) needs ZESCO or the generator`:'the whole house is on the backup'}`])}
     if(strapGroups().length)rows.push(['2-way switching',`${strapGroups().length} light group${strapGroups().length>1?'s':''} switched from two or more places, with ${CC[S.cc].sn.join(' and ')} strappers`]);
     if(ol)rows.push(['Outside lights',pc?`${ol} lights on a photocell: on at dusk, off at dawn, with the switch as a manual override`:`${ol} lights on a switch (no photocell)`]);
     $('#watSum').innerHTML=rows.length?'<table class="stack"><thead><tr><th>Part</th><th>Details</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No water system or outside lights on this plan.</p>'}
