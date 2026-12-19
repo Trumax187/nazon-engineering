@@ -444,9 +444,31 @@ const NZP=/*NZP*/[
 ['NZ-RAD-900','rad','900 MHz long-range radio',{f:900,Ptx:27,sens:-100,sensTop:-80,BW:'5/10 MHz',rate:'up to 20 Mbps'}],
 ]/*/NZP*/;
 const NZ=c=>NZP.find(p=>p[0]===c),nzS=c=>(NZ(c)||[])[3]||{};
+// Lusaka guide prices: what a shop listed online, with where and when. Prices change: always confirm before quoting. u: unit ('m' = per metre, from the roll price)
+const NZG={
+'NZ-PV-550':{k:2500,mk:'Seraphim SRP-550-BMA 550 W',shop:'LAES Zambia online shop',when:'2026 (sale price, was K3,500)',alt:'Thunderbolt 585 W: K2,550 at Radian Online, Dec 2026'},
+'NZ-INV-3K':{k:6500,mk:'Sinotec 3 kVA 24 V MPPT inverter',shop:'Radian Online, Lusaka',when:'Dec 2026',alt:'Fortuner 4.2 kVA 24 V hybrid: K9,500 at Radian'},
+'NZ-INV-5K':{k:19800,mk:'Growatt SPF 5000 ES',shop:'Damungu Zambia, Manchinchi Road',when:'2026',alt:'Fortuner 6.2 kVA 48 V hybrid: K16,950 at Radian, Dec 2026'},
+'NZ-INV-6K':{k:16950,mk:'Fortuner Hybrid MPPT 6200 VA 48 V',shop:'Radian Online, Lusaka',when:'Dec 2026',alt:'Sinotec 6 kVA 48 V hybrid: K21,500 at Radian'},
+'NZ-INV-8K':{k:27500,mk:'Fortuner Hybrid MPPT 8200 VA 48 V',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-BAT-5K':{k:21500,mk:'Fortuner wall-mount 5.12 kWh, 51.2 V 100 Ah',shop:'Radian Online, Lusaka',when:'Dec 2026',alt:'REVOV R100 5.1 kWh: K24,500 at LAES Zambia; Fortuner 10.24 kWh: K36,500 at Radian'},
+'NZ-BAT-G200':{k:5250,mk:'Fortuner tubular 12 V 200 Ah (tubular lead-acid, not gel)',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-MCB-B6':{k:50,mk:'C&S Electric single-pole MCB 6 A, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-MCB-B10':{k:55,mk:'C&S Electric single-pole MCB, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026',est:'10 A not listed: the 16–32 A sizes are K55'},
+'NZ-MCB-B16':{k:55,mk:'C&S Electric single-pole MCB 16 A, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-MCB-B20':{k:55,mk:'C&S Electric single-pole MCB, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026',est:'20 A not listed: the 16–32 A sizes are K55'},
+'NZ-MCB-B25':{k:55,mk:'C&S Electric single-pole MCB 25 A, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-MCB-B32':{k:55,mk:'C&S Electric single-pole MCB 32 A, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-ISO-20':{k:30,mk:'Chint 20 A geyser switch',shop:'Radian Online, Lusaka',when:'Dec 2026',est:'check it is double-pole before using it as the isolator'},
+'NZ-SC-1.5':{k:4.6,u:'m',mk:'ZAMEFA 1.5 mm², K440–480 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-2.5':{k:6.7,u:'m',mk:'ZAMEFA 2.5 mm², K650–690 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-4':{k:11.5,u:'m',mk:'ZAMEFA 4 mm², K1,150 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-6':{k:16,u:'m',mk:'ZAMEFA 6 mm², K1,600 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-10':{k:28.5,u:'m',mk:'ZAMEFA 10 mm², K2,850 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-16':{k:48,u:'m',mk:'ZAMEFA 16 mm², K4,800 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'}};
 let NZUC=null;const NZU=()=>NZUC||(NZUC=(()=>{try{return JSON.parse(localStorage.getItem('nazon-lab-parts-v1'))||{}}catch(e){return{}}})());
 addEventListener('storage',e=>{if(e.key==='nazon-lab-parts-v1')NZUC=null});addEventListener('focus',()=>{NZUC=null});
-const labPr=c=>c?(+((NZU()[c]||{}).pr)||0):0,labMk=c=>c?((NZU()[c]||{}).mk||''):'';
+const myPr=c=>c?(+((NZU()[c]||{}).pr)||0):0,labPr=c=>c?(myPr(c)||(NZG[c]?NZG[c].k:0)):0,prSrc=c=>myPr(c)?'Lab price':NZG[c]?'Lusaka guide price, '+NZG[c].when:'sample price',labMk=c=>c?((NZU()[c]||{}).mk||''):'';
 const nzName=c=>{const p=NZ(c),m=labMk(c);return p?p[2]+(m?' ('+m+')':''):c};
 const SOL0={sun:5.5,bk:10,off:[[8,14],[18,22]],price:{panel:2300,inv:3200,bat:22000,bos:7000,lab:5000},rows:null,pv:'NZ-PV-550',bat:'NZ-BAT-5K',inv:''};
 let S={house:clone(PRESETS['4-bedroom']),items:[],tool:null,sim:false,edit:false,sel:null,selR:-1,wires:true,lit:{},on:{},cb:{},main:true,low:false,roof:false,w3:true,est3:false,sol:clone(SOL0),est:{n:14,per:7,road:8},q:{client:'',site:'',phone:'',email:'',no:'NAZ-Q-001',valid:30,markup:15,vat:false,detail:true,sec:{elec:true,solar:true,water:true,ac:true,backup:true,sec:true},lab:{elec:0,solar:0,water:0,ac:0,backup:0,sec:0},tr:0,terms:'60% deposit before work starts, 40% on completion.\nMaterial prices may change if the job is delayed beyond the validity date.'},pstep:0,supply:'1ph',phOv:{},bgShow:true,etool:'room',scl:[],cabOv:{},cs:{amb:35,grp:1,meth:'B',ze:.8},clk:1050,play:false,test:false,ttool:'volt',faults:[],xs:{tests:0,wrong:0,total:0,hints:0},ra:45,mcbOv:{},limits:true,comp:'',rcd:true,swpos:{},grid:true,co:'mains',genOn:false,bat:.8,ver:3,prices:{},cc:'old',cab:'lne',tankL:{},want:{},run:{}};
@@ -1311,7 +1333,7 @@ function drawMat(){
   const rows=boq();let g='',tot=0;
   $('#mTab').innerHTML='<thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Unit price (K)</th><th>Amount (K)</th></tr></thead><tbody>'+rows.map((r,i)=>{const own=+S.prices[r.n]||0,lp=labPr(r.code),pr=own||lp,am=pr*r.q;tot+=am;
     const h=r.g!==g?(g=r.g,`<tr><td colspan="5" style="font-weight:800;font-family:Archivo,sans-serif;padding-top:16px">${r.g}</td></tr>`):'';
-    return h+`<tr><td>${r.code?`<code class="nzc">${r.code}</code> `:''}${esc(r.n)}${!own&&lp?'<br><span class="note">Lab price</span>':''}</td><td><b>${r.q}</b></td><td>${r.u}</td><td><input type="number" min="0" data-pr="${esc(r.n)}" value="${own||''}" placeholder="${lp||0}"></td><td data-am="${i}">${am?fmt(am):''}</td></tr>`}).join('')+'</tbody>';
+    return h+`<tr><td>${r.code?`<code class="nzc">${r.code}</code> `:''}${esc(r.n)}${!own&&lp?`<br><span class="note">${prSrc(r.code)}${!myPr(r.code)&&NZG[r.code]?': '+esc(NZG[r.code].mk.split(',')[0]):''}</span>`:''}</td><td><b>${r.q}</b></td><td>${r.u}</td><td><input type="number" min="0" data-pr="${esc(r.n)}" value="${own||''}" placeholder="${lp||0}"></td><td data-am="${i}">${am?fmt(am):''}</td></tr>`}).join('')+'</tbody>';
   $('#mLab').value=S.prices._lab||'';$('#mTr').value=S.prices._tr||'';matTot();
 }
 function matTot(){const rows=boq(),t=rows.reduce((s,r)=>s+PRC(r)*r.q,0),all=t+(+S.prices._lab||0)+(+S.prices._tr||0),cm=rows.filter(r=>r.g==='Cable').reduce((s,r)=>s+r.q,0),priced=rows.filter(r=>PRC(r)).length;
@@ -1428,7 +1450,7 @@ function solCalc(all){
   const modk=bt.V*bt.Ah/1000,batt=Math.max(2.5,kwh*S.sol.bk/24/(bt.DoD/100)),strings=Math.max(1,Math.ceil(batt/(modk*series))),mods=strings*series,cap=mods*modk;
   const Ibat=need/.92/is.Vbat;if(Ibat>bt.Imax*strings*1.05)warn.push(`At the peak backup load the battery current is ${Math.round(Ibat)} A, more than ${strings} string${strings>1?'s':''} of ${S.sol.bat} can give (${bt.Imax*strings} A). Add a battery string.`);
   if(panels*pvS.Pmax>is.PVmax*invN)warn.push(`${panels} panels is more than the inverter's ${fmt(is.PVmax*invN)} W solar input`);
-  const p=S.sol.price,src=c=>labPr(c)?'Lab price':'sample price',lines=[
+  const p=S.sol.price,src=prSrc,lines=[
     [`${nzName(S.sol.pv)} · ${S.sol.pv}`,panels,labPr(S.sol.pv)||Math.round(p.panel*pk/.55),src(S.sol.pv)],
     [`${nzName(inv[0])} · ${inv[0]}`,invN,labPr(inv[0])||Math.round(p.inv*is.P/1000),src(inv[0])],
     [`${nzName(S.sol.bat)} · ${S.sol.bat}`,mods,labPr(S.sol.bat)||Math.round(p.bat*modk/5.12),src(S.sol.bat)],

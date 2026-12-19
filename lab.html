@@ -216,6 +216,28 @@ const P=/*NZP*/[
 ['NZ-RAD-24','rad','2.4 GHz access point radio',{f:2400,Ptx:23,sens:-95,sensTop:-70,BW:'20/40 MHz',rate:'up to 150 Mbps'}],
 ['NZ-RAD-900','rad','900 MHz long-range radio',{f:900,Ptx:27,sens:-100,sensTop:-80,BW:'5/10 MHz',rate:'up to 20 Mbps'}],
 ]/*/NZP*/;
+// Lusaka guide prices: what a shop listed online, with where and when. Prices change: always confirm before quoting. u: unit ('m' = per metre, from the roll price)
+const NZG={
+'NZ-PV-550':{k:2500,mk:'Seraphim SRP-550-BMA 550 W',shop:'LAES Zambia online shop',when:'2026 (sale price, was K3,500)',alt:'Thunderbolt 585 W: K2,550 at Radian Online, Dec 2026'},
+'NZ-INV-3K':{k:6500,mk:'Sinotec 3 kVA 24 V MPPT inverter',shop:'Radian Online, Lusaka',when:'Dec 2026',alt:'Fortuner 4.2 kVA 24 V hybrid: K9,500 at Radian'},
+'NZ-INV-5K':{k:19800,mk:'Growatt SPF 5000 ES',shop:'Damungu Zambia, Manchinchi Road',when:'2026',alt:'Fortuner 6.2 kVA 48 V hybrid: K16,950 at Radian, Dec 2026'},
+'NZ-INV-6K':{k:16950,mk:'Fortuner Hybrid MPPT 6200 VA 48 V',shop:'Radian Online, Lusaka',when:'Dec 2026',alt:'Sinotec 6 kVA 48 V hybrid: K21,500 at Radian'},
+'NZ-INV-8K':{k:27500,mk:'Fortuner Hybrid MPPT 8200 VA 48 V',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-BAT-5K':{k:21500,mk:'Fortuner wall-mount 5.12 kWh, 51.2 V 100 Ah',shop:'Radian Online, Lusaka',when:'Dec 2026',alt:'REVOV R100 5.1 kWh: K24,500 at LAES Zambia; Fortuner 10.24 kWh: K36,500 at Radian'},
+'NZ-BAT-G200':{k:5250,mk:'Fortuner tubular 12 V 200 Ah (tubular lead-acid, not gel)',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-MCB-B6':{k:50,mk:'C&S Electric single-pole MCB 6 A, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-MCB-B10':{k:55,mk:'C&S Electric single-pole MCB, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026',est:'10 A not listed: the 16–32 A sizes are K55'},
+'NZ-MCB-B16':{k:55,mk:'C&S Electric single-pole MCB 16 A, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-MCB-B20':{k:55,mk:'C&S Electric single-pole MCB, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026',est:'20 A not listed: the 16–32 A sizes are K55'},
+'NZ-MCB-B25':{k:55,mk:'C&S Electric single-pole MCB 25 A, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-MCB-B32':{k:55,mk:'C&S Electric single-pole MCB 32 A, 6 kA',shop:'Radian Online, Lusaka',when:'Dec 2026'},
+'NZ-ISO-20':{k:30,mk:'Chint 20 A geyser switch',shop:'Radian Online, Lusaka',when:'Dec 2026',est:'check it is double-pole before using it as the isolator'},
+'NZ-SC-1.5':{k:4.6,u:'m',mk:'ZAMEFA 1.5 mm², K440–480 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-2.5':{k:6.7,u:'m',mk:'ZAMEFA 2.5 mm², K650–690 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-4':{k:11.5,u:'m',mk:'ZAMEFA 4 mm², K1,150 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-6':{k:16,u:'m',mk:'ZAMEFA 6 mm², K1,600 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-10':{k:28.5,u:'m',mk:'ZAMEFA 10 mm², K2,850 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'},
+'NZ-SC-16':{k:48,u:'m',mk:'ZAMEFA 16 mm², K4,800 per 100 m roll',shop:'Theop Power Solutions price list',when:'late 2025'}};
 const LBL={Pmax:['Maximum power','W'],Vmp:['Voltage at max power','V'],Imp:['Current at max power','A'],Voc:['Open-circuit voltage','V'],Isc:['Short-circuit current','A'],cVoc:['Voc temperature coefficient','%/°C'],cP:['Power temperature coefficient','%/°C'],NOCT:['Cell temperature (NOCT)','°C'],chem:['Chemistry',''],V:['Nominal voltage','V'],Ah:['Capacity','Ah'],Imax:['Maximum continuous current','A'],DoD:['Usable depth of discharge','%'],cyc:['Cycle life','cycles'],Vmin:['Cut-off voltage','V'],Vmax:['Charge voltage','V'],P:['Rated power','W'],Vbat:['Battery voltage','V'],PVmax:['Maximum PV array','W'],Ipv:['Maximum PV input current','A'],Ichg:['Maximum charge current','A'],eff:['Efficiency','%'],Out:['Output',''],csa:['Conductor size','mm²'],cpc:['Earth conductor','mm²'],Iz:['Current rating (30 °C)','A'],mV:['Voltage drop','mV/A/m'],meth:['Installation method',''],Vr:['Voltage rating',''],T:['Maximum temperature',''],In:['Rated current','A'],curve:['Trip curve',''],Icn:['Breaking capacity',''],poles:['Poles',''],IDn:['Trip sensitivity','mA'],type:['Type',''],Uc:['Max operating voltage',''],len:['Length',''],dia:['Diameter',''],target:['Target resistance',''],Iflc:['Full-load current','A'],start:['Starting current',''],pf:['Power factor',''],head:['Head',''],cool:['Cooling output','W'],COP:['Efficiency (COP)',''],I:['Running current','A'],breaker:['Breaker',''],cable:['Cable',''],lm:['Light output','lm'],life:['Life',''],If:['Forward current','A'],Vrrm:['Reverse voltage','V'],Vf:['Forward voltage','V'],Ifsm:['Surge current','A'],pkg:['Package',''],Vceo:['Collector-emitter voltage','V'],Ic:['Collector current','mA'],hFE:['Current gain (hFE)',''],Pd:['Power dissipation','mW'],Vds:['Drain-source voltage','V'],Id:['Drain current','A'],Rds:['On-resistance','mΩ'],Vgs:['Gate voltage',''],Vout:['Output voltage','V'],Vdrop:['Dropout voltage','V'],Vinmax:['Maximum input','V'],Vcc:['Supply',''],Iout:['Output current','mA'],fmax:['Maximum frequency',''],GBW:['Gain-bandwidth',''],GPIO:['I/O pins',''],clock:['Clock',''],radio:['Radio',''],ADC:['Analogue inputs',''],coil:['Coil',''],contacts:['Contacts',''],iso:['Isolation',''],Vp:['Primary','V'],Vs:['Secondary','V'],Is:['Secondary current','A'],VA:['Rating','VA'],C:['Capacitance',''],ripple:['Ripple current',''],f:['Frequency','MHz'],G:['Gain','dBi'],bw:['Beamwidth',''],pol:['Polarisation',''],conn:['Connector',''],Z:['Impedance','Ω'],od:['Outer diameter',''],use:['Use',''],max:['Maximum length',''],rate:['Data rate',''],att1310:['Loss at 1310 nm','dB/km'],att1550:['Loss at 1550 nm','dB/km'],splice:['Splice loss','dB'],Ptx:['Transmit power','dBm'],sens:['Sensitivity (lowest rate)','dBm'],sensTop:['Sensitivity (top rate)','dBm'],BW:['Channel width','']};
 // user data: make/model, price, notes
 const KEY='nazon-lab-parts-v1';let U={};try{U=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -240,14 +262,15 @@ function drawLib(){
   $('#lCats').innerHTML=`<button data-c="all" aria-pressed="${cat==='all'}">All ${P.length}</button>`+groups.map(g=>Object.entries(CATS).filter(([,c])=>c[0]===g).map(([k,c])=>`<button data-c="${k}" aria-pressed="${cat===k}">${c[1]}</button>`).join('')).join('');
   const ql=q.toLowerCase();
   const list=P.filter(p=>(cat==='all'||p[1]===cat)&&(!ql||(p[0]+' '+p[2]+' '+(U[p[0]]?.mk||'')).toLowerCase().includes(ql)));
-  $('#lList').innerHTML=list.map(p=>{const u=U[p[0]]||{};return `<button class="prow" data-p="${p[0]}" aria-pressed="${p[0]===sel}"><code>${p[0]}</code><span>${p[2]}<br><em>${CATS[p[1]][0]} · ${CATS[p[1]][1]}${u.mk?' · '+esc(u.mk):''}</em></span><em>${u.pr?'K '+fmt(u.pr,0):''}</em></button>`}).join('')||'<p class="note">No parts match.</p>';
+  $('#lList').innerHTML=list.map(p=>{const u=U[p[0]]||{};return `<button class="prow" data-p="${p[0]}" aria-pressed="${p[0]===sel}"><code>${p[0]}</code><span>${p[2]}<br><em>${CATS[p[1]][0]} · ${CATS[p[1]][1]}${u.mk?' · '+esc(u.mk):''}</em></span><em>${u.pr?'K '+fmt(u.pr,u.pr<100?1:0):NZG[p[0]]?`<span style="opacity:.6" title="Lusaka guide price">≈K ${fmt(NZG[p[0]].k,NZG[p[0]].k<100?1:0)}${NZG[p[0]].u?'/m':''}</span>`:''}</em></button>`}).join('')||'<p class="note">No parts match.</p>';
   detail();
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function detail(){const p=byCode(sel);if(!p){$('#lDet').innerHTML='';return}const[c,k,name,s]=p,u=U[c]||{};
   const rows=Object.entries(s).filter(([key])=>key!=='L').map(([key,v])=>{const l=LBL[key]||[key,''];return `<tr><td>${l[0]}</td><td><b>${v}</b> ${l[1]}</td></tr>`}).join('')+(s.L?s.L.map(([f,l])=>`<tr><td>Loss at ${f} MHz</td><td><b>${l}</b> dB/100 m</td></tr>`).join(''):'');
   $('#lDet').innerHTML=`<div class="plabel"><div><small>NAZON ENGINEERING LAB · ${CATS[k][0].toUpperCase()}</small><h3>${name}</h3>${u.mk?`<small>Make and model: ${esc(u.mk)}</small>`:''}</div><b>${c}</b></div>
-  <div class="ctl"><label>Make and model you buy<input data-u="mk" value="${esc(u.mk||'')}" placeholder="e.g. brand and model"></label><label>Your price (K)<input data-u="pr" type="number" inputmode="decimal" value="${u.pr||''}"></label><label>Supplier<input data-u="sup" value="${esc(u.sup||'')}" placeholder="shop in Lusaka"></label></div>
+  <div class="ctl"><label>Make and model you buy<input data-u="mk" value="${esc(u.mk||'')}" placeholder="e.g. brand and model"></label><label>Your price (K${/^NZ-(SC|CAB)-/.test(c)?' per metre':''})<input data-u="pr" type="number" inputmode="decimal" value="${u.pr||''}"></label><label>Supplier<input data-u="sup" value="${esc(u.sup||'')}" placeholder="shop in Lusaka"></label></div>
+  ${NZG[c]?(g=>`<div class="note" style="margin:6px 0 0;padding:8px 10px;border-radius:10px;background:light-dark(#fff8db,#2a2410)"><b>Lusaka guide price: K ${fmt(g.k,g.k<100?1:0)}${g.u?' per metre':''}</b>${u.pr?` · your price K ${fmt(u.pr,u.pr<100?1:0)}`:''}<br>${esc(g.mk)}, ${esc(g.shop)}, ${esc(g.when)}.${g.alt?' Also: '+esc(g.alt)+'.':''}${g.est?' Note: '+esc(g.est)+'.':''} Prices change: confirm with the shop before you quote. <button id="lGuide" style="min-height:32px;margin-top:4px">Use guide price</button></div>`)(NZG[c]):`<p class="note" style="margin:6px 0 0">No Lusaka guide price yet for this part: enter the price you are quoted${/cab|prot|acc/.test(k)&&/CAB|SC/.test(c)?' (per metre for cable)':''}.</p>`}
   <table style="margin-top:10px"><tbody>${rows}</tbody></table>
   <div class="bench" id="bench"></div>`;
   bench(p)}
@@ -336,6 +359,7 @@ function bench(p){const[c,k,,s]=p;
     const run=()=>{const kwh=W*val('bH')/1000;$('#bRes').innerHTML=[[`${fmt(kwh,2)} kWh`,'energy a day'],[`K ${fmt(kwh*30*val('bT'),0)}`,'a month at your tariff'],[`${fmt(W/230/(s.pf||1),1)} A`,'running current']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')+'<p class="note" style="grid-column:1/-1;margin:0">Check the tariff against your ZESCO bill; it changes with your band.</p>'};$('#bench').oninput=run;run();return}
   $('#bench').innerHTML='<p class="note" style="margin-top:12px">Use this part in the circuit bench, or in Wiring Studio. Its own test bench comes in a later update.</p>'}
 
+$('#lDet').addEventListener('click',e=>{if(e.target.id!=='lGuide')return;const g=NZG[sel];if(!g)return;U[sel]=Object.assign(U[sel]||{},{pr:g.k,mk:(U[sel]&&U[sel].mk)||g.mk.replace(/, K[\d,–]+ per 100 m roll/,''),sup:(U[sel]&&U[sel].sup)||g.shop});saveU();drawLib()});
 $('#lCats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;drawLib()}};
 $('#lList').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.p;for(const x of document.querySelectorAll('.prow'))x.setAttribute('aria-pressed',x.dataset.p===sel);detail();if(innerWidth<900)$('#lDet').scrollIntoView({behavior:'smooth'})}};
 $('#lFind').oninput=e=>{q=e.target.value;drawLib()};
@@ -1282,5 +1306,289 @@ window.__ai={tools,circuitData};
 })();
 </script>
 
+<style>
+#pgCode .cdTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#pgCode .cdWrap{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start}
+#pgCode #cdList{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px}
+#pgCode #cdList button{text-align:left;white-space:normal;min-height:36px;font-size:13px}
+#pgCode #cdMain h3{font-size:clamp(22px,3.4vw,28px);margin:4px 0 8px}#pgCode #cdMain h4{font:800 18px Archivo,sans-serif;margin:14px 0 6px}
+#pgCode #cdMain p,#pgCode #cdMain li{max-width:70ch}#pgCode code{font:14px ui-monospace,Menlo,Consolas,monospace;background:light-dark(#eef2f5,#0b1622);padding:1px 4px;border-radius:4px}
+#pgCode .cdEx,#pgCode .cdSpot,#pgCode .cdDo{background:light-dark(#f3f6f9,#0e1d2c);border-left:5px solid var(--volt);border-radius:10px;padding:10px 12px;margin:12px 0}
+#pgCode .cdSpot{border-left-color:#d1242f}#pgCode .cdDo{border-left-color:#1a7f37}
+#pgCode pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+#pgCode .cdEx button{background:var(--volt);color:#14202b;border-color:var(--volt);font-weight:700}
+#pgCode .cdEd{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0}
+#pgCode .cdBar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--navy);color:#cfe0ee;padding:4px 6px 4px 12px;font-size:13px}
+#pgCode .cdBar span{display:flex;gap:4px}#pgCode .cdBar button{min-height:32px;padding:2px 10px;background:#1d3d5c;color:#fff;border-color:#2d5578}
+#pgCode .cdRun{background:#1a7f37!important;color:#fff!important;border-color:#1a7f37!important;font-weight:700}
+#pgCode textarea{display:block;width:100%;border:0;resize:vertical;padding:10px 12px;background:#0b1622;color:#e6eef5;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4;caret-color:var(--volt)}
+#pgCode textarea:focus{outline:2px solid var(--volt);outline-offset:-2px}
+#pgCode .cdOut{background:light-dark(#fff,#071019);margin:0;padding:8px 12px;min-height:2.4em;border-top:1px solid var(--line)}#pgCode .cdOut:empty::before{content:'Output appears here';color:var(--mute)}
+#pgCode .cdOut.bad{color:#d1242f}
+#pgCode .cdTask{border-top:1px solid var(--line);margin-top:16px}
+#pgCode .cdBtns,#pgCode .cdNav{display:flex;gap:6px;flex-wrap:wrap}#pgCode .cdNav{justify-content:space-between;margin-top:16px}
+#pgCode .ok{color:#1a7f37;font-weight:700}#pgCode .bad{color:#d1242f;font-weight:700}
+#pgCode .cdQ{margin:10px 0}#pgCode .cdQ button{display:block;width:100%;text-align:left;white-space:normal;margin:4px 0}
+#pgCode .cdQ button.right{background:#e3f3e6;border-color:#1a7f37;color:#14202b}#pgCode .cdQ button.wrong{background:#fde8e6;border-color:#d1242f;color:#14202b}
+@media(max-width:760px){#pgCode .cdWrap{grid-template-columns:1fr}#pgCode #cdList{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}#pgCode #cdList button{flex:0 0 auto;max-width:200px}#pgCode #cdList .note{flex:0 0 auto;align-self:center}}
+</style>
+<script>
+// NAZON Code lessons: content. Each lesson: t title, b body (HTML), ex example code, task, start, expect (exact output), need (words the code must use), hint, sol
+const JM=(body)=>`public class Main {\n    public static void main(String[] args) {\n${body.split('\n').map(l=>'        '+l).join('\n')}\n    }\n}`;
+const CODE={
+py:{n:'Python',file:'main.py',intro:'Python is the easiest first language and the one engineers use most for calculations, data and automation. Each lesson shows an example you can run and change, then a task to check yourself.',L:[
+{t:'Print and comments',b:'<p><code>print()</code> shows text or numbers on the screen. Text goes inside quotes.</p><p>A line starting with <code>#</code> is a comment: Python skips it. Use comments to explain your code to the next person.</p>',
+ ex:'# NAZON\'s first program\nprint("Hello, Lusaka!")\nprint("Solving everyday problems through engineering")',
+ task:'Print two lines: <b>NAZON Engineering</b> and then <b>Lusaka, Zambia</b>.',start:'# Write your code below\n',expect:'NAZON Engineering\nLusaka, Zambia',need:['print'],hint:'Use print() twice, with the text inside quotes.',sol:'print("NAZON Engineering")\nprint("Lusaka, Zambia")'},
+{t:'Variables and types',b:'<p>A variable is a name that holds a value. You make one with <code>=</code>.</p><ul><li><code>int</code>: whole numbers, like 230</li><li><code>float</code>: decimals, like 4.5</li><li><code>str</code>: text, in quotes</li><li><code>bool</code>: <code>True</code> or <code>False</code></li></ul><p><code>type()</code> tells you which type a value is.</p>',
+ ex:'voltage = 230      # int\ncurrent = 4.5      # float\nname = "Geyser"    # str\non = True          # bool\nprint(name, voltage, current, on)\nprint(type(current))',
+ task:'Make a variable <code>appliance</code> holding <b>"Kettle"</b> and a variable <code>power</code> holding <b>2000</b>. Print them on one line: <b>Kettle 2000</b>.',start:'',expect:'Kettle 2000',need:['appliance','power'],hint:'print(appliance, power) puts a space between them.',sol:'appliance = "Kettle"\npower = 2000\nprint(appliance, power)'},
+{t:'Maths: Ohm\'s law',b:'<p>Python is a calculator: <code>+ - * /</code>, plus <code>**</code> for powers, <code>//</code> for whole-number division and <code>%</code> for the remainder.</p><p><code>round(x, 2)</code> keeps 2 decimal places. Here is Ohm\'s law, I = V ÷ R, and power, P = V × I, for a 1 kW heater element.</p>',
+ ex:'V = 230\nR = 52.9\nI = V / R\nprint("Current:", round(I, 2), "A")\nP = V * I\nprint("Power:", round(P), "W")',
+ task:'A 3000 W geyser runs on 230 V. Work out the current I = P ÷ V and print it rounded to 1 decimal place. The answer is <b>13.0</b>.',start:'P = 3000\nV = 230\n',expect:'13.0',need:['/','round'],hint:'I = P / V, then print(round(I, 1)).',sol:'P = 3000\nV = 230\nI = P / V\nprint(round(I, 1))'},
+{t:'Strings and f-strings',b:'<p>Text is called a string. Put an <code>f</code> before the quotes and you can drop variables straight in with <code>{ }</code>. This is the neatest way to build messages and quotes for clients.</p><p>Strings have methods: <code>.lower()</code>, <code>.upper()</code>, <code>len()</code> counts characters, and <code>[3:5]</code> cuts out characters 3 and 4 (counting from 0).</p>',
+ ex:'part = "NZ-PV-550"\nwatts = 550\nprint(f"Panel {part} gives {watts} W")\nprint(part.lower())\nprint(len(part))\nprint(part[3:5])',
+ task:'With <code>panels = 6</code> and <code>watts = 550</code>, use an f-string to print <b>6 panels give 3300 W</b>. Let Python do the multiplication.',start:'panels = 6\nwatts = 550\n',expect:'6 panels give 3300 W',need:['f"','*'],hint:'You can do maths inside the braces: {panels * watts}.',sol:'panels = 6\nwatts = 550\nprint(f"{panels} panels give {panels * watts} W")'},
+{t:'If, elif, else',b:'<p><code>if</code> runs code only when a condition is true. <code>elif</code> checks another condition, and <code>else</code> catches everything left.</p><p>Python uses <b>indentation</b> (4 spaces) to show which lines belong to the <code>if</code>. Compare with <code>&gt; &lt; &gt;= &lt;= == !=</code>.</p>',
+ ex:'current = 24.9\nbreaker = 20\nif current > breaker:\n    print("Breaker trips: overload")\nelif current > 0.8 * breaker:\n    print("Close to the limit")\nelse:\n    print("OK")',
+ task:'<code>battery = 15</code> (percent). If the battery is below 20, print <b>Low battery</b>, otherwise print <b>OK</b>.',start:'battery = 15\n',expect:'Low battery',need:['if','else'],hint:'if battery < 20: then an indented print, then else: and another indented print.',sol:'battery = 15\nif battery < 20:\n    print("Low battery")\nelse:\n    print("OK")'},
+{t:'For loops',b:'<p>A <code>for</code> loop repeats code for each value. <code>range(10, 51, 10)</code> gives 10, 20, 30, 40, 50: start, stop before, step.</p><p>This loop works out the voltage drop on 2.5 mm² cable (18 mV per amp per metre) carrying 16 A, for different cable lengths.</p>',
+ ex:'for metres in range(10, 51, 10):\n    drop = 18 * 16 * metres / 1000\n    print(metres, "m:", round(drop, 1), "V")',
+ task:'Use a <code>for</code> loop to print the 230 times table from 1 to 5: <b>230, 460, 690, 920, 1150</b>, one per line.',start:'',expect:'230\n460\n690\n920\n1150',need:['for'],hint:'for n in range(1, 6): print(230 * n)',sol:'for n in range(1, 6):\n    print(230 * n)'},
+{t:'While loops',b:'<p>A <code>while</code> loop repeats as long as a condition is true. Make sure something changes inside, or it never stops (the Stop button will rescue you).</p><p>This one counts how many hours a battery with 4.6 kWh usable can run a 400 W load.</p>',
+ ex:'charge = 4.6     # kWh usable\nload = 0.4       # kW\nhours = 0\nwhile charge >= load:\n    charge = charge - load\n    hours = hours + 1\nprint("Runs for about", hours, "hours")',
+ task:'A water tank holds <b>1000</b> litres and the house uses <b>150</b> litres a day. Use a <code>while</code> loop to count the full days before less than 150 litres are left, and print the number: <b>6</b>.',start:'tank = 1000\ndays = 0\n',expect:'6',need:['while'],hint:'while tank >= 150: take 150 away and add 1 to days. Print days after the loop.',sol:'tank = 1000\ndays = 0\nwhile tank >= 150:\n    tank = tank - 150\n    days = days + 1\nprint(days)'},
+{t:'Lists',b:'<p>A list keeps many values in order, inside <code>[ ]</code>. Count from 0: <code>loads[0]</code> is the first.</p><p><code>.append()</code> adds to the end, <code>len()</code> counts, <code>sum()</code>, <code>max()</code> and <code>min()</code> do what they say.</p>',
+ ex:'loads = [10, 150, 120, 15]\nprint(loads[0])\nloads.append(80)\nprint(len(loads), "loads")\nprint("Total:", sum(loads), "W")\nfor w in loads:\n    if w >= 100:\n        print(w, "W is a big load")',
+ task:'<code>prices = [2300, 3200, 22000]</code>. Print the total on one line and the largest price on the next: <b>27500</b> then <b>22000</b>.',start:'prices = [2300, 3200, 22000]\n',expect:'27500\n22000',need:['sum','max'],hint:'print(sum(prices)) and print(max(prices)).',sol:'prices = [2300, 3200, 22000]\nprint(sum(prices))\nprint(max(prices))'},
+{t:'Dictionaries',b:'<p>A dictionary stores values by name (a key) instead of by position, inside <code>{ }</code>. Perfect for a part\'s details or a price list.</p><p>Read with <code>part["code"]</code>, add or change with <code>part["price"] = 22000</code>, and loop over everything with <code>.items()</code>.</p>',
+ ex:'part = {"code": "NZ-BAT-5K", "volts": 51.2, "ah": 100}\nprint(part["code"])\nkwh = part["volts"] * part["ah"] / 1000\nprint(kwh, "kWh")\npart["price"] = 22000\nfor key, value in part.items():\n    print(key, "=", value)',
+ task:'<code>stock = {"MCB": 12, "RCD": 3}</code>. Add <b>"Cable"</b> with the value <b>5</b>, then print how many items the dictionary has (<b>3</b>) and the number of MCBs (<b>12</b>).',start:'stock = {"MCB": 12, "RCD": 3}\n',expect:'3\n12',need:['stock["Cable"]','len'],hint:'stock["Cable"] = 5, then print(len(stock)) and print(stock["MCB"]).',sol:'stock = {"MCB": 12, "RCD": 3}\nstock["Cable"] = 5\nprint(len(stock))\nprint(stock["MCB"])'},
+{t:'Functions',b:'<p>A function is a named block of code you can reuse. Make one with <code>def</code>, give it inputs (parameters), and send the answer back with <code>return</code>.</p><p>Write a calculation once, test it once, and use it everywhere.</p>',
+ ex:'def power(volts, amps):\n    return volts * amps\n\ndef battery_hours(kwh, load_w):\n    return kwh * 1000 / load_w\n\nprint(power(230, 4), "W")\nprint(round(battery_hours(4.6, 400), 1), "hours")',
+ task:'Write a function <code>ohms(v, i)</code> that returns the resistance v ÷ i, then print <code>ohms(12, 0.5)</code>. The answer is <b>24.0</b>.',start:'',expect:'24.0',need:['def','return'],hint:'def ohms(v, i): then an indented return v / i. Then print(ohms(12, 0.5)).',sol:'def ohms(v, i):\n    return v / i\n\nprint(ohms(12, 0.5))'},
+{t:'Handling errors',b:'<p>Real data has mistakes: a meter sends "error" instead of a number, or someone divides by zero. <code>try</code> runs code that might fail, and <code>except</code> catches the error so the program keeps going.</p>',
+ ex:'readings = ["230", "229", "error", "231"]\ntotal = 0\nfor r in readings:\n    try:\n        total += int(r)\n    except ValueError:\n        print("Skipped a bad reading:", r)\nprint("Total:", total)',
+ task:'Try to work out <code>10 / 0</code>. Catch the <code>ZeroDivisionError</code> and print <b>Cannot divide by zero</b>.',start:'',expect:'Cannot divide by zero',need:['try','except'],hint:'try: then an indented 10 / 0, then except ZeroDivisionError: and an indented print.',sol:'try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    print("Cannot divide by zero")'}]},
+js:{n:'JavaScript',file:'main.js',intro:'JavaScript runs every website, including NAZON\'s own tools. Learn it to build pages, apps and dashboards. Output goes to the panel with console.log().',L:[
+{t:'console.log and comments',b:'<p><code>console.log()</code> prints a value. Text goes in quotes, and each statement ends with a semicolon.</p><p><code>//</code> starts a comment that JavaScript skips.</p>',
+ ex:'// NAZON\'s first JavaScript\nconsole.log("Hello, Lusaka!");\nconsole.log("Solving everyday problems through engineering");',
+ task:'Print two lines: <b>NAZON Engineering</b> and then <b>Lusaka, Zambia</b>.',start:'// Write your code below\n',expect:'NAZON Engineering\nLusaka, Zambia',need:['console.log'],hint:'Use console.log() twice.',sol:'console.log("NAZON Engineering");\nconsole.log("Lusaka, Zambia");'},
+{t:'let, const and types',b:'<p>Use <code>const</code> for a value that never changes and <code>let</code> for one that does.</p><p>Types: <code>number</code> (whole or decimal), <code>string</code> (text), <code>boolean</code> (true or false). <code>typeof</code> tells you which.</p>',
+ ex:'const voltage = 230;\nlet current = 4.5;\nlet name = "Geyser";\nlet on = true;\nconsole.log(name, voltage, current, on);\nconsole.log(typeof current);',
+ task:'Make <code>const appliance = "Kettle"</code> and <code>let power = 2000</code>, and print them on one line: <b>Kettle 2000</b>.',start:'',expect:'Kettle 2000',need:['const','let'],hint:'console.log(appliance, power);',sol:'const appliance = "Kettle";\nlet power = 2000;\nconsole.log(appliance, power);'},
+{t:'Maths: Ohm\'s law',b:'<p>The operators are <code>+ - * /</code>, <code>%</code> for the remainder and <code>**</code> for powers.</p><p><code>x.toFixed(2)</code> shows 2 decimal places, and <code>Math.round()</code> rounds to a whole number.</p>',
+ ex:'const V = 230;\nconst R = 52.9;\nconst I = V / R;\nconsole.log("Current:", I.toFixed(2), "A");\nconst P = V * I;\nconsole.log("Power:", Math.round(P), "W");',
+ task:'A 3000 W geyser on 230 V: work out I = P ÷ V and print it with 1 decimal place: <b>13.0</b>.',start:'const P = 3000;\nconst V = 230;\n',expect:'13.0',need:['/','toFixed'],hint:'console.log((P / V).toFixed(1));',sol:'const P = 3000;\nconst V = 230;\nconsole.log((P / V).toFixed(1));'},
+{t:'Strings and template literals',b:'<p>Backticks <code>`...`</code> make a template literal: put any value inside with <code>${ }</code>.</p><p>Strings have <code>.toLowerCase()</code>, <code>.length</code> and <code>.slice(3, 5)</code>.</p>',
+ ex:'const part = "NZ-PV-550";\nconst watts = 550;\nconsole.log(`Panel ${part} gives ${watts} W`);\nconsole.log(part.toLowerCase());\nconsole.log(part.length);\nconsole.log(part.slice(3, 5));',
+ task:'With <code>panels = 6</code> and <code>watts = 550</code>, use a template literal to print <b>6 panels give 3300 W</b>.',start:'const panels = 6;\nconst watts = 550;\n',expect:'6 panels give 3300 W',need:['`','*'],hint:'console.log(`${panels} panels give ${panels * watts} W`);',sol:'const panels = 6;\nconst watts = 550;\nconsole.log(`${panels} panels give ${panels * watts} W`);'},
+{t:'If and else',b:'<p><code>if (condition) { ... }</code> runs the block only when the condition is true. Add <code>else if</code> and <code>else</code> for the other cases.</p><p>Compare with <code>&gt; &lt; &gt;= &lt;=</code>, and use <code>===</code> for "equal" and <code>!==</code> for "not equal".</p>',
+ ex:'const current = 24.9;\nconst breaker = 20;\nif (current > breaker) {\n  console.log("Breaker trips: overload");\n} else if (current > 0.8 * breaker) {\n  console.log("Close to the limit");\n} else {\n  console.log("OK");\n}',
+ task:'<code>battery = 15</code> (percent). Print <b>Low battery</b> if it is below 20, otherwise <b>OK</b>.',start:'const battery = 15;\n',expect:'Low battery',need:['if','else'],hint:'if (battery < 20) { ... } else { ... }',sol:'const battery = 15;\nif (battery < 20) {\n  console.log("Low battery");\n} else {\n  console.log("OK");\n}'},
+{t:'Loops',b:'<p>A <code>for</code> loop has three parts: start, keep going while, and step. <code>for (let m = 10; m &lt;= 50; m += 10)</code> gives 10, 20, 30, 40, 50.</p><p>This works out the voltage drop on 2.5 mm² cable carrying 16 A.</p>',
+ ex:'for (let m = 10; m <= 50; m += 10) {\n  const drop = 18 * 16 * m / 1000;\n  console.log(m, "m:", drop.toFixed(1), "V");\n}',
+ task:'Use a <code>for</code> loop to print the 230 times table from 1 to 5: <b>230, 460, 690, 920, 1150</b>, one per line.',start:'',expect:'230\n460\n690\n920\n1150',need:['for'],hint:'for (let n = 1; n <= 5; n++) { console.log(230 * n); }',sol:'for (let n = 1; n <= 5; n++) {\n  console.log(230 * n);\n}'},
+{t:'Arrays',b:'<p>An array holds many values in <code>[ ]</code>, counted from 0. <code>.push()</code> adds one, <code>.length</code> counts them.</p><p><code>.reduce()</code> adds them up, <code>.filter()</code> keeps the ones you want, and <code>Math.max(...arr)</code> finds the biggest.</p>',
+ ex:'const loads = [10, 150, 120, 15];\nconsole.log(loads[0]);\nloads.push(80);\nconsole.log(loads.length, "loads");\nconst total = loads.reduce((sum, w) => sum + w, 0);\nconsole.log("Total:", total, "W");\nconsole.log("Big loads:", loads.filter(w => w >= 100));',
+ task:'<code>prices = [2300, 3200, 22000]</code>. Print the total, then the largest price: <b>27500</b> then <b>22000</b>.',start:'const prices = [2300, 3200, 22000];\n',expect:'27500\n22000',need:['prices'],hint:'prices.reduce((s, p) => s + p, 0) and Math.max(...prices).',sol:'const prices = [2300, 3200, 22000];\nconsole.log(prices.reduce((s, p) => s + p, 0));\nconsole.log(Math.max(...prices));'},
+{t:'Functions',b:'<p>A function packages code to reuse. Write it with <code>function name(inputs) { return ... }</code>, or in short arrow form: <code>const name = (inputs) =&gt; ...</code>.</p>',
+ ex:'function power(volts, amps) {\n  return volts * amps;\n}\nconst batteryHours = (kwh, loadW) => kwh * 1000 / loadW;\n\nconsole.log(power(230, 4), "W");\nconsole.log(batteryHours(4.6, 400).toFixed(1), "hours");',
+ task:'Write a function <code>ohms(v, i)</code> that returns v ÷ i, and print <code>ohms(12, 0.5)</code>: <b>24</b>.',start:'',expect:'24',need:['ohms'],hint:'function ohms(v, i) { return v / i; } then console.log(ohms(12, 0.5));',sol:'function ohms(v, i) {\n  return v / i;\n}\nconsole.log(ohms(12, 0.5));'},
+{t:'Objects',b:'<p>An object keeps named values together in <code>{ }</code>: the details of one part, one client or one job.</p><p>Read with <code>part.code</code>, add with <code>part.price = 22000</code>, and loop with <code>Object.entries()</code>.</p>',
+ ex:'const part = { code: "NZ-BAT-5K", volts: 51.2, ah: 100 };\nconsole.log(part.code);\nconsole.log(part.volts * part.ah / 1000, "kWh");\npart.price = 22000;\nfor (const [key, value] of Object.entries(part)) {\n  console.log(key, "=", value);\n}',
+ task:'<code>stock = { MCB: 12, RCD: 3 }</code>. Add <b>Cable: 5</b>, then print the number of keys (<b>3</b>) and the number of MCBs (<b>12</b>).',start:'const stock = { MCB: 12, RCD: 3 };\n',expect:'3\n12',need:['stock.Cable','Object.keys'],hint:'stock.Cable = 5; then Object.keys(stock).length and stock.MCB.',sol:'const stock = { MCB: 12, RCD: 3 };\nstock.Cable = 5;\nconsole.log(Object.keys(stock).length);\nconsole.log(stock.MCB);'}]},
+java:{n:'Java',file:'Main.java',intro:'Java runs Android apps and many bank and company systems. It is stricter than Python: every value has a declared type and every statement ends with a semicolon. Our Java runner handles the code in these lessons. Real Java prints whole-number doubles with .0 (for example 920.0), which the runner shows as 920. For bigger programs install the JDK on a computer.',L:[
+{t:'Your first program',b:'<p>Every Java program lives in a <code>class</code>, and starts running in <code>main</code>. You will type this outline every time, so learn its shape.</p><p><code>System.out.println()</code> prints a line. <code>//</code> starts a comment.</p>',
+ ex:JM('// NAZON\'s first Java program\nSystem.out.println("Hello, Lusaka!");\nSystem.out.println("Solving everyday problems through engineering");'),
+ task:'Change the program to print <b>NAZON Engineering</b> and then <b>Lusaka, Zambia</b>.',start:JM('// Write your code here'),expect:'NAZON Engineering\nLusaka, Zambia',need:['System.out.println'],hint:'Two println lines inside main, each ending with a semicolon.',sol:JM('System.out.println("NAZON Engineering");\nSystem.out.println("Lusaka, Zambia");')},
+{t:'Variables and types',b:'<p>In Java you must say the type when you make a variable:</p><ul><li><code>int</code>: whole numbers</li><li><code>double</code>: decimals</li><li><code>String</code>: text (capital S)</li><li><code>boolean</code>: true or false</li></ul><p>Join text and values with <code>+</code>.</p>',
+ ex:JM('int voltage = 230;\ndouble current = 4.5;\nString name = "Geyser";\nboolean on = true;\nSystem.out.println(name + " " + voltage + " " + current + " " + on);'),
+ task:'Make <code>String appliance = "Kettle"</code> and <code>int power = 2000</code>, and print <b>Kettle 2000</b>.',start:JM(''),expect:'Kettle 2000',need:['String','int'],hint:'System.out.println(appliance + " " + power);',sol:JM('String appliance = "Kettle";\nint power = 2000;\nSystem.out.println(appliance + " " + power);')},
+{t:'Maths and integer division',b:'<p>Careful: when you divide two <code>int</code> values Java throws away the decimal part. 14 ÷ 8 gives 1, not 1.75. <code>%</code> gives the remainder.</p><p>To get the decimal answer, make one side a <code>double</code>. To round up, the trick is (a + b − 1) / b. Here: how many socket circuits for 14 sockets at 8 per circuit?</p>',
+ ex:JM('int points = 14;\nint perCircuit = 8;\nSystem.out.println(points / perCircuit);\nSystem.out.println(points % perCircuit);\ndouble exact = (double) points / perCircuit;\nSystem.out.println(exact);\nint circuits = (points + perCircuit - 1) / perCircuit;\nSystem.out.println(circuits + " socket circuits");'),
+ task:'A house has <b>25</b> lights, and one lighting circuit takes <b>10</b>. Print how many circuits are needed, rounded <b>up</b>: <b>3</b>.',start:JM('int lights = 25;\nint perCircuit = 10;'),expect:'3',need:['lights','perCircuit'],hint:'(lights + perCircuit - 1) / perCircuit',sol:JM('int lights = 25;\nint perCircuit = 10;\nSystem.out.println((lights + perCircuit - 1) / perCircuit);')},
+{t:'If and else',b:'<p>Same idea as Python, with brackets: <code>if (condition) { ... } else if (...) { ... } else { ... }</code>.</p><p>For text, compare with <code>.equals()</code>, not <code>==</code>.</p>',
+ ex:JM('double current = 24.9;\nint breaker = 20;\nif (current > breaker) {\n    System.out.println("Breaker trips: overload");\n} else if (current > 0.8 * breaker) {\n    System.out.println("Close to the limit");\n} else {\n    System.out.println("OK");\n}'),
+ task:'<code>int battery = 15;</code> Print <b>Low battery</b> if it is below 20, otherwise <b>OK</b>.',start:JM('int battery = 15;'),expect:'Low battery',need:['if','else'],hint:'if (battery < 20) { ... } else { ... }',sol:JM('int battery = 15;\nif (battery < 20) {\n    System.out.println("Low battery");\n} else {\n    System.out.println("OK");\n}')},
+{t:'Loops',b:'<p>A <code>for</code> loop: <code>for (int m = 10; m &lt;= 50; m += 10)</code>. A <code>while</code> loop repeats while a condition is true.</p><p><code>Math.round(x * 10) / 10.0</code> rounds to 1 decimal place.</p>',
+ ex:JM('for (int m = 10; m <= 50; m += 10) {\n    double drop = 18 * 16 * m / 1000.0;\n    System.out.println(m + " m: " + Math.round(drop * 10) / 10.0 + " V");\n}'),
+ task:'Use a <code>for</code> loop to print the 230 times table from 1 to 5: <b>230, 460, 690, 920, 1150</b>, one per line.',start:JM(''),expect:'230\n460\n690\n920\n1150',need:['for'],hint:'for (int n = 1; n <= 5; n++) { System.out.println(230 * n); }',sol:JM('for (int n = 1; n <= 5; n++) {\n    System.out.println(230 * n);\n}')},
+{t:'Arrays',b:'<p>An array holds a fixed number of values of one type: <code>int[] loads = {10, 150, 120, 15};</code></p><p><code>loads.length</code> counts them, <code>loads[0]</code> is the first, and <code>for (int w : loads)</code> visits each one.</p>',
+ ex:JM('int[] loads = {10, 150, 120, 15};\nint total = 0;\nfor (int w : loads) {\n    total += w;\n}\nSystem.out.println("Loads: " + loads.length);\nSystem.out.println("Total: " + total + " W");\nSystem.out.println("First: " + loads[0] + " W");'),
+ task:'<code>int[] prices = {2300, 3200, 22000};</code> Print the total and then the largest price: <b>27500</b> then <b>22000</b>.',start:JM('int[] prices = {2300, 3200, 22000};'),expect:'27500\n22000',need:['for'],hint:'Loop once: add each price to total, and keep the biggest in max with an if.',sol:JM('int[] prices = {2300, 3200, 22000};\nint total = 0;\nint max = 0;\nfor (int p : prices) {\n    total += p;\n    if (p > max) {\n        max = p;\n    }\n}\nSystem.out.println(total);\nSystem.out.println(max);')},
+{t:'Methods',b:'<p>A method is Java\'s name for a function. It goes inside the class, next to <code>main</code>: <code>static</code>, then the type it returns, then its name and inputs.</p>',
+ ex:'public class Main {\n    static double power(double volts, double amps) {\n        return volts * amps;\n    }\n\n    static int circuitsNeeded(int points, int perCircuit) {\n        return (points + perCircuit - 1) / perCircuit;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(power(12.5, 3) + " W");\n        System.out.println(circuitsNeeded(30, 8) + " circuits");\n    }\n}',
+ task:'Write <code>static double ohms(double v, double i)</code> that returns v ÷ i, and print <code>ohms(12, 0.32)</code>: <b>37.5</b>.',start:'public class Main {\n    // Write ohms() here\n\n    public static void main(String[] args) {\n\n    }\n}',expect:'37.5',need:['static','return'],hint:'static double ohms(double v, double i) { return v / i; } and in main: System.out.println(ohms(12, 0.32));',sol:'public class Main {\n    static double ohms(double v, double i) {\n        return v / i;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(ohms(12, 0.32));\n    }\n}'}]}};
+const CYBER=[
+{t:'Phishing messages',b:'<p>Phishing is a fake message that tries to make you click a link, pay money or give away a password or code. It comes by SMS, WhatsApp, email or a phone call.</p><p><b>Signs:</b> urgency ("today", "within 1 hour"), a threat (disconnection, account blocked), a prize you never entered, a link that is not the company\'s real website, and spelling mistakes.</p>',
+ spot:'From: +260 97x xxx xxx\n"ZESCO NOTICE: Your meter will be DISCONNECTED today due to unpaid penalty. Pay K150 now at zesco-penalty-pay.site to avoid disconnection."',
+ q:[['What is the strongest sign that this message is fake?',['It mentions ZESCO','The link is not ZESCO\'s official website and it demands payment today','It is written in English'],1,'Real companies use their own website and official channels. Urgency plus a strange link is the classic phishing pattern.'],
+    ['What should you do?',['Pay quickly to be safe','Click the link to check if it is real','Ignore the link and check with ZESCO through their official number or office'],2,'Always check using contact details you already know, never the ones inside the message.']],
+ do:['Never click links in unexpected messages; type the company\'s address yourself.','Check through official numbers or offices, not the number in the message.','Report the number and warn family members, especially older relatives.']},
+{t:'Mobile money scams',b:'<p>Scammers target Airtel Money, MTN MoMo and Zamtel Kwacha users because money moves instantly.</p><p><b>Common tricks:</b> "I sent money to you by mistake, please send it back" (the SMS is fake), a "network agent" asking for your PIN, and fake prize or loan offers that ask for a "fee" first.</p><p>Your PIN is like the key to your house: no real agent ever needs it.</p>',
+ spot:'SMS: "You have received K500.00 from JOHN BANDA. New balance K523.10."\nCall a minute later: "Sorry, I sent K500 to you by mistake, please send it back, my child is sick."',
+ q:[['Before sending anything back, what do you check?',['Whether the caller sounds honest','Your real balance with the official menu or app','Whether the SMS has the right logo'],1,'A fake SMS can say anything. Only your real balance from the official menu tells the truth.'],
+    ['Someone from "the network" asks for your PIN to fix your account. You:',['Give it, since they are from the network','Give only half of it','Refuse and hang up: no genuine staff member ever asks for a PIN'],2,'Genuine staff never ask for a PIN or a one-time code.']],
+ do:['Check your balance through the official menu or app before acting on any "money received" SMS.','Never share your PIN or one-time codes with anyone.','If money really was sent by mistake, tell the sender to reverse it through the provider\'s official process.']},
+{t:'Passwords and two-step verification',b:'<p>Most accounts are broken into with stolen or guessed passwords. A long passphrase of 4 random words is stronger than a short complicated one, and easier to remember.</p><p>Use a different password for every account, so one leak does not open them all. A password manager remembers them for you.</p><p>Turn on <b>two-step verification</b>: even with your password, a thief also needs your phone. On WhatsApp, set a two-step PIN in Settings → Account.</p>',
+ spot:'WhatsApp message from a friend\'s number:\n"Hey, I sent you a 6-digit code by mistake, can you send it to me please?"',
+ q:[['What is the 6-digit code really for?',['Your friend\'s account','Registering YOUR WhatsApp on the scammer\'s phone','A game'],1,'Your friend\'s account was probably taken over. The code would give the scammer your account too.'],
+    ['Which password is strongest?',['Lusaka2024!','P@ss1','river-mango-ladder-copper'],2,'Length wins. Four random words is long and hard to guess, but easy to remember.'],
+    ['Why use a different password for each account?',['So a leak from one site does not unlock your others','It is required by law','To make logging in slower'],0,'Attackers try leaked passwords on every popular site.']],
+ do:['Turn on two-step verification on WhatsApp, email, Facebook and banking apps.','Never share a login or verification code, even with friends.','Use a password manager, or at least different passphrases for important accounts.']},
+{t:'SIM swap fraud',b:'<p>In a SIM swap, a criminal convinces or bribes someone to move your number to a new SIM. Then they receive your SMS codes and can reset your mobile money, bank and email accounts.</p><p><b>Warning sign:</b> your phone suddenly shows "No service" or "SIM not registered" in an area with good signal.</p>',
+ spot:'Your phone loses all signal at 10 pm in town. Your family says your number is "ringing but someone else answers".',
+ q:[['What should you do first?',['Wait until morning','Go to or call your network provider immediately from another phone to block the SIM','Restart your phone ten times'],1,'Speed matters: block the SIM, then call your bank and mobile money service.'],
+    ['Which protection helps most against SIM swap?',['An authenticator app instead of SMS codes where possible','A phone case','A longer ringtone'],0,'App-based codes stay on your phone, not on your SIM.']],
+ do:['Keep your SIM registration details private.','Prefer authenticator apps to SMS codes where a service offers them.','Know your provider\'s fraud number, and act fast if your signal vanishes.']},
+{t:'Malware and ransomware',b:'<p>Malware is software that harms your device: it steals passwords, shows ads, or spies on you. Ransomware locks all your files and demands payment.</p><p>It usually arrives through cracked software, games or APKs from outside the official app store, fake updates, and email attachments.</p><p>The best cure is a <b>backup</b>: keep 3 copies of important files, on 2 different kinds of storage, with 1 kept away from the computer (the 3-2-1 rule).</p>',
+ spot:'A website pops up: "Your phone has 3 viruses! Download CleanerPro.apk now to remove them."',
+ q:[['What is this?',['A real warning from your phone','A scam trying to make you install malware','A free upgrade'],1,'Websites cannot scan your phone. The "cleaner" is the malware.'],
+    ['Your laptop files are locked by ransomware. Which saves you?',['Paying the criminals','A recent backup kept off the laptop','Deleting the browser'],1,'Payment does not guarantee anything. A backup kept separately lets you restore everything.']],
+ do:['Install apps only from the official store; avoid cracked software.','Keep the phone and computer updated: updates fix holes attackers use.','Back up client files and drawings weekly to a drive you unplug afterwards.']},
+{t:'Wi-Fi and router security',b:'<p>A router with its factory password is an open door: anyone nearby or on the internet can log in, change settings or spy on the network.</p><p>On every router NAZON installs or uses: change the admin password, use WPA2 or WPA3 encryption with a strong Wi-Fi password, update the firmware, turn off WPS and remote admin, and put visitors on a guest network.</p><p>On public Wi-Fi (malls, cafés), avoid logging into banking or work accounts unless the site is HTTPS and you trust the network.</p>',
+ spot:'A client\'s router login page accepts the username "admin" and password "admin".',
+ q:[['Why is this dangerous?',['It is not dangerous at home','Default logins are published online, so anyone who reaches the page can take control','It makes the Wi-Fi slower'],1,'Default passwords are listed in manuals and on the internet.'],
+    ['Visitors need Wi-Fi at a client\'s shop. Best option?',['Give them the main password','A separate guest network','Turn off the password'],1,'A guest network keeps visitors away from the cameras, tills and computers.']],
+ do:['Change every default admin password during installation.','Use WPA2 or WPA3, turn off WPS, and update the firmware.','Use the Lab\'s Security department firewall bench to plan the rules.']},
+{t:'CCTV and smart devices',b:'<p>Cameras, recorders (NVRs), smart plugs and alarm panels are small computers, and they are attacked all the time because people forget to secure them.</p><p>When NAZON installs a system: new strong passwords on the NVR and every camera, latest firmware, no direct port forwarding to the internet (use the maker\'s secure app or a VPN), the cameras on their own network, and the date and time set correctly so recordings count as evidence.</p>',
+ spot:'A shop owner can watch the cameras from anywhere because port 80 of the NVR is forwarded straight to the internet, with the original password.',
+ q:[['What is the risk?',['None, it is convenient','Anyone scanning the internet can find the recorder and log in or attack it','The pictures will be blurry'],1,'Automated tools scan the whole internet for open recorders every day.'],
+    ['Safer way to give remote viewing?',['The maker\'s secure cloud app or a VPN, with strong passwords and two-step verification','Share the password on WhatsApp groups','Use the default password but a hidden port'],0,'A hidden port does not stay hidden; the secure app or a VPN keeps the recorder off the open internet.']],
+ do:['Fill in the Security department\'s handover sheet for every installation.','Never leave a default password on any device.','Keep cameras on their own network, away from the office computers.']},
+{t:'Securing the apps we build',b:'<p>When NAZON builds a website or app (like Tap to Win), attackers will poke at it. Defence rules:</p><ul><li><b>Never trust the browser:</b> anything sent from a phone can be faked, so check it again on the server.</li><li><b>Keep secret keys on the server</b>, never inside the page code.</li><li><b>Lock the database:</b> turn on row-level security so each user reads only what they should.</li><li><b>Limit attempts:</b> slow down repeated guesses of codes and PINs.</li><li><b>Hash PINs and passwords</b>; never store them as plain text.</li><li>Check inputs: length, type and allowed characters.</li></ul>',
+ spot:'A promo game\'s page code contains the database service key, so the page can save scores directly.',
+ q:[['What can an attacker do with that key?',['Nothing, it is hidden in the code','Read and change the whole database, including other players\' scores','Only play the game'],1,'Anything in page code can be read with "view source". A service key bypasses every security rule.'],
+    ['Where should the score be checked and saved?',['In the player\'s browser','In a server function that checks the score is possible before saving it','In a cookie'],1,'The server decides; the browser only asks.'],
+    ['Someone tries 10,000 receipt codes in one minute. Best defence?',['Rate limiting and lock-outs for repeated failures','A bigger server','Nothing can be done'],0,'Limiting attempts makes guessing impossible in practice.']],
+ do:['Run the Security department\'s app audit before every launch.','Keep keys on the server and turn on row-level security.','Log failed attempts and check the logs every week.']}];
+
+// Java learning runner: translates the Java taught in the lessons into JavaScript. Not a full Java compiler.
+function j2js(src){
+  // strip comments outside strings
+  let s='',i=0,q=null;
+  while(i<src.length){const c=src[i],n=src[i+1];
+    if(q){s+=c;if(c==='\\'){s+=n;i+=2;continue}if(c===q)q=null;i++;continue}
+    if(c==='"'||c==="'"){q=c;s+=c;i++;continue}
+    if(c==='/'&&n==='/'){while(i<src.length&&src[i]!=='\n')i++;continue}
+    if(c==='/'&&n==='*'){i+=2;while(i<src.length&&!(src[i]==='*'&&src[i+1]==='/'))i++;i+=2;continue}
+    s+=c;i++}
+  const errs=[];
+  if(!/\bclass\s+\w+/.test(s))errs.push('Every Java program needs a class, for example: public class Main { ... }');
+  if(!/static\s+void\s+main\s*\(/.test(s))errs.push('The program needs a main method: public static void main(String[] args) { ... }');
+  // statements must end with semicolons: check lines that look like statements
+  s.split('\n').forEach((ln,k)=>{const t=ln.trim();if(!t||/[;{}]$/.test(t)||/^(if|else|for|while|public|static|class|\}|\{)/.test(t)||/[(,+\-*/&|=]$/.test(t))return;if(/^(System\.out|int |double |String |boolean |long |char |[a-zA-Z_]\w*\s*(=|\+=|-=|\+\+|--|\())/.test(t))errs.push(`Line ${k+1}: missing semicolon at the end`)});
+  if(errs.length)return{err:errs[0]};
+  s=s.replace(/^\s*import\s+[^;]+;/gm,'');
+  s=s.replace(/(public\s+)?class\s+\w+\s*\{/,'');const last=s.lastIndexOf('}');if(last>=0)s=s.slice(0,last)+s.slice(last+1);
+  const ints=new Set();
+  s=s.replace(/(public\s+)?static\s+void\s+main\s*\(\s*String\s*(\[\])?\s+\w+\s*(\[\])?\s*\)\s*\{/,'function __main(){');
+  s=s.replace(/(public\s+|private\s+)?static\s+([\w<>\[\]]+)\s+(\w+)\s*\(([^)]*)\)\s*\{/g,(m,_,rt,nm,ps)=>{if(/^(int|long|short|byte)$/.test(rt))ints.add(nm+'(');return`function ${nm}(${ps.split(',').map(p=>{const w=p.trim().split(/\s+/);if(/^(int|long|short|byte)$/.test(w[0]))ints.add(w[1]);return w.pop()}).filter(Boolean).join(',')}){`});
+  s=s.replace(/\b(int|long|double|float|short|byte|char|boolean|String)\s*\[\s*\]\s+(\w+)\s*=\s*\{([^}]*)\}/g,'let $2 = [$3]');
+  s=s.replace(/new\s+(int|long|double|float|short|byte)\s*\[([^\]]+)\]/g,'new Array($2).fill(0)').replace(/new\s+boolean\s*\[([^\]]+)\]/g,'new Array($1).fill(false)').replace(/new\s+String\s*\[([^\]]+)\]/g,'new Array($1).fill(null)');
+  s=s.replace(/\b(final\s+)?(int|long|short|byte|double|float|boolean|char|String|var)(\s*\[\s*\])?\s+(\w+)\s*(=|;|:)/g,(m,f,t,arr,n,op)=>{if(!arr&&/^(int|long|short|byte)$/.test(t))ints.add(n);return op===':'?`let ${n} of`:`let ${n} ${op}`});
+  s=s.replace(/\(\s*(int|long)\s*\)\s*(\w+(?:\.\w+)?(?:\([^()]*\))?|\([^()]*\))/g,'Math.trunc($2)').replace(/\(\s*(double|float)\s*\)\s*(\w+(?:\.\w+)?(?:\([^()]*\))?|\([^()]*\))/g,'(1.0*$2)');
+  const isInt=e=>{e=e.trim();if(/\d\.\d|"|'/.test(e))return false;const ids=e.match(/[A-Za-z_]\w*(\s*\()?/g)||[];return ids.every(id=>{id=id.replace(/\s+/g,'');return ints.has(id)||id==='Math'||id==='trunc('})&&/^[\w\s+\-*%()]+$/.test(e)};
+  const OP='(\\((?:[^()]|\\([^()]*\\))*\\)|\\d+\\.\\d+|\\b(?!return\\b|if\\b|while\\b|for\\b)[A-Za-z_]\\w*\\s*\\([^()]*\\)|\\b\\w+\\b)';
+  s=s.replace(new RegExp(OP+'\\s*\\/\\s*'+OP,'g'),(m,a,b)=>isInt(a)&&isInt(b)?`Math.trunc(${a}/${b})`:m);
+  s=s.replace(/\.length\(\)/g,'.length').replace(/System\.out\.println\s*\(/g,'__pl(').replace(/System\.out\.print\s*\(/g,'__p(').replace(/System\.out\.printf\s*\(/g,'__pf(');
+  s=s.replace(/Integer\.parseInt/g,'parseInt').replace(/Double\.parseDouble/g,'parseFloat');
+  return{js:s+'\n__main();'};
+}
+const JAVA_RT=`String.prototype.equals=function(o){return this.valueOf()===o};String.prototype.equalsIgnoreCase=function(o){return this.toLowerCase()===String(o).toLowerCase()};
+const __jf=v=>Array.isArray(v)?'[I@'+((Math.random()*1e8)|0).toString(16):v===undefined?'':String(v);
+const __pl=(v='')=>__out(__jf(v)+'\\n'),__p=v=>__out(__jf(v)),__pf=(f,...a)=>{let k=0;__out(f.replace(/%(\\.(\\d+))?([dfsn%])/g,(m,_,d,t)=>t==='n'?'\\n':t==='%'?'%':t==='f'?Number(a[k++]).toFixed(d?+d:6):String(a[k++])))};`;
+if(typeof module!=='undefined')module.exports={j2js,JAVA_RT};
+
+// ---------- NAZON Code department: programming lessons and cybersecurity ----------
+(()=>{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='nazon-code-v1';let D;try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){D={}}D.done=D.done||{};D.code=D.code||{};D.tab=D.tab||'py';D.at=D.at||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const TABS=[['py','Python'],['js','JavaScript'],['java','Java'],['cy','Cybersecurity']];
+const lessons=t=>t==='cy'?CYBER:CODE[t].L;
+// ---- runners ----
+const PYURL='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const PYW=`importScripts('${PYURL}pyodide.js');let py=null;
+onmessage=async e=>{try{if(!py){postMessage({s:'loading'});py=await loadPyodide({indexURL:'${PYURL}'});postMessage({s:'ready'})}
+py.setStdout({batched:t=>postMessage({o:t+'\\n'})});py.setStderr({batched:t=>postMessage({o:t+'\\n'})});
+const g=py.globals.get('dict')();try{await py.runPythonAsync(e.data,{globals:g})}finally{g.destroy()}postMessage({done:1})}catch(err){postMessage({err:String(err&&err.message||err)})}}`;
+const JSW=`const __f=v=>Array.isArray(v)?'['+v.map(__f).join(', ')+']':v&&typeof v==='object'?JSON.stringify(v):String(v);
+const __out=s=>postMessage({o:s});self.console={log:(...a)=>__out(a.map(__f).join(' ')+'\\n'),error:(...a)=>__out(a.map(__f).join(' ')+'\\n'),warn:(...a)=>__out(a.map(__f).join(' ')+'\\n')};
+onmessage=e=>{try{(0,eval)(e.data);postMessage({done:1})}catch(err){postMessage({err:(err&&err.name?err.name+': ':'')+(err&&err.message||err)})}}`;
+let pyW=null,pyReady=false;
+const mkW=src=>new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+function cleanPy(m){const L=m.split('\n'),i=L.findIndex(l=>/File "<exec>"/.test(l));const keep=i>=0?L.slice(i):L.slice(-3);return keep.map(l=>l.replace('File "<exec>", ','').replace(/^\s*line (\d+), in <module>$/,'Error on line $1:').replace(/^\s*line (\d+), in (\w+)$/,'Error on line $1, inside $2():')).join('\n').trim()}
+function run(lang,code,onOut){return new Promise(res=>{let out='',done=false,timer=null,w;
+  const fin=(r)=>{if(done)return;done=true;clearTimeout(timer);res({out,...r})},add=s=>{if(out.length<20000){out+=s;onOut&&onOut(out)}};
+  const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>{w.terminate();if(w===pyW){pyW=null;pyReady=false}fin({err:`Stopped after ${ms/1000} seconds. Check for a loop that never ends.`,stopped:1})},ms)};
+  if(lang==='py'){if(!pyW){pyW=mkW(PYW);pyReady=false}w=pyW;
+    w.onmessage=e=>{const m=e.data;if(m.s==='loading'){onOut&&onOut('Loading Python… (about 6 MB the first time, then it is saved in the browser)');arm(90000)}else if(m.s==='ready'){pyReady=true;onOut&&onOut('');arm(10000)}else if(m.o!=null)add(m.o);else if(m.done)fin({});else if(m.err!=null)fin({err:cleanPy(m.err)})};
+    w.onerror=e=>{e.preventDefault();w.terminate();pyW=null;fin({err:'Python could not load. Check your internet connection and try again.'})};
+    if(pyReady)arm(10000);else arm(90000);w.postMessage(code)}
+  else{let src=code;if(lang==='java'){const r=j2js(code);if(r.err){fin({err:r.err});return}src=JAVA_RT+'\n'+r.js}
+    w=mkW(JSW);w.onmessage=e=>{const m=e.data;if(m.o!=null)add(m.o);else if(m.done){w.terminate();fin({})}else if(m.err!=null){w.terminate();fin({err:lang==='java'?javaErr(m.err):m.err})}};
+    w.onerror=e=>{e.preventDefault();w.terminate();fin({err:lang==='java'?javaErr(e.message):e.message})};
+    current=w;arm(4000);w.postMessage(src)}
+  stopFn=()=>{w.terminate();if(w===pyW){pyW=null;pyReady=false}fin({err:'Stopped.',stopped:1})}})}
+const javaErr=m=>/SyntaxError|Unexpected/.test(m)?'The Java runner could not understand the code. Check brackets { }, round brackets ( ), quotes and semicolons.':/is not defined/.test(m)?m.replace(/ReferenceError: (\w+) is not defined/,'Cannot find "$1": check the spelling, and that you declared it with a type (int, double, String…).'):m;
+let current=null,stopFn=null;
+// ---- editor ----
+function editor(id,code,lang){return`<div class="cdEd" data-ed="${id}"><div class="cdBar"><b>${CODE[lang].file}</b><span><button data-run="${id}" class="cdRun">▶ Run</button><button data-stop="${id}" hidden>Stop</button><button data-reset="${id}">Reset</button></span></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor" rows="${Math.min(18,Math.max(5,code.split('\n').length+1))}">${esc(code)}</textarea><pre class="cdOut" aria-live="polite"></pre></div>`}
+const ta=id=>document.querySelector(`[data-ed="${id}"] textarea`),outEl=id=>document.querySelector(`[data-ed="${id}"] .cdOut`);
+async function doRun(id,lang){const o=outEl(id),b=document.querySelector(`[data-run="${id}"]`),st=document.querySelector(`[data-stop="${id}"]`);b.disabled=true;st.hidden=false;o.className='cdOut';o.textContent='Running…';
+  const r=await run(lang,ta(id).value,t=>o.textContent=t);b.disabled=false;st.hidden=true;
+  o.textContent=(r.out||'')+(r.err?(r.out?'\n':'')+r.err:'');if(r.err)o.classList.add('bad');if(!r.out&&!r.err)o.textContent='(no output: did you forget to print?)';return r}
+// ---- views ----
+function list(){const t=D.tab,L=lessons(t),n=L.filter((_,i)=>D.done[t+i]).length;
+  $('#cdTabs').innerHTML=TABS.map(([k,nm])=>`<button data-tab="${k}" aria-pressed="${k===t}">${nm}</button>`).join('');
+  $('#cdList').innerHTML=`<p class="note" style="margin:0 0 6px">${n} of ${L.length} done</p>`+L.map((l,i)=>`<button data-ls="${i}" aria-pressed="${i===(D.at[t]||0)}">${D.done[t+i]?'✓ ':''}${i+1}. ${esc(l.t)}</button>`).join('')}
+function show(){list();const t=D.tab,i=D.at[t]||0,L=lessons(t),l=L[i],nav=`<div class="cdNav"><button data-go="-1" ${i?'':'disabled'}>‹ Previous</button><button data-go="1" ${i<L.length-1?'':'disabled'}>Next ›</button></div>`;
+  if(t==='cy'){$('#cdMain').innerHTML=`<p class="note">${i===0?'Learn the tricks criminals use, so you can spot them and protect yourself, your family and NAZON\'s clients. Defence only.':''}</p><h3>${esc(l.t)}</h3>${l.b}<div class="cdSpot"><b>Spot the trick</b><pre>${esc(l.spot)}</pre></div><h4>Check yourself</h4>`+
+    l.q.map((q,k)=>`<div class="cdQ" data-q="${k}"><p><b>${k+1}.</b> ${esc(q[0])}</p>${q[1].map((o,j)=>`<button data-ans="${k},${j}">${esc(o)}</button>`).join('')}<p class="cdFb"></p></div>`).join('')+
+    `<div class="cdDo"><b>Do this</b><ul>${l.do.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${nav}`;return}
+  const C=CODE[t],k=t+i,mine=D.code[k]??l.start;
+  $('#cdMain').innerHTML=`${i===0?`<p class="note">${esc(C.intro)}</p>`:''}<h3>${esc(C.n)} ${i+1}: ${esc(l.t)}</h3>${l.b}
+  <div class="cdEx"><b>Example</b><pre>${esc(l.ex)}</pre><button data-try>Try it yourself ›</button></div><div id="cdTry" hidden>${editor('ex',l.ex,t)}</div>
+  <div class="cdTask"><h4>Your turn</h4><p>${l.task}</p>${editor('task',mine,t)}<div class="cdBtns"><button data-check class="cdRun">Check my answer</button><button data-hint>Hint</button><button data-sol ${(D.fail||{})[k]>=2?'':'hidden'}>Show answer</button></div><p id="cdRes" aria-live="polite">${D.done[k]?'<span class="ok">✓ Done. Well done!</span>':''}</p></div>${nav}`}
+async function check(){const t=D.tab,i=D.at[t]||0,l=lessons(t)[i],k=t+i,code=ta('task').value,res=$('#cdRes');D.code[k]=code;save();
+  const miss=(l.need||[]).filter(w=>!code.includes(w));const r=await doRun('task',t);const norm=s=>String(s||'').replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+$/,'')).join('\n').trim();
+  if(!r.err&&norm(r.out)===l.expect&&!miss.length){D.done[k]=true;save();res.innerHTML='<span class="ok">✓ Correct! Lesson done.</span>';list();return}
+  D.fail=D.fail||{};D.fail[k]=(D.fail[k]||0)+1;save();if(D.fail[k]>=2)document.querySelector('[data-sol]').hidden=false;
+  res.innerHTML=`<span class="bad">Not yet.</span> `+(r.err?'Fix the error shown under your code first.':norm(r.out)!==l.expect?`Expected output:<pre class="cdOut">${esc(l.expect)}</pre>`:`The output is right, but the task asks you to use ${miss.map(w=>'<code>'+esc(w)+'</code>').join(', ')}.`)}
+// ---- wiring ----
+function wire(){const pg=$('#pgCode');
+  pg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=D.tab;
+    if(b.dataset.tab){D.tab=b.dataset.tab;save();show();return}
+    if(b.dataset.ls!=null){D.at[t]=+b.dataset.ls;save();show();$('#cdMain').scrollIntoView({behavior:'smooth',block:'start'});return}
+    if(b.dataset.go){D.at[t]=Math.max(0,Math.min(lessons(t).length-1,(D.at[t]||0)+ +b.dataset.go));save();show();$('#cdMain').scrollIntoView({behavior:'smooth',block:'start'});return}
+    if(b.hasAttribute('data-try')){$('#cdTry').hidden=false;ta('ex').focus();return}
+    if(b.dataset.run){doRun(b.dataset.run,t);if(b.dataset.run==='task'){D.code[t+(D.at[t]||0)]=ta('task').value;save()}return}
+    if(b.dataset.stop){stopFn&&stopFn();return}
+    if(b.dataset.reset){const l=lessons(t)[D.at[t]||0];ta(b.dataset.reset).value=b.dataset.reset==='ex'?l.ex:l.start;outEl(b.dataset.reset).textContent='';if(b.dataset.reset==='task'){delete D.code[t+(D.at[t]||0)];save()}return}
+    if(b.hasAttribute('data-check')){check();return}
+    if(b.hasAttribute('data-hint')){$('#cdRes').innerHTML=`<b>Hint:</b> <code>${esc(lessons(t)[D.at[t]||0].hint)}</code>`;return}
+    if(b.hasAttribute('data-sol')){const l=lessons(t)[D.at[t]||0];ta('task').value=l.sol;$('#cdRes').innerHTML='Here is one answer. Read it, run it, then try changing it.';return}
+    if(b.dataset.ans){const[q,j]=b.dataset.ans.split(',').map(Number),l=CYBER[D.at.cy||0],Q=l.q[q],box=b.closest('.cdQ'),ok=j===Q[2];
+      box.querySelectorAll('button').forEach((x,n)=>{x.classList.toggle('right',ok&&n===j);x.classList.toggle('wrong',!ok&&n===j)});
+      box.querySelector('.cdFb').innerHTML=(ok?'<span class="ok">✓ Correct.</span> ':'<span class="bad">Not quite.</span> ')+esc(Q[3]);box.dataset.ok=ok?1:'';
+      if([...document.querySelectorAll('.cdQ')].every(x=>x.dataset.ok)){D.done['cy'+(D.at.cy||0)]=true;save();list()}}});
+  pg.addEventListener('keydown',e=>{const a=e.target;if(a.tagName!=='TEXTAREA')return;const id=a.closest('[data-ed]').dataset.ed,ind=D.tab==='py'||D.tab==='java'?'    ':'  ';
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();doRun(id,D.tab);return}
+    if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();a.setRangeText(ind,a.selectionStart,a.selectionEnd,'end');return}
+    if(e.key==='Enter'){const s=a.value.slice(0,a.selectionStart),line=s.slice(s.lastIndexOf('\n')+1),cur=line.match(/^\s*/)[0],more=/[:{]\s*$/.test(line)?ind:'';e.preventDefault();a.setRangeText('\n'+cur+more,a.selectionStart,a.selectionEnd,'end')}});
+  pg.addEventListener('input',e=>{if(e.target.closest('[data-ed="task"]')){D.code[D.tab+(D.at[D.tab]||0)]=e.target.value;save()}})}
+function init(){const nav=$('#deptNav');if(!nav){setTimeout(init,200);return}
+  const sec=nav.querySelector('[data-d=sec]')||nav.querySelector('[data-d=link]');sec.insertAdjacentHTML('afterend','<button data-d="code" aria-pressed="false">Code<small>programming, cyber</small></button>');
+  const pg=document.createElement('div');pg.id='pgCode';pg.hidden=true;pg.innerHTML=`<div class="card"><h2>Code</h2><p class="note" style="margin:4px 0 10px">Programming and cybersecurity with NAZON examples. Read the lesson, run the example, change it, then check yourself with the task. Your progress is saved on this device.</p><div id="cdTabs" class="cdTabs"></div><div class="cdWrap"><nav id="cdList" aria-label="Lessons"></nav><article id="cdMain"></article></div></div>`;
+  $('#pgSoon').insertAdjacentElement('beforebegin',pg);
+  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;pg.hidden=b.dataset.d!=='code';if(b.dataset.d==='code'){for(const x of nav.querySelectorAll('[data-d]'))x.setAttribute('aria-pressed',x===b);['#pgCircuit','#pgLib','#pgLink','#pgSoon','#pgLearn','#pgSec','#pgAI'].forEach(s=>{const el=$(s);if(el)el.hidden=true});try{localStorage.setItem('nazon-lab-dept','code')}catch(x){}show()}});
+  wire();try{if(localStorage.getItem('nazon-lab-dept')==='code')nav.querySelector('[data-d=code]').click()}catch(e){}}
+window.__code={run,check:()=>check(),show,D:()=>D};
+init();
+})();
+
+</script>
 </body>
 </html>
