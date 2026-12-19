@@ -561,7 +561,7 @@ function sym(p,sel){const[a,b]=term(p),X=a[0]*G,Y=a[1]*G,rot=p.r*90,ink='#14202b
   case'AM':s=`<path d="M0 0H24M56 0H80" stroke="${ink}" stroke-width="2.4"/><circle cx="40" cy="0" r="16" fill="#fff8d6" stroke="${ink}" stroke-width="2.4"/><text x="40" y="6" font-size="16" font-weight="800" text-anchor="middle" fill="${ink}" transform="rotate(${-rot} 40 0)">A</text>`;break;
   case'GND':return`<g>${sel?`<circle cx="${X}" cy="${Y+12}" r="20" fill="#ffc400" opacity=".35"/>`:''}<path d="M${X} ${Y}V${Y+12}M${X-14} ${Y+12}H${X+14}M${X-9} ${Y+18}H${X+9}M${X-4} ${Y+24}H${X+4}" stroke="${ink}" stroke-width="2.4"/></g>`;
   }
-  const mx=(a[0]+b[0])/2*G,my=(a[1]+b[1])/2*G,hz=p.r%2===0,lab=PT[p.t].f.length?PT[p.t].f.slice(0,p.t==='AC'?2:1).map(f=>eng(p.v[f[0]],f[2])).join(' '):'';
+  const mx=(a[0]+b[0])/2*G,my=(a[1]+b[1])/2*G,hz=p.r%2===0,lab=p.v.hid?'?':PT[p.t].f.length?PT[p.t].f.slice(0,p.t==='AC'?2:1).map(f=>eng(p.v[f[0]],f[2])).join(' '):'';
   let t=`<text x="${hz?mx:mx+24}" y="${hz?my-22:my-4}" font-size="13" font-weight="700" fill="${ink}" text-anchor="${hz?'middle':'start'}">${p.nm}</text>`+(lab?`<text x="${hz?mx:mx+24}" y="${hz?my-8:my+12}" font-size="12" fill="#3d4f61" text-anchor="${hz?'middle':'start'}">${lab}</text>`:'');
   if(S.vals&&ms&&ms.ci!=null){const r=readShort(p);if(r)t+=`<text x="${hz?mx:mx-24}" y="${hz?my+30:my+4}" font-size="12" font-weight="700" fill="#0a6b8f" text-anchor="${hz?'middle':'end'}">${r}</text>`}
   return`<g>${sel?`<rect x="${Math.min(a[0],b[0])*G-10}" y="${Math.min(a[1],b[1])*G-22}" width="${Math.abs(a[0]-b[0])*G+20}" height="${Math.abs(a[1]-b[1])*G+44}" rx="10" fill="#ffc400" opacity=".3" ${!hz?`transform="rotate(0)"`:''}/>`:''}<g transform="translate(${X} ${Y}) rotate(${rot})">${s}</g>${t}</g>`}
@@ -602,7 +602,8 @@ function dmm(){
   L.innerHTML=h;
 }
 function props(){
-  const p=S.parts.find(q=>q.id===S.sel),box=$('#props');if(!p){box.innerHTML='';box.dataset.k='';return}const k=p.id+':'+p.t;if(box.dataset.k===k)return;box.dataset.k=k;
+  const p=S.parts.find(q=>q.id===S.sel),box=$('#props');if(!p){box.innerHTML='';box.dataset.k='';return}const k=p.id+':'+p.t+(p.v.hid?'h':'');if(box.dataset.k===k)return;box.dataset.k=k;
+  if(p.v.hid){box.innerHTML='<p class="note" style="margin:0">This part\'s value is hidden in the challenge. Measure it: the multimeter above shows its voltage and current.</p>';return}
   box.innerHTML=PT[p.t].f.map(([f,l,u])=>`<label>${l} (${u})<input data-f="${f}" value="${esc(eng(p.v[f],'').trim())}" inputmode="decimal"></label>`).join('')+(p.t==='AC'?`<label>Waveform<select data-f="w"><option value="sine">Sine</option><option value="square">Square</option><option value="triangle">Triangle</option></select></label>`:'')+(p.t==='SW'?`<label>State<select data-f="on"><option value="1">Closed</option><option value="0">Open</option></select></label>`:'');
   if(p.t==='AC')box.querySelector('[data-f=w]').value=p.v.w;if(p.t==='SW')box.querySelector('[data-f=on]').value=p.v.on?'1':'0';
 }
@@ -663,7 +664,8 @@ svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)){if(S.tool==='w
   if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),c=pt({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2});zoom(pinch/d,c.sx,c.sy);pinch=d;return}
   if(drag){const p=pt(e),nx=p.gx+drag.ox,ny=p.gy+drag.oy;if(nx!==drag.p.x||ny!==drag.p.y){drag.p.x=nx;drag.p.y=ny;moved=true;draw()}}
   else if(pan){const sc=Math.max(vb.w/svg.clientWidth,vb.h/svg.clientHeight);vb.x-=(e.clientX-pan.x)*sc;vb.y-=(e.clientY-pan.y)*sc;pan={x:e.clientX,y:e.clientY};draw()}});
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag){if(moved)rebuild();else if((drag.p.t==='SW'||drag.p.t==='SW2')&&e.type==='pointerup'){if(drag.p.t==='SW2'){drag.p.v.up=!drag.p.v.up;toast(`${drag.p.nm} to ${drag.p.v.up?'L1':'L2'}`)}else{drag.p.v.on=!drag.p.v.on;toast(`${drag.p.nm} ${drag.p.v.on?'closed':'opened'}`)}props();$('#props').dataset.k='';props();save()}draw();dmm()}drag=null;pan=null};
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag){if(moved)rebuild();else if(drag.p.t==='FUSE'&&e.type==='pointerup'){const st=sim&&sim.st.get(drag.p.id);if(st&&st.blown){st.blown=false;st.ot=0;st.i2=0;toast(`${drag.p.nm} reset`)}else toast(`${drag.p.nm} is not tripped`)}
+  else if((drag.p.t==='SW'||drag.p.t==='SW2')&&e.type==='pointerup'){if(drag.p.t==='SW2'){drag.p.v.up=!drag.p.v.up;toast(`${drag.p.nm} to ${drag.p.v.up?'L1':'L2'}`)}else{drag.p.v.on=!drag.p.v.on;toast(`${drag.p.nm} ${drag.p.v.on?'closed':'opened'}`)}props();$('#props').dataset.k='';props();save()}draw();dmm()}drag=null;pan=null};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e);zoom(e.deltaY>0?1.12:1/1.12,p.sx,p.sy)},{passive:false});
 $('#bRot').onclick=()=>{const p=S.parts.find(q=>q.id===S.sel);if(p&&p.t!=='GND'){p.r=(p.r+1)%4;rebuild();draw();return}S.rot=(S.rot+1)%4;toast('New parts will be placed '+['left to right','top to bottom','right to left','bottom to top'][S.rot])};
@@ -719,7 +721,7 @@ if(window.__labRepair)logH('repair',window.__labRepair);
 
 // ---------- circuit diagnosis ----------
 const eng=(v,u)=>{if(!isFinite(v))return'—';const a=Math.abs(v),P=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ']];for(const[f,s]of P)if(a>=f*.999)return(+(v/f).toPrecision(3))+' '+s+u;return(+(v*1e6).toPrecision(3))+' µ'+u};
-function diagnose(){const lab=L();if(!lab)return[];const{S,PT,term}=lab,net=lab.net(),sim=lab.sim(),out=[];
+function diagnose(){const lab=L();if(!lab)return[];if(lab.S.ex==='fault')return[];const{S,PT,term}=lab,net=lab.net(),sim=lab.sim(),out=[];
   if(!S.parts.length){out.push({lv:'info',t:'The bench is empty',d:'Pick an example or place parts to start.'});return out}
   const src=S.parts.filter(p=>['V','AC','I'].includes(p.t));
   if(!src.length)out.push({lv:'info',t:'No source',d:'Nothing powers this circuit. Add a DC source, AC source or current source.'});
@@ -808,12 +810,16 @@ window.__doctor={diagnose,selfTest};
 #lsBar .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#b9cadb}
 #lsBar .cap{font:600 clamp(17px,2.6vw,22px)/1.35 Inter,sans-serif;margin:8px 0;min-height:2.7em}
 #lsBar .dots{display:flex;gap:4px;flex:1 1 120px;max-width:300px}#lsBar .dots i{flex:1;height:5px;border-radius:3px;background:#3c5670}#lsBar .dots i.on{background:var(--volt)}
-#lsBar .row{display:flex;gap:6px;flex-wrap:wrap}#lsBar button{background:#203f5e;color:#fff;border-color:#3c5670;min-height:38px}#lsBar button[aria-pressed=true]{background:var(--volt);color:#0f2b46;border-color:var(--volt)}
+#lsBar .row,#ffBar .row{display:flex;gap:6px;flex-wrap:wrap}
+#ffBar{background:#3a1d0a;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 8px}#ffBar .top{font-size:13px;color:#f3c9a0}#ffBar .cap{font:600 clamp(16px,2.4vw,20px)/1.4 Inter,sans-serif;margin:6px 0}#ffBar .tip{font-size:14px;color:#f3dcc6;margin:0 0 8px}#ffBar button{background:#5a3014;color:#fff;border-color:#7a4520;min-height:38px;text-align:left;white-space:normal}#ffBar .ok{background:#1a7f37!important;border-color:#1a7f37!important}#ffBar .no{background:#b42318!important;border-color:#b42318!important}#ffBar .exp{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.45}#lsBar button{background:#203f5e;color:#fff;border-color:#3c5670;min-height:38px}#lsBar button[aria-pressed=true]{background:var(--volt);color:#0f2b46;border-color:var(--volt)}
 </style>
 <div id="pgLearn" hidden><div class="card">
 <h2 style="font-size:clamp(22px,4vw,30px)">Lab Instructor</h2>
 <p class="note" style="margin:4px 0 0">Short lessons of about 30 seconds. The instructor builds each circuit on the bench step by step, speaks each step and reads the real meter values. Then it's your turn.</p>
 <div class="lg" id="lsList"></div>
+<h2 style="font-size:clamp(20px,3.4vw,26px);margin-top:22px">Fault-finding practice</h2>
+<p class="note" style="margin:4px 0 0">A customer reports a problem. The circuit has a hidden fault. Measure, switch and probe like a real electrician, then choose your diagnosis. The Lab Doctor stays quiet until you answer.</p>
+<div class="lg" id="ffList"></div>
 </div></div>
 <script>
 (()=>{
@@ -906,9 +912,58 @@ const LESSONS=[
  {s:()=>'Close it. The current tries to jump to about 230 ÷ 0.55, over 400 A.',do:()=>{set('S1','on',true);ff(300);sel('F1')}},
  {s:()=>blown('F1')?'The breaker tripped almost instantly. That fast magnetic trip is what stops the cable burning and starting a fire.':'The breaker trips almost instantly. That fast magnetic trip is what stops the cable burning and starting a fire.',do:()=>{ff(300);sel('F1')}}]},
 ];
+
+// ---------------- fault-finding practice ----------------
+const H={hid:1};
+const lampCkt=(neut,lampP)=>{clear();put([ACs(1,1),P('GND',1,3,0),P('FUSE',1,1,0,{In:6}),P('R',3,1,0,{R:.5,...H}),P('SW',5,1,0,{on:true}),P('LAMP',9,1,1,{Vr:230,P:lampP,...(lampP<1?H:{})}),P('R',9,3,2,{R:neut,...H})],[W(7,1,9,1),W(7,3,1,3)])};
+const FAULTS=[
+{id:'f1',t:'The bedroom light is dead',sym:'"The bedroom light stopped working. The switch is on and the breaker has not tripped." R1 is the live cable, R2 the neutral cable from the lamp back to the board.',
+ build:()=>lampCkt(1e9,60),tip:'Tap the lamp, the switch and each cable to read voltage and current. Put probe A on the lamp\'s lower terminal.',
+ opts:['The bulb has blown','The neutral cable is broken','The breaker has tripped','The switch is faulty'],ans:1,bad:'R2',
+ why:'The lamp shows no current, but the neutral cable R2 has the full 230 V across it, so it is open: the circuit is broken on the neutral side. Notice that the lamp\'s lower terminal sits at 230 V: a broken neutral leaves the whole fitting live even with the bulb out. Always test before you touch.'},
+{id:'f2',t:'Light dead again, different house',sym:'"The kitchen light does not come on. The switch is on." Same wiring as before: R1 live cable, R2 neutral cable.',
+ build:()=>lampCkt(.5,1e-6),tip:'Compare the voltage across the lamp with the current through it.',
+ opts:['The bulb has blown','The neutral cable is broken','There is no supply','The switch is faulty'],ans:0,bad:'H1',
+ why:'The lamp has the full 230 V across it but carries no current. Voltage is reaching it and the neutral is fine (R2 has almost no voltage across it), so the filament itself is open. Change the bulb.'},
+{id:'f3',t:'The socket breaker keeps tripping',sym:'"Every time we reset the breaker it trips again." Three appliances are plugged in on this radial: a kettle (S1), an iron (S2) and a TV (S3). F1 is the 20 A breaker.',
+ build:()=>{clear();put([ACs(1,1),P('GND',1,3,0),P('FUSE',1,1,0,{In:20}),P('R',3,1,0,{R:.37,...H}),P('SW',7,1,1,{on:true}),P('R',7,3,1,{R:.3,...H}),P('SW',10,1,1,{on:true}),P('R',10,3,1,{R:52.9,...H}),P('SW',13,1,1,{on:true}),P('R',13,3,1,{R:529,...H})],[W(1,3,1,5),W(1,5,13,5),W(5,1,13,1)])},
+ tip:'Do what an electrician does: switch appliances off one at a time, then tap F1 to reset it. Which one makes it trip?',
+ opts:['The kettle is faulty','The iron is faulty','The breaker is too small','The cable is too thin'],ans:0,bad:'R2',
+ why:'With the kettle switched off, the breaker holds. Switch the kettle back on and it trips at once: its element (R2) is shorted, so it draws hundreds of amps. Unplug the kettle and have it repaired or replaced. A bigger breaker would only let the cable burn.'},
+{id:'f4',t:'Weak heater and a warm socket',sym:'"The heater barely gets warm, and the socket faceplate has brown burn marks." R1 is the live cable, R2 is the socket\'s live terminal, R3 the heater.',
+ build:()=>{clear();put([ACs(1,1),P('GND',1,3,0),P('FUSE',1,1,0,{In:20}),P('R',3,1,0,{R:.2,...H}),P('R',5,1,0,{R:15,...H}),P('SW',7,1,0,{on:true}),P('R',11,1,1,{R:26.45,...H})],[W(9,1,11,1),W(1,3,11,3)])},
+ tip:'Measure the voltage across the heater. Where is the rest of the 230 V going? Check the power in each part.',
+ opts:['A loose connection at the socket','The heater element is faulty','The supply voltage is low','The neutral is broken'],ans:0,bad:'R2',
+ why:'The heater gets only about 147 V. About 80 V is lost across the socket terminal R2, which turns roughly 450 W into heat right inside the socket. That is a loose or burnt connection, a real fire risk. Switch off, cut back to clean copper, remake the joint, and replace the socket if it is burnt.'},
+{id:'f5',t:'A shock while changing a bulb',sym:'"The light works fine with its switch, but I got a shock changing the bulb with the switch OFF." The switch S1 is open now.',
+ build:()=>{clear();put([ACs(1,1),P('GND',1,3,0),P('FUSE',1,1,0,{In:6}),P('R',3,1,0,{R:.5,...H}),P('LAMP',7,1,1,{Vr:230,P:60}),P('SW',7,3,2,{on:false})],[W(5,1,7,1),W(5,3,1,3)])},
+ tip:'With the switch off, put probe A on the lamp\'s top terminal, then on its bottom terminal. Look at the scope. Then follow the wires: which wire does the switch break?',
+ opts:['The switch is wired in the neutral','The bulb is faulty','The earth wire is missing','The breaker is the wrong size'],ans:0,bad:'S1',
+ why:'The lamp works, but the switch breaks the neutral, not the live. With it off, both lamp terminals still sit at 230 V to earth, so the holder stays live. Move the switch into the live wire, as in the one-way lesson.'}];
+let fr=null,fdone={};try{fdone=JSON.parse(localStorage.getItem('nazon-lab-ff'))||{}}catch(e){}
+function ffList(){const el=$('#ffList');if(!el)return;el.innerHTML=FAULTS.map((f,i)=>`<button class="lc" data-ff="${i}"><b>Fault ${i+1}. ${f.t}</b><span>${f.sym.split('"')[1]||f.sym}</span><em>${fdone[f.id]==='ok'?'<span class="done">solved ✓</span>':fdone[f.id]?'tried, try again':'not tried yet'}</em></button>`).join('')}
+function ffBar(){let b=$('#ffBar');if(!b){$('#pgCircuit').insertAdjacentHTML('afterbegin','<div id="ffBar" hidden></div>');b=$('#ffBar')}return b}
+function ffShow(){const b=ffBar();if(!fr){b.hidden=true;const lc=$('#lesson');if(lc&&!run)lc.hidden=false;return}const f=FAULTS[fr.i],lc=$('#lesson');if(lc)lc.hidden=true;b.hidden=false;
+  b.innerHTML=`<div class="top">FAULT-FINDING · ${fr.i+1} of ${FAULTS.length} · ${f.t}</div><div class="cap">${f.sym}</div><p class="tip">${f.tip}</p>
+  <div class="row">${f.opts.map((o,k)=>`<button data-fa="${k}" class="${fr.a==null?'':k===f.ans?'ok':k===fr.a?'no':''}" ${fr.a!=null?'disabled':''}>${o}</button>`).join('')}</div>
+  ${fr.a!=null?`<div class="exp"><b>${fr.a===f.ans?'Correct.':'Not quite.'}</b> ${f.why}</div>`:''}
+  <div class="row" style="margin-top:8px">${fr.a==null?'<button data-fx="reveal">Show me the fault</button>':''}${fr.i<FAULTS.length-1?'<button data-fx="next">Next fault</button>':''}<button data-fx="exit">Back to my circuit</button></div>`}
+function ffStart(i){const l=L();if(!l)return;if(run)exit(true);if(!fr){const S=l.S;keep=JSON.stringify({parts:S.parts,wires:S.wires,probes:S.probes,ex:S.ex,uid:l.uid()})}
+  fr={i,a:null};const b=document.querySelector('#deptNav [data-d=circuit]');b&&b.click();FAULTS[i].build();l.S.ex='fault';l.S.sel=null;l.rebuild();l.fit();l.draw();try{l.props()}catch(e){}ffShow();$('#ffBar').scrollIntoView({behavior:'smooth',block:'start'})}
+function ffAnswer(k){const f=FAULTS[fr.i],l=L();fr.a=k;fdone[f.id]=k===f.ans?'ok':(fdone[f.id]==='ok'?'ok':'tried');try{localStorage.setItem('nazon-lab-ff',JSON.stringify(fdone))}catch(e){}
+  l.S.parts.forEach(p=>{delete p.v.hid});l.S.ex='lesson';l.rebuild();l.draw();sel(f.bad);ffShow();ffList()}
+function ffExit(restore){fr=null;ffShow();if(restore&&keep){const l=L(),k=JSON.parse(keep),S=l.S;S.parts=k.parts;S.wires=k.wires;S.probes=k.probes;S.ex=k.ex;l.setUid(k.uid);l.names();l.rebuild();l.fit();l.draw()}keep=null}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.ff!=null){ffStart(+t.dataset.ff);return}
+  if(!fr)return;
+  if(t.dataset.fa!=null&&fr.a==null){ffAnswer(+t.dataset.fa);return}
+  if(t.dataset.fx==='reveal'){ffAnswer(-1);return}
+  if(t.dataset.fx==='next'){const n=fr.i+1;fr=null;ffStart(n);return}
+  if(t.dataset.fx==='exit')ffExit(true)});
+window.__faults={FAULTS,start:ffStart,answer:ffAnswer,exit:ffExit,state:()=>fr};
 let run=null,voice=true;try{voice=localStorage.getItem('nazon-lab-voice')!=='0'}catch(e){}
 let done={};try{done=JSON.parse(localStorage.getItem('nazon-lab-done'))||{}}catch(e){}
-function list(){$('#lsList').innerHTML=LESSONS.map((l,i)=>`<button class="lc" data-l="${i}"><b>${i+1}. ${l.t}</b><span>${l.d}</span><em>${l.steps.length} steps · about 30 s ${done[l.id]?'<span class="done">· done ✓</span>':''}</em></button>`).join('')}
+function list(){ffList();$('#lsList').innerHTML=LESSONS.map((l,i)=>`<button class="lc" data-l="${i}"><b>${i+1}. ${l.t}</b><span>${l.d}</span><em>${l.steps.length} steps · about 30 s ${done[l.id]?'<span class="done">· done ✓</span>':''}</em></button>`).join('')}
 function bar(){let b=$('#lsBar');if(!b){$('#pgCircuit').insertAdjacentHTML('afterbegin','<div id="lsBar" hidden></div>');b=$('#lsBar')}return b}
 function show(){const b=bar(),r=run;const lc=$('#lesson');if(lc)lc.hidden=!!r;if(!r){b.hidden=true;return}const l=LESSONS[r.i];b.hidden=false;
   b.innerHTML=`<div class="top"><span>LAB INSTRUCTOR · Lesson ${r.i+1}: ${l.t} · Step ${r.k+1} of ${l.steps.length}</span><span class="dots">${l.steps.map((_,j)=>`<i class="${j<=r.k?'on':''}"></i>`).join('')}</span></div>
