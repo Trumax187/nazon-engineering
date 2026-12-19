@@ -1,67 +1,91 @@
-// Lab UI: network simulator - topology editor, device configuration, ping/DHCP with packet animation, subnet calculator
-LAB.net={n:'Network',d:'Build a network, set IP addresses, ping, DHCP, DNS and routing',render(el,preset){
-  const L=STORE.d.labs;let T;const load=k=>{T=NET.SAMPLES[k].build()};
-  if(preset&&NET.SAMPLES[preset])load(preset);else if(L.net){try{T=JSON.parse(L.net);NET.setSeq(Math.max(0,...T.devs.map(d=>d.id))+1)}catch(e){load('lan')}}else load('lan');
-  let sel=null,selL=null,mode='move',pend=null,drag=null,moved=false,anim=null,log=[];
-  const save=()=>{L.net=JSON.stringify(T);STORE.save()},D=id=>NET.dev(T,id);
-  const ICON={pc:'<rect x="-22" y="-18" width="44" height="30" rx="3"/><path d="M-10 16h20M0 12v4"/>',server:'<rect x="-16" y="-24" width="32" height="48" rx="4"/><path d="M-10 -12h20M-10 -2h20M-10 8h20"/>',switch:'<rect x="-30" y="-14" width="60" height="28" rx="5"/><path d="M-20 -4h10M-20 4h10M10 -4h10M10 4h10" />',router:'<circle r="24"/><path d="M-12 -6h24l-6 -6M12 6h-24l6 6"/>'};
-  function svg(){let s=`<style>.dl{fill:#E8F1FF;font:600 13px Inter,sans-serif}.di{fill:#9FB2D6;font:11px "JetBrains Mono",monospace}</style>`;
-    T.links.forEach((l,i)=>{const a=D(l.a[0]),b=D(l.b[0]);if(!a||!b)return;s+=`<line data-l="${i}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${selL===i?'#FF6B00':'#2BD67B'}" stroke-width="${selL===i?6:4}" style="cursor:pointer"/>`;
-      const lab=(d,p,o)=>{const L=Math.hypot(o.x-d.x,o.y-d.y)||1,t=Math.min(.45,62/L),x=d.x+(o.x-d.x)*t,y=d.y+(o.y-d.y)*t;return`<text x="${x}" y="${y-6}" class="di" text-anchor="middle" style="paint-order:stroke;stroke:#071027;stroke-width:4px">${d.ports[p].n}</text>`};s+=lab(a,l.a[1],b)+lab(b,l.b[1],a)});
-    T.devs.forEach(d=>{const on=sel===d.id||pend===d.id,ips=d.ports.filter(p=>p.ip).map(p=>p.ip+'/'+p.pre);
-      s+=`<g data-d="${d.id}" transform="translate(${d.x} ${d.y})" style="cursor:${mode==='link'?'crosshair':'grab'}"><circle r="38" fill="${on?'rgba(255,107,0,.18)':'rgba(0,0,0,0)'}"/><g fill="#16224A" stroke="${d.type==='router'?'#FF6B00':d.type==='switch'?'#00F2FE':'#9FB2D6'}" stroke-width="2.2">${ICON[d.type]}</g>
-      <text y="44" text-anchor="middle" class="dl">${esc(d.name)}</text>${ips.slice(0,3).map((t,i)=>`<text y="${60+i*14}" text-anchor="middle" class="di">${esc(t)}</text>`).join('')}</g>`});
-    if(anim)s+=`<circle id="pkt" r="9" fill="${anim.col}" stroke="#fff" stroke-width="2" cx="${anim.x}" cy="${anim.y}"/>`;return s}
-  function drawCanvas(){$('#nv',el).innerHTML=svg()}
-  function panel(){const d=D(sel),p=$('#np',el);if(selL!=null&&T.links[selL]){const l=T.links[selL];p.innerHTML=`<h3>Cable</h3><p>${esc(D(l.a[0]).name)} ${D(l.a[0]).ports[l.a[1]].n} ↔ ${esc(D(l.b[0]).name)} ${D(l.b[0]).ports[l.b[1]].n}</p><button id="ldel">Unplug this cable</button>`;return}
-    if(!d){p.innerHTML='<h3>Device settings</h3><p class="note">Tap a device to set its addresses. Use Cable mode to connect two devices.</p>';return}
-    const isH=d.type==='pc'||d.type==='server';let h=`<div class="row sp"><h3>${esc(d.name)}</h3><span class="badge">${NET.TYPES[d.type].n}</span></div><label>Name<input data-k="name" value="${esc(d.name)}" maxlength="14"></label>`;
-    if(d.type==='switch')h+=`<p class="note">A switch forwards Ethernet frames by MAC address and needs no IP address. Ports: ${d.ports.map((pt,i)=>pt.n+(NET.linkAt(T,d.id,i)?' ●':' ○')).join(', ')}.</p>`;
-    else{d.ports.forEach((pt,i)=>{const lk=NET.linkAt(T,d.id,i);h+=`<fieldset style="border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:8px"><legend class="note">${pt.n} · ${pt.mac} · ${lk?'<span class="ok">cable in</span>':'<span class="warn">no cable</span>'}</legend><div class="row"><label style="flex:3">IP address<input class="mono" data-p="${i}" data-f="ip" value="${esc(pt.ip)}" placeholder="e.g. 192.168.1.10"></label><label style="flex:1">Prefix /<input class="mono" type="number" min="1" max="32" data-p="${i}" data-f="pre" value="${pt.pre}"></label></div>
-        ${pt.ip&&NET.ip2n(pt.ip)!=null?`<p class="note" style="margin:4px 0 0">Network ${NET.subnet(pt.ip,pt.pre).net}/${pt.pre}, mask ${NET.subnet(pt.ip,pt.pre).mask}</p>`:''}
-        ${d.type==='router'?`<label style="flex-direction:row;align-items:center;gap:8px;margin-top:6px"><input type="checkbox" data-dh="${i}" ${d.dhcp[i]&&d.dhcp[i].on?'checked':''} style="min-height:auto"> DHCP server on this interface</label>${d.dhcp[i]&&d.dhcp[i].on?`<div class="row"><label style="flex:1">Pool start<input class="mono" data-dhp="${i}" data-f="start" value="${esc(d.dhcp[i].start||'')}"></label><label style="flex:1">Pool end<input class="mono" data-dhp="${i}" data-f="end" value="${esc(d.dhcp[i].end||'')}"></label><label style="flex:1">DNS to give<input class="mono" data-dhp="${i}" data-f="dns" value="${esc(d.dhcp[i].dns||'')}"></label></div>`:''}`:''}</fieldset>`});
-      if(isH)h+=`<div class="row"><label style="flex:1">Default gateway<input class="mono" data-k="gw" value="${esc(d.gw)}"></label><label style="flex:1">DNS server<input class="mono" data-k="dns" value="${esc(d.dns)}"></label></div>${d.type==='pc'?'<button id="ndh" class="acc" style="margin-top:8px">Get address by DHCP</button>':''}`;
-      if(d.type==='router')h+=`<h4>Static routes</h4>${d.routes.map((r,i)=>`<div class="row mono">${esc(r.net)}/${r.pre} via ${esc(r.via)} <button data-rdel="${i}">×</button></div>`).join('')||'<p class="note">None. Connected networks are known automatically.</p>'}<div class="row"><input id="rn" class="mono" placeholder="10.5.0.0" style="flex:2"><input id="rp" type="number" min="0" max="32" value="24" style="width:70px"><input id="rv" class="mono" placeholder="via next-hop IP" style="flex:2"><button id="radd">Add</button></div>`;
-      if(d.type==='server')h+=`<h4>DNS records</h4>${Object.entries(d.dnsRec).map(([n,ip])=>`<div class="row mono">${esc(n)} → ${esc(ip)} <button data-ddel="${esc(n)}">×</button></div>`).join('')||'<p class="note">No records.</p>'}<div class="row"><input id="dn" placeholder="www.example.zm" style="flex:2"><input id="dv" class="mono" placeholder="IP address" style="flex:1"><button id="dadd">Add</button></div>
-        <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="sdh" ${d.dhcp&&d.dhcp.on?'checked':''} style="min-height:auto"> DHCP server</label>${d.dhcp&&d.dhcp.on?`<div class="row"><label style="flex:1">Start<input class="mono" data-sdh="start" value="${esc(d.dhcp.start||'')}"></label><label style="flex:1">End<input class="mono" data-sdh="end" value="${esc(d.dhcp.end||'')}"></label><label style="flex:1">Gateway<input class="mono" data-sdh="gw" value="${esc(d.dhcp.gw||'')}"></label><label style="flex:1">DNS<input class="mono" data-sdh="dns" value="${esc(d.dhcp.dns||'')}"></label></div>`:''}`}
-    h+=`<div class="row" style="margin-top:12px"><button id="ndel">Delete ${esc(d.name)}</button></div>`;p.innerHTML=h}
-  function warn(){const w=NET.check(T);$('#nw',el).innerHTML=w.length?w.map(x=>`<div class="warn">⚠ ${esc(x)}</div>`).join(''):''}
-  function srcOpts(){const s=$('#psrc',el),v=s.value;s.innerHTML=T.devs.filter(d=>d.type!=='switch').map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');if(v&&D(+v))s.value=v;else if(sel&&D(sel)&&D(sel).type!=='switch')s.value=sel}
-  function redraw(){drawCanvas();panel();warn();srcOpts();save()}
-  function animate(path,col,done){const pts=path.map(id=>D(id)).filter(Boolean);if(pts.length<2){done&&done();return}let i=0,t=0;const step=()=>{if(!el.isConnected)return;t+=0.08;if(t>=1){t=0;i++}if(i>=pts.length-1){anim=null;drawCanvas();done&&done();return}
-      const a=pts[i],b=pts[i+1];anim={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,col};const c=$('#pkt',el);if(c){c.setAttribute('cx',anim.x);c.setAttribute('cy',anim.y)}else drawCanvas();requestAnimationFrame(step)};step()}
-  function out(lines,ok){log=lines;$('#nlog',el).innerHTML=lines.map(l=>`<div class="${/^✓/.test(l)?'ok':/^✗|⚠/.test(l)?'bad':''}">${esc(l)}</div>`).join('');if(ok!=null)$('#nlog',el).scrollTop=0}
-  const pt=e=>{const r=$('#nv',el).getBoundingClientRect(),vb=$('#nv',el).viewBox.baseVal;return{x:(e.clientX-r.left)*vb.width/r.width,y:(e.clientY-r.top)*vb.height/r.height}};
-  el.innerHTML=`<div class="split"><div><div class="row" style="margin-bottom:8px">${['pc','server','switch','router'].map(t=>`<button data-add="${t}">+ ${NET.TYPES[t].n}</button>`).join('')}<button id="mlink" aria-pressed="false">Cable mode</button><select id="nsam" aria-label="Example networks"><option value="">Load example…</option>${Object.entries(NET.SAMPLES).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('')}<option value="__clear">Empty</option></select></div>
-    <svg id="nv" class="canvas" viewBox="0 0 700 460" style="aspect-ratio:70/46"></svg><p id="nhint" class="note">Drag devices to move them. Tap a device to configure it. Turn on Cable mode, then tap two devices to connect them. Tap a cable to select it.</p><div id="nw"></div>
-    <div class="card" style="margin-top:10px"><div class="row"><label style="flex:1">From<select id="psrc"></select></label><label style="flex:2">Ping (IP address or name)<input id="pdst" class="mono" value="192.168.1.12"></label><button id="pgo" class="pri" style="align-self:flex-end">Ping</button></div><h4>Log</h4><div id="nlog" class="out" aria-live="polite"><span class="note">Results and every step of ARP, routing and DNS appear here.</span></div></div></div>
-    <div><div id="np" class="card"></div><div class="card" style="margin-top:10px"><h3>Subnet calculator</h3><div class="row"><label style="flex:3">IP address<input id="sc1" class="mono" value="192.168.1.130"></label><label style="flex:1">Prefix /<input id="sc2" class="mono" type="number" min="0" max="32" value="26"></label></div><div id="scr" style="margin-top:8px"></div></div></div></div>`;
-  const sv=$('#nv',el);
-  sv.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-d]'),l=e.target.closest('[data-l]');
-    if(g){const d=D(+g.dataset.d);if(mode==='link'){if(pend==null){pend=d.id;drawCanvas();$('#nhint',el).textContent=`Now tap the device to connect ${d.name} to.`}else{try{NET.connect(T,pend,d.id);toast(`Cable: ${D(pend).name} ↔ ${d.name}`)}catch(x){toast(x.message)}pend=null;$('#nhint',el).textContent='Tap two devices to connect them, or turn Cable mode off.';redraw()}return}
-      const q=pt(e);drag={d,dx:q.x-d.x,dy:q.y-d.y};moved=false;sv.setPointerCapture(e.pointerId);return}
-    if(l){selL=+l.dataset.l;sel=null;drawCanvas();panel();return}sel=null;selL=null;pend=null;drawCanvas();panel()});
-  sv.addEventListener('pointermove',e=>{if(!drag)return;const q=pt(e),nx=Math.max(40,Math.min(660,q.x-drag.dx)),ny=Math.max(40,Math.min(400,q.y-drag.dy));if(Math.abs(nx-drag.d.x)+Math.abs(ny-drag.d.y)>3)moved=true;drag.d.x=nx;drag.d.y=ny;drawCanvas()});
-  sv.addEventListener('pointerup',()=>{if(!drag)return;const d=drag.d;drag=null;if(!moved){sel=d.id;selL=null;panel();srcOpts()}save();drawCanvas()});
-  el.addEventListener('change',e=>{const t=e.target,d=D(sel);if(t.id==='nsam'){if(t.value==='__clear'){T={devs:[],links:[]};NET.setSeq(1)}else if(t.value)load(t.value);t.value='';sel=null;selL=null;out([]);redraw();return}
-    if(!d)return;if(t.dataset.k){if(t.dataset.k==='name'){const v=t.value.trim();if(v)d.name=v}else d[t.dataset.k]=t.value.trim()}
-    if(t.dataset.p!=null){const pt_=d.ports[+t.dataset.p];if(t.dataset.f==='pre'){const v=+t.value;if(v>=1&&v<=32)pt_.pre=v;else toast('Prefix must be 1 to 32.')}else pt_.ip=t.value.trim();d.auto=false}
-    if(t.dataset.dh!=null){d.dhcp[+t.dataset.dh]=t.checked?{on:true,start:'',end:'',dns:''}:{on:false}}
-    if(t.dataset.dhp!=null)d.dhcp[+t.dataset.dhp][t.dataset.f]=t.value.trim();
-    if(t.id==='sdh')d.dhcp=t.checked?{on:true,start:'',end:'',gw:'',dns:''}:null;if(t.dataset.sdh)d.dhcp[t.dataset.sdh]=t.value.trim();redraw()});
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=D(sel);
-    if(b.dataset.add){const n=NET.device(b.dataset.add,120+Math.random()*460,100+Math.random()*260);T.devs.push(n);sel=n.id;selL=null;redraw()}
-    if(b.id==='mlink'){mode=mode==='link'?'move':'link';pend=null;b.setAttribute('aria-pressed',mode==='link');$('#nhint',el).textContent=mode==='link'?'Cable mode: tap two devices to connect them.':'Drag devices to move them. Tap a device to configure it.';drawCanvas()}
-    if(b.id==='ldel'&&selL!=null){T.links.splice(selL,1);selL=null;redraw()}
-    if(b.id==='ndel'&&d){T.links=T.links.filter(l=>l.a[0]!==d.id&&l.b[0]!==d.id);T.devs=T.devs.filter(x=>x!==d);sel=null;redraw()}
-    if(b.id==='ndh'&&d){const r=NET.dhcp(T,d.id);out([(r.ok?'✓ ':'✗ ')+r.msg]);redraw();if(r.ok&&r.path)animate([...r.path].reverse(),'#FFC046')}
-    if(b.dataset.rdel&&d){d.routes.splice(+b.dataset.rdel,1);redraw()}
-    if(b.id==='radd'&&d){const n=$('#rn',el).value.trim(),p=+$('#rp',el).value,v=$('#rv',el).value.trim();if(NET.ip2n(n)==null||NET.ip2n(v)==null||!(p>=0&&p<=32))return toast('Enter a valid network, prefix and next-hop address.');d.routes.push({net:NET.subnet(n,p).net,pre:p,via:v});redraw()}
-    if(b.dataset.ddel&&d){delete d.dnsRec[b.dataset.ddel];redraw()}
-    if(b.id==='dadd'&&d){const n=$('#dn',el).value.trim().toLowerCase(),v=$('#dv',el).value.trim();if(!n||NET.ip2n(v)==null)return toast('Enter a name and a valid IP address.');d.dnsRec[n]=v;redraw()}
-    if(b.id==='pgo'){const src=+$('#psrc',el).value,dst=$('#pdst',el).value.trim();if(!src)return toast('Add a PC or server first.');if(!dst)return toast('Type an address or name to ping.');
-      const r=NET.ping(T,src,dst);out(r.log||[]);if(r.path&&r.path.length>1)animate(r.path,r.ok?'#00F2FE':'#FF5A5F',()=>{if(r.back&&r.ok)animate(r.back,'#2BD67B')})}});
-  const calc=()=>{try{const s=NET.subnet($('#sc1',el).value,+$('#sc2',el).value);$('#scr',el).innerHTML=`<div class="fig"><div><b>${s.net}</b><span>network address</span></div><div><b>${s.bc}</b><span>broadcast</span></div><div><b>${s.first} – ${s.last}</b><span>usable host range</span></div><div><b>${s.hosts.toLocaleString()}</b><span>usable hosts</span></div><div><b>${s.mask}</b><span>subnet mask</span></div><div><b>${s.wild}</b><span>wildcard</span></div></div><p class="note mono" style="overflow-wrap:anywhere">mask bits ${s.maskBin}</p><p class="note">Class ${s.cls}${s.priv?' · private (RFC 1918)':' · public'}${s.isNet?' · this IP is the network address itself':''}${s.isBc?' · this IP is the broadcast address':''}</p>`}catch(e){$('#scr',el).innerHTML=`<p class="bad">${esc(e.message)}</p>`}};
-  $('#sc1',el).oninput=calc;$('#sc2',el).oninput=calc;calc();
-  if(preset==='two')$('#pdst',el).value='192.168.2.10';if(preset==='dhcp')$('#pdst',el).value='10.0.0.1';
-  redraw();const first=T.devs.find(d=>d.type==='pc');if(first){$('#psrc',el).value=first.id}}};
+// NAZON CS Lab: network simulator engine. Models IPv4 addressing, subnet masks, Ethernet switching with MAC learning,
+// ARP, default gateways, static and connected routes, TTL, DHCP and DNS. It is a teaching model: no real packets are sent.
+const NET=(()=>{
+const ip2n=s=>{const p=String(s).trim().split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return((+p[0]<<24)>>>0)+(+p[1]<<16)+(+p[2]<<8)+(+p[3])};
+const n2ip=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+const maskN=p=>p===0?0:(0xFFFFFFFF<<(32-p))>>>0;
+const sameNet=(a,b,p)=>((ip2n(a)&maskN(p))>>>0)===((ip2n(b)&maskN(p))>>>0);
+function subnet(ip,pre){const n=ip2n(ip);if(n==null)throw new Error(`"${ip}" is not a valid IPv4 address: use four numbers 0–255 separated by dots.`);pre=+pre;if(!(pre>=0&&pre<=32))throw new Error('The prefix must be between /0 and /32.');
+  const m=maskN(pre),net=(n&m)>>>0,bc=(net|(~m>>>0))>>>0,hosts=pre>=31?(pre===32?1:2):Math.max(0,2**(32-pre)-2),f=n>>>24;
+  return{ip,pre,mask:n2ip(m),wild:n2ip(~m>>>0),net:n2ip(net),bc:n2ip(bc),first:pre>=31?n2ip(net):n2ip(net+1),last:pre>=31?n2ip(bc):n2ip(bc-1),hosts,cls:f<128?'A':f<192?'B':f<224?'C':f<240?'D (multicast)':'E (reserved)',
+    priv:(f===10)||(f===172&&((n>>>16)&255)>=16&&((n>>>16)&255)<=31)||(f===192&&((n>>>16)&255)===168),isNet:n===net&&pre<31,isBc:n===bc&&pre<31,maskBin:m.toString(2).padStart(32,'0').replace(/(.{8})(?!$)/g,'$1.')}}
+const TYPES={pc:{n:'PC',ports:1,pn:i=>'eth0'},server:{n:'Server',ports:1,pn:i=>'eth0'},switch:{n:'Switch',ports:8,pn:i=>'fa0/'+(i+1)},router:{n:'Router',ports:3,pn:i=>'g0/'+i}};
+let seq=1;
+function mac(id,i){const h=(id*7919+i*131)&0xFFFFFF;return'02:4E:5A:'+[h>>16,(h>>8)&255,h&255].map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(':')}
+function device(type,x,y,id){id=id||seq++;seq=Math.max(seq,id+1);const T=TYPES[type],cnt=Object.create(null);
+  return{id,type,name:T.n+id,x,y,ports:Array.from({length:T.ports},(_,i)=>({n:T.pn(i),ip:'',pre:24,mac:mac(id,i)})),gw:'',dns:'',routes:[],dhcp:type==='router'?[]:type==='server'?null:undefined,dnsRec:type==='server'?{}:undefined,auto:false}}
+// topology helpers
+const linkAt=(T,d,p)=>T.links.find(l=>(l.a[0]===d&&l.a[1]===p)||(l.b[0]===d&&l.b[1]===p));
+const other=(l,d,p)=>(l.a[0]===d&&l.a[1]===p)?l.b:l.a;
+const dev=(T,id)=>T.devs.find(d=>d.id===id);
+function freePort(T,d){const D=dev(T,d);for(let i=0;i<D.ports.length;i++)if(!linkAt(T,d,i))return i;return-1}
+function connect(T,a,b){if(a===b)throw new Error('A device cannot be cabled to itself.');const pa=freePort(T,a),pb=freePort(T,b);
+  if(pa<0)throw new Error(`${dev(T,a).name} has no free port.`);if(pb<0)throw new Error(`${dev(T,b).name} has no free port.`);
+  if(T.links.some(l=>(l.a[0]===a&&l.b[0]===b)||(l.a[0]===b&&l.b[0]===a))&&dev(T,a).type!=='switch'&&dev(T,b).type!=='switch')throw new Error('These two are already connected.');
+  const l={a:[a,pa],b:[b,pb]};T.links.push(l);return l}
+// Layer 2: every endpoint (non-switch port) reachable from (d,p) through cables and switches, with the path of devices
+function l2(T,d,p){const out=[],seen=new Set(),q=[];const l=linkAt(T,d,p);if(!l)return out;const [nd,np]=other(l,d,p);q.push({d:nd,p:np,path:[d,nd]});
+  while(q.length){const x=q.shift(),k=x.d+':'+x.p;if(seen.has(k))continue;seen.add(k);const D=dev(T,x.d);
+    if(D.type!=='switch'){out.push(x);continue}
+    D.ports.forEach((_,i)=>{if(i===x.p)return;const L=linkAt(T,x.d,i);if(!L)return;const [od,op]=other(L,x.d,i);if(!seen.has(od+':'+op))q.push({d:od,p:op,path:[...x.path,od]})})}
+  return out}
+function routeLookup(R,dst){let best=null;R.ports.forEach((p,i)=>{if(p.ip&&ip2n(p.ip)!=null&&sameNet(p.ip,dst,p.pre)&&(!best||p.pre>best.pre))best={pre:p.pre,port:i,via:null,how:'connected'}});
+  (R.routes||[]).forEach(r=>{if(ip2n(r.net)!=null&&sameNet(r.net,dst,+r.pre)&&(!best||+r.pre>best.pre)){const pi=R.ports.findIndex(p=>p.ip&&sameNet(p.ip,r.via,p.pre));if(pi>=0)best={pre:+r.pre,port:pi,via:r.via,how:`static route ${r.net}/${r.pre} via ${r.via}`}}});return best}
+// forward one packet from device src towards dst IP. Returns {ok, path:[device ids], log:[...], reason}
+function forward(T,srcId,dst,label){const log=[],path=[srcId];let cur=dev(T,srcId),ttl=64;
+  const fail=r=>({ok:false,path,log:[...log,'✗ '+r],reason:r});
+  for(let hop=0;hop<16;hop++){let ePort,nh,how='';
+    if(cur.type==='router'){const r=routeLookup(cur,dst);if(!r)return fail(`${cur.name} has no route to ${dst}. Add an interface in that network or a static route.`);ePort=r.port;nh=r.via||dst;how=r.how}
+    else{ePort=cur.ports.findIndex(p=>p.ip);if(ePort<0)return fail(`${cur.name} has no IP address. Set one, or use DHCP.`);const me=cur.ports[ePort];
+      if(ip2n(me.ip)==null)return fail(`${cur.name}'s IP address "${me.ip}" is not valid.`);
+      if(sameNet(me.ip,dst,me.pre)){nh=dst;how=`${dst} is in my network ${subnet(me.ip,me.pre).net}/${me.pre}, so I send it directly`}
+      else{if(!cur.gw)return fail(`${dst} is not in ${cur.name}'s network (${subnet(me.ip,me.pre).net}/${me.pre}) and ${cur.name} has no default gateway.`);
+        if(ip2n(cur.gw)==null||!sameNet(me.ip,cur.gw,me.pre))return fail(`${cur.name}'s gateway ${cur.gw} is not in its own network ${subnet(me.ip,me.pre).net}/${me.pre}, so it cannot reach it.`);
+        nh=cur.gw;how=`${dst} is in another network, so I send it to my default gateway ${cur.gw}`}}
+    if(!linkAt(T,cur.id,ePort))return fail(`${cur.name} ${cur.ports[ePort].n} has no cable plugged in.`);
+    log.push(`${cur.name}: ${how}.`);
+    const reach=l2(T,cur.id,ePort),hits=reach.filter(e=>dev(T,e.d).ports[e.p].ip===nh);
+    log.push(`${cur.name}: ARP broadcast "Who has ${nh}?" goes to ${reach.length} device port${reach.length===1?'':'s'} on this segment.`);
+    if(!hits.length)return fail(`No reply to ARP for ${nh}: nothing on this segment has that address (check the cables and the address).`);
+    if(hits.length>1)log.push(`⚠ ${hits.length} devices answer for ${nh}: duplicate IP address!`);
+    const h=hits[0],H=dev(T,h.d);log.push(`${H.name} replies "${nh} is at ${H.ports[h.p].mac}". The frame goes ${h.path.map(i=>dev(T,i).name).join(' → ')}.`);
+    h.path.slice(1).forEach(i=>path.push(i));
+    if(nh===dst)return{ok:true,path,log,ttl};
+    if(H.type!=='router')return fail(`${nh} is ${H.name}, which is not a router, so it drops packets for ${dst}.`);
+    ttl--;if(ttl<=0)return fail('TTL reached 0: a routing loop.');log.push(`${H.name}: receives the packet, TTL ${ttl+1} → ${ttl}, looks up ${dst} in its routing table.`);cur=H}
+  return fail('Too many hops: there is probably a routing loop.')}
+function owner(T,ip){for(const d of T.devs)for(const p of d.ports)if(p.ip===ip)return d;return null}
+function resolve(T,src,name){if(ip2n(name)!=null)return{ip:name,log:[]};const S=dev(T,src);if(!S.dns)return{err:`"${name}" is a name, but ${S.name} has no DNS server set.`};
+  const q=forward(T,src,S.dns),log=[`DNS: ${S.name} asks ${S.dns} for the address of ${name}.`,...q.log];if(!q.ok)return{err:'The DNS server cannot be reached. '+q.reason,log};
+  const D=owner(T,S.dns);if(!D||D.type!=='server'||!D.dnsRec)return{err:`${S.dns} is not a DNS server.`,log};const ip=D.dnsRec[name.toLowerCase()];
+  if(!ip)return{err:`DNS server ${D.name} has no record for "${name}".`,log};log.push(`DNS answer: ${name} = ${ip}.`);return{ip,log,path:q.path}}
+function ping(T,src,target){const S=dev(T,src);if(!S)return{ok:false,log:['Pick a device first.']};if(S.type==='switch')return{ok:false,log:['A switch works at layer 2 and has no IP address here, so it cannot ping. Ping from a PC, server or router.']};
+  const r=resolve(T,src,String(target).trim());if(r.err)return{ok:false,log:[...(r.log||[]),'✗ '+r.err],reason:r.err};const dst=r.ip;
+  if(S.ports.some(p=>p.ip===dst))return{ok:true,log:[...r.log,`${dst} is ${S.name} itself: reply from the loopback.`],path:[src],back:[src]};
+  const go=forward(T,src,dst);const log=[...r.log,`— Echo request from ${S.name} to ${dst} —`,...go.log];if(!go.ok)return{ok:false,log,path:go.path,reason:go.reason};
+  const D=dev(T,go.path[go.path.length-1]),srcIp=(S.ports.find(p=>p.ip)||{}).ip,back=forward(T,D.id,srcIp);log.push(`— Echo reply from ${D.name} back to ${S.name} —`,...back.log);
+  if(!back.ok)return{ok:false,log:[...log,'The request arrived but the reply could not get back: check the default gateway and routes on the far side.'],path:go.path,back:back.path,reason:back.reason};
+  const routers=go.path.filter(i=>dev(T,i).type==='router').length;log.push(`✓ Reply from ${dst}: TTL=${64-routers}, ${routers} router${routers===1?'':'s'} crossed (simulated).`);return{ok:true,log,path:go.path,back:back.path,dst,routers}}
+function dhcp(T,id){const C=dev(T,id);if(!linkAt(T,id,0))return{ok:false,msg:`${C.name} has no cable plugged in.`};const reach=l2(T,id,0);
+  for(const e of reach){const D=dev(T,e.d),P=D.ports[e.p];let pool=null;if(D.type==='router'&&D.dhcp&&D.dhcp[e.p]&&D.dhcp[e.p].on&&P.ip)pool={...D.dhcp[e.p],pre:P.pre,gw:P.ip,base:P.ip};
+    if(D.type==='server'&&D.dhcp&&D.dhcp.on&&P.ip)pool={...D.dhcp,pre:D.dhcp.pre||P.pre,base:P.ip};if(!pool)continue;
+    const s=subnet(pool.base,pool.pre),lo=ip2n(pool.start||s.first),hi=ip2n(pool.end||s.last),used=new Set(T.devs.flatMap(d=>d.ports.map(p=>p.ip)).filter(Boolean));
+    for(let n=lo;n<=hi;n++){const a=n2ip(n);if(!used.has(a)){C.ports[0].ip=a;C.ports[0].pre=pool.pre;C.gw=pool.gw||'';C.dns=pool.dns||'';C.auto=true;
+      return{ok:true,msg:`DHCP: Discover → Offer from ${D.name} → Request → Acknowledge. ${C.name} gets ${a}/${pool.pre}, gateway ${C.gw||'none'}, DNS ${C.dns||'none'}.`,path:e.path}}}
+    return{ok:false,msg:`${D.name}'s DHCP pool is full.`}}
+  return{ok:false,msg:'DHCP Discover got no offer: no DHCP server on this network segment.'}}
+function check(T){const w=[];T.devs.forEach(d=>{d.ports.forEach(p=>{if(p.ip&&ip2n(p.ip)==null)w.push(`${d.name} ${p.n}: "${p.ip}" is not a valid address.`);else if(p.ip){const s=subnet(p.ip,p.pre);if(s.isNet)w.push(`${d.name}: ${p.ip} is the network address of ${s.net}/${p.pre} and cannot be given to a device.`);if(s.isBc)w.push(`${d.name}: ${p.ip} is the broadcast address of its subnet.`)}});
+  if(d.type==='router'){const nets=d.ports.filter(p=>p.ip).map(p=>subnet(p.ip,p.pre).net+'/'+p.pre);if(new Set(nets).size<nets.length)w.push(`${d.name} has two interfaces in the same network: each router interface needs its own network.`)}});
+  const seen={};T.devs.forEach(d=>d.ports.forEach(p=>{if(p.ip){if(seen[p.ip])w.push(`Duplicate IP ${p.ip} on ${seen[p.ip]} and ${d.name}.`);else seen[p.ip]=d.name}}));return w}
+const SAMPLES={
+lan:{n:'One office LAN',build(){seq=1;const T={devs:[],links:[]},sw=device('switch',300,200),a=device('pc',100,80),b=device('pc',100,320),s=device('server',500,80),c=device('pc',500,320);T.devs.push(sw,a,b,s,c);
+  [[a,'192.168.1.10'],[b,'192.168.1.11'],[s,'192.168.1.5'],[c,'192.168.1.12']].forEach(([d,ip])=>{d.ports[0].ip=ip});[a,b,s,c].forEach(d=>connect(T,d.id,sw.id));return T}},
+two:{n:'Two networks and a router',build(){seq=1;const T={devs:[],links:[]},r=device('router',340,210),s1=device('switch',160,210),s2=device('switch',520,210),a=device('pc',60,80),b=device('pc',60,340),c=device('pc',620,80),srv=device('server',620,340);
+  T.devs.push(r,s1,s2,a,b,c,srv);r.ports[0].ip='192.168.1.1';r.ports[1].ip='192.168.2.1';a.ports[0].ip='192.168.1.10';a.gw='192.168.1.1';b.ports[0].ip='192.168.1.11';b.gw='192.168.1.1';
+  c.ports[0].ip='192.168.2.10';c.gw='192.168.2.1';srv.ports[0].ip='192.168.2.5';srv.gw='192.168.2.1';srv.dnsRec={'www.nazon.zm':'192.168.2.5'};a.dns='192.168.2.5';
+  connect(T,a.id,s1.id);connect(T,b.id,s1.id);connect(T,r.id,s1.id);connect(T,r.id,s2.id);connect(T,c.id,s2.id);connect(T,srv.id,s2.id);return T}},
+dhcp:{n:'DHCP from the router',build(){seq=1;const T={devs:[],links:[]},r=device('router',340,80),sw=device('switch',340,230),a=device('pc',140,360),b=device('pc',340,380),c=device('pc',540,360);T.devs.push(r,sw,a,b,c);
+  r.ports[0].ip='10.0.0.1';r.ports[0].pre=24;r.dhcp[0]={on:true,start:'10.0.0.100',end:'10.0.0.150',dns:''};connect(T,r.id,sw.id);[a,b,c].forEach(d=>connect(T,d.id,sw.id));return T}}};
+return{ip2n,n2ip,maskN,sameNet,subnet,TYPES,device,connect,linkAt,other,l2,forward,ping,dhcp,check,routeLookup,SAMPLES,dev,setSeq:n=>{seq=n}};
+})();
+if(typeof module!=='undefined')module.exports=NET;

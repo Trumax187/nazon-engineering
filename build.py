@@ -1,7 +1,7 @@
 # Builds dist/cs-lab.html: one self-contained page from the modular sources (content, simulation engines, UI).
 import pathlib
 R=pathlib.Path(__file__).parent;S=R/'src'
-order=['../code/data.js','sims/numbers.js','sims/logic.js','sims/cpu.js','sims/net.js','content/intro.js','content/archnet.js','content/python.js','core.js','labs/numbers.js','labs/logic.js','labs/cpu.js','labs/net.js','views.js']
+order=['../../code/data.js','sims/numbers.js','sims/logic.js','sims/cpu.js','sims/net.js','sims/os.js','sims/shell.js','content/intro.js','content/archnet.js','content/python.js','content/os.js','core.js','labs/numbers.js','labs/logic.js','labs/cpu.js','labs/net.js','labs/os.js','views.js']
 js='\n'.join(f'// ===== {f} =====\n'+(S/f).read_text() for f in order)
 html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

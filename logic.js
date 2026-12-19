@@ -1,64 +1,45 @@
-// Lab UI: logic gate circuit editor and Boolean expression workbench
-LAB.logic={n:'Logic gates',d:'Build gate circuits, get truth tables, simplify Boolean expressions',render(el,preset){
-  const L=STORE.d.labs,PRE={
-    halfadder:()=>({nodes:[{id:1,type:'IN',label:'A',x:60,y:120,v:0,ins:[]},{id:2,type:'IN',label:'B',x:60,y:280,v:0,ins:[]},{id:3,type:'XOR',x:300,y:110,ins:[1,2]},{id:4,type:'AND',x:300,y:270,ins:[1,2]},{id:5,type:'OUT',label:'S',x:560,y:135,ins:[3]},{id:6,type:'OUT',label:'C',x:560,y:295,ins:[4]}]}),
-    fulladder:()=>({nodes:[{id:1,type:'IN',label:'A',x:40,y:70,v:0,ins:[]},{id:2,type:'IN',label:'B',x:40,y:200,v:0,ins:[]},{id:3,type:'IN',label:'Cin',x:40,y:360,v:0,ins:[]},{id:4,type:'XOR',x:200,y:100,ins:[1,2]},{id:5,type:'XOR',x:420,y:120,ins:[4,3]},{id:6,type:'AND',x:200,y:240,ins:[1,2]},{id:7,type:'AND',x:420,y:290,ins:[4,3]},{id:8,type:'OR',x:600,y:270,ins:[7,6]},{id:9,type:'OUT',label:'S',x:740,y:145,ins:[5]},{id:10,type:'OUT',label:'Cout',x:780,y:295,ins:[8]}]}),
-    nand:()=>({nodes:[{id:1,type:'IN',label:'A',x:60,y:180,v:0,ins:[]},{id:2,type:'NAND',x:280,y:170,ins:[1,1]},{id:3,type:'OUT',label:'F',x:520,y:195,ins:[2]}]}),
-    empty:()=>({nodes:[]})};
-  let C=L.logic&&!preset?L.logic:PRE[(preset&&PRE[preset])?preset:'halfadder'](),tab=preset==='expr'?'expr':'circ',sel=null,wire=null,drag=null,moved=false;L.logic=C;STORE.save();
-  const nid=()=>Math.max(0,...C.nodes.map(n=>n.id))+1,by=id=>C.nodes.find(n=>n.id===id);
-  const W=90,H=56,pinIn=(n,k)=>{const g=LOGIC.GATES[n.type].n;return n.type==='OUT'?{x:n.x,y:n.y+H/2}:{x:n.x,y:n.y+(g===1?H/2:(k?H-14:14))}},pinOut=n=>({x:n.x+(n.type==='IN'?70:W+(/^N|XNOR/.test(n.type)&&n.type!=='NOT'||n.type==='NOT'?10:0)),y:n.y+H/2});
-  const SHAPE={AND:'M0 0H45A28 28 0 0 1 45 56H0Z',NAND:'M0 0H45A28 28 0 0 1 45 56H0Z',OR:'M0 0Q20 28 0 56Q60 56 90 28Q60 0 0 0Z',NOR:'M0 0Q20 28 0 56Q60 56 90 28Q60 0 0 0Z',XOR:'M8 0Q28 28 8 56Q66 56 92 28Q66 0 8 0ZM0 0Q20 28 0 56',XNOR:'M8 0Q28 28 8 56Q66 56 92 28Q66 0 8 0ZM0 0Q20 28 0 56',NOT:'M10 4L80 28L10 52Z'};
-  const save=()=>{L.logic=C;STORE.save()};
-  function svg(){let vals={};try{vals=LOGIC.evaluate(C,Object.fromEntries(C.nodes.filter(n=>n.type==='IN').map(n=>[n.label,n.v])))}catch(e){vals={__err:e.message}}
-    const col=v=>v===1?'var(--cyan)':v===0?'#5a6f99':'var(--bad)';let s='';
-    C.nodes.forEach(n=>(n.ins||[]).forEach((src,k)=>{if(src==null||k>=LOGIC.GATES[n.type].n)return;const S=by(src);if(!S)return;const a=pinOut(S),b=pinIn(n,k),mx=(a.x+b.x)/2;s+=`<path d="M${a.x} ${a.y}C${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}" fill="none" stroke="${col(vals[src])}" stroke-width="${vals[src]===1?3.5:2.5}" ${vals[src]==null?'stroke-dasharray="6 5"':''}/>`}));
-    C.nodes.forEach(n=>{const isSel=sel===n.id,v=vals[n.id];let body='';
-      if(n.type==='IN')body=`<rect x="0" y="6" width="70" height="44" rx="22" fill="${n.v?'#0b4f5a':'#16224A'}" stroke="${isSel?'var(--orange)':'var(--cyan)'}" stroke-width="2"/><text x="35" y="34" text-anchor="middle" class="lt">${esc(n.label)} = ${n.v}</text>`;
-      else if(n.type==='OUT')body=`<circle cx="28" cy="28" r="24" fill="${v===1?'#00F2FE':'#16224A'}" stroke="${isSel?'var(--orange)':'#7a8fbb'}" stroke-width="2.5"/><text x="28" y="33" text-anchor="middle" class="lt" fill="${v===1?'#06122b':'#E8F1FF'}" style="fill:${v===1?'#06122b':'#E8F1FF'}">${v==null?'?':v}</text><text x="60" y="33" class="lt">${esc(n.label)}</text>`;
-      else body=`<path d="${SHAPE[n.type]}" fill="#16224A" stroke="${isSel?'var(--orange)':'#9fb2d6'}" stroke-width="2.2"/>${/^N|XNOR/.test(n.type)&&n.type!=='NOT'||n.type==='NOT'?`<circle cx="${n.type==='NOT'?86:96}" cy="28" r="6" fill="#16224A" stroke="#9fb2d6" stroke-width="2"/>`:''}<text x="${n.type==='NOT'?32:38}" y="33" text-anchor="middle" class="lt" style="font-size:11px">${n.type}</text>`;
-      s+=`<g data-n="${n.id}" transform="translate(${n.x} ${n.y})" style="cursor:grab">${body}</g>`;
-      if(n.type!=='IN')for(let k=0;k<LOGIC.GATES[n.type].n;k++){const p=pinIn(n,k);s+=`<circle data-pin="${n.id},${k}" cx="${p.x}" cy="${p.y}" r="9" fill="${n.ins[k]!=null?'#00F2FE':'#0B132B'}" stroke="var(--cyan)" stroke-width="2" style="cursor:crosshair"><title>Input ${k+1}: tap to connect, tap again to disconnect</title></circle>`}
-      if(n.type!=='OUT'){const p=pinOut(n);s+=`<circle data-out="${n.id}" cx="${p.x}" cy="${p.y}" r="9" fill="${wire===n.id?'var(--orange)':'#0B132B'}" stroke="var(--orange)" stroke-width="2" style="cursor:crosshair"><title>Output: tap, then tap an input pin</title></circle>`}});
-    return{s,vals}}
-  function drawCirc(){const host=$('#cv',el),{s,vals}=svg();host.innerHTML=`<style>.lt{fill:#E8F1FF;font:600 14px Inter,sans-serif}</style>${s}`;
-    $('#cmsg',el).innerHTML=vals.__err?`<span class="bad">${esc(vals.__err)}</span>`:wire?'<span class="warn">Now tap an input pin (cyan circle) to connect the wire, or tap empty space to cancel.</span>':'Tap an output pin (orange), then an input pin (cyan) to wire. Drag gates to move. Tap an input (A, B…) to switch it between 0 and 1.';
-    const n=by(sel);$('#csel',el).innerHTML=n?`<b>${n.type==='IN'?'Input':n.type==='OUT'?'Output':n.type+' gate'}</b>${n.type==='IN'||n.type==='OUT'?` <label style="display:inline-flex">Name <input id="cnm" value="${esc(n.label)}" maxlength="4" style="width:80px;display:inline-block"></label>`:''} <button id="cdel">Delete</button>`:'<span class="note">Nothing selected.</span>';
-    if($('#cnm',el))$('#cnm',el).onchange=e=>{const v=e.target.value.trim().replace(/[^A-Za-z0-9]/g,'');if(!v)return;if(C.nodes.some(x=>x!==n&&x.label===v&&x.type===n.type))return toast('Another one already has that name.');n.label=v;save();drawCirc()};
-    let tt='';try{const t=LOGIC.circuitTable(C),cur=t.ins.map(l=>(C.nodes.find(x=>x.type==='IN'&&x.label===l)||{}).v||0).join('');
-      tt=t.ins.length&&t.outs.length?`<div class="tw"><table class="t tt"><tr>${t.ins.map(x=>`<th>${esc(x)}</th>`).join('')}${t.outs.map(x=>`<th style="color:var(--orange)">${esc(x)}</th>`).join('')}</tr>${t.rows.map(r=>{const k=t.ins.map(l=>r.v[l]).join('');return`<tr style="${k===cur?'outline:2px solid var(--orange)':''}">${t.ins.map(l=>`<td>${r.v[l]}</td>`).join('')}${r.o.map(o=>`<td class="${o?'one':''}">${o==null?'?':o}</td>`).join('')}</tr>`}).join('')}</table></div><p class="note">Every combination of inputs is tried by evaluating the circuit. The outlined row is the current input setting.${t.rows.some(r=>r.o.some(o=>o==null))?' <span class="warn">? means a gate has an unconnected input.</span>':''}</p>`:'<p class="note">Add at least one input and one output to see the truth table.</p>'}catch(e){tt=`<p class="bad">${esc(e.message)}</p>`}$('#ctt',el).innerHTML=tt}
-  const pt=e=>{const r=$('#cv',el).getBoundingClientRect(),vb=$('#cv',el).viewBox.baseVal;return{x:(e.clientX-r.left)*vb.width/r.width,y:(e.clientY-r.top)*vb.height/r.height}};
-  function wireCirc(){const sv=$('#cv',el);
-    sv.addEventListener('pointerdown',e=>{const o=e.target.closest('[data-out]'),p=e.target.closest('[data-pin]'),g=e.target.closest('[data-n]');
-      if(o){wire=+o.dataset.out;drawCirc();return}
-      if(p){const [id,k]=p.dataset.pin.split(',').map(Number),n=by(id);if(wire!=null){if(wire===id)return toast('A gate cannot feed its own input.');n.ins[k]=wire;wire=null}else if(n.ins[k]!=null){n.ins[k]=null}save();drawCirc();return}
-      if(g){const n=by(+g.dataset.n),q=pt(e);drag={n,dx:q.x-n.x,dy:q.y-n.y};moved=false;sv.setPointerCapture(e.pointerId);return}
-      wire=null;sel=null;drawCirc()});
-    sv.addEventListener('pointermove',e=>{if(!drag)return;const q=pt(e),nx=Math.round((q.x-drag.dx)/10)*10,ny=Math.round((q.y-drag.dy)/10)*10;if(Math.abs(nx-drag.n.x)+Math.abs(ny-drag.n.y)>4)moved=true;drag.n.x=Math.max(0,Math.min(820,nx));drag.n.y=Math.max(0,Math.min(440,ny));drawCirc()});
-    sv.addEventListener('pointerup',()=>{if(!drag)return;const n=drag.n;drag=null;if(!moved){if(n.type==='IN'){n.v=n.v?0:1}sel=n.id}save();drawCirc()})}
-  function add(type){const ins=C.nodes.filter(n=>n.type==='IN').length,outs=C.nodes.filter(n=>n.type==='OUT').length,n={id:nid(),type,ins:Array(LOGIC.GATES[type].n).fill(null),x:type==='IN'?40:type==='OUT'?720:300+((C.nodes.length*37)%200),y:40+((C.nodes.length*67)%380)};
-    if(type==='IN'){const used=new Set(C.nodes.filter(x=>x.type==='IN').map(x=>x.label));n.label='ABCDEF'.split('').find(c=>!used.has(c))||'I'+nid();n.v=0;if(ins>=6)return toast('Use at most 6 inputs.')}
-    if(type==='OUT'){const used=new Set(C.nodes.filter(x=>x.type==='OUT').map(x=>x.label));n.label='FGHXYZ'.split('').find(c=>!used.has(c))||'O'+nid()}
-    C.nodes.push(n);sel=n.id;save();drawCirc()}
-  function fromExpr(src){const ast=LOGIC.parse(src),vs=LOGIC.vars(ast),nodes=[];let id=1;const ins={};vs.forEach((v,i)=>{ins[v]=id;nodes.push({id:id++,type:'IN',label:v,v:0,x:30,y:30+i*(400/Math.max(1,vs.length)),ins:[]})});
-    const col={};const build=(n,d)=>{if(n.op==='VAR')return ins[n.v];if(n.op==='C')throw new Error('Constants 0 and 1 cannot be built as gates here: simplify them out first.');
-      const kids=n.op==='NOT'?[build(n.a,d+1)]:[build(n.a,d+1),build(n.b,d+1)];const me={id:id++,type:n.op,ins:kids,depth:d};nodes.push(me);return me.id};
-    const root=build(ast,0),maxD=Math.max(0,...nodes.filter(n=>n.depth!=null).map(n=>n.depth));nodes.filter(n=>n.depth!=null).forEach(n=>{const lvl=maxD-n.depth;col[lvl]=(col[lvl]||0)+1;n.x=150+lvl*Math.min(150,600/(maxD+1));n.y=20+((col[lvl]-1)*90)%420;delete n.depth});
-    nodes.push({id:id++,type:'OUT',label:'F',x:Math.min(800,180+(maxD+1)*Math.min(150,600/(maxD+1))),y:200,ins:[root]});if(nodes.length>40)throw new Error('That expression needs more than 40 parts: simplify it first.');return{nodes}}
-  function drawExpr(){const r=$('#er',el),src=$('#ex',el).value;try{const t=LOGIC.exprTable(src),s=LOGIC.simplify(t.vars,t.mins);L.expr=src;STORE.save();
-      r.innerHTML=`<div class="fig"><div><b>${t.mins.length?'Σm('+t.mins.join(', ')+')':'none'}</b><span>minterms (rows where F = 1)</span></div><div><b>${esc(s.expr)}</b><span>simplified (Quine–McCluskey)</span></div></div>
-      <h4>Truth table</h4><div class="tw"><table class="t tt"><tr><th>m</th>${t.vars.map(v=>`<th>${v}</th>`).join('')}<th style="color:var(--orange)">F</th></tr>${t.rows.map(x=>`<tr><td class="note">${x.m}</td>${t.vars.map(v=>`<td>${x.v[v]}</td>`).join('')}<td class="${x.o?'one':''}">${x.o}</td></tr>`).join('')}</table></div>
-      <h4>Canonical sum of products</h4><p class="mono" style="overflow-wrap:anywhere">${esc(LOGIC.sop(t.vars,t.mins))}</p>${s.primes.length?`<h4>Prime implicants</h4><table class="t"><tr><th>Term</th><th>Covers minterms</th><th>Used</th></tr>${s.primes.map(p=>`<tr><td class="mono">${esc(p.term)}</td><td>${p.ms.join(', ')}</td><td>${p.essential?'<b class="ok">yes</b>':'no'}</td></tr>`).join('')}</table>`:''}
-      <button id="eb" class="acc">Build this as a circuit</button>`;$('#eb',el).onclick=()=>{try{C=fromExpr(src);save();tab='circ';draw();toast('Circuit built from the expression.')}catch(e){toast(e.message,4000)}}}catch(e){r.innerHTML=`<p class="bad">${esc(e.message)}</p>`}}
-  function eqv(){const a=$('#q1',el).value,b=$('#q2',el).value,r=$('#qr',el);try{const x=LOGIC.equivalent(a,b);r.innerHTML=x.same?'<b class="ok">✓ Equivalent: the same output for every input.</b>':`<b class="bad">✗ Not equivalent.</b> They differ when ${Object.entries(x.v).map(([k,v])=>k+' = '+v).join(', ')}.`}catch(e){r.innerHTML=`<span class="bad">${esc(e.message)}</span>`}}
-  function draw(){el.innerHTML=`<div class="labtabs"><button data-t="circ" aria-pressed="${tab==='circ'}">Circuit editor</button><button data-t="expr" aria-pressed="${tab==='expr'}">Boolean expressions</button></div><div id="lb"></div>`;const lb=$('#lb',el);
-    if(tab==='circ'){lb.innerHTML=`<div class="row" style="margin-bottom:8px">${['IN','OUT','AND','OR','NOT','NAND','NOR','XOR','XNOR'].map(t=>`<button data-add="${t}">+ ${t==='IN'?'Input':t==='OUT'?'Output':t}</button>`).join('')}<select id="cpre" aria-label="Example circuits"><option value="">Load example…</option><option value="halfadder">Half adder</option><option value="fulladder">Full adder</option><option value="nand">NOT from one NAND</option><option value="empty">Empty</option></select></div>
-      <svg id="cv" class="canvas" viewBox="0 0 900 500" style="aspect-ratio:9/5"></svg><p id="cmsg" class="note"></p><div id="csel" class="row" style="margin:6px 0"></div><h4>Truth table</h4><div id="ctt"></div>`;
-      $('#cpre',el).onchange=e=>{if(!e.target.value)return;C=PRE[e.target.value]();sel=null;wire=null;save();drawCirc()};wireCirc();drawCirc()}
-    else{lb.innerHTML=`<div class="split"><div class="card"><label>Expression (letters are inputs; + OR, · or & AND, ' or ! NOT, ^ XOR, brackets)<input id="ex" class="mono" value="${esc(L.expr||"A'B'C + A'BC + AB'C + ABC")}"></label><div id="er" style="margin-top:10px"></div></div>
-      <div class="card"><h3>Are two expressions equal?</h3><p class="note">Checks every input combination, so it proves or disproves a law such as De Morgan's.</p><label>First<input id="q1" class="mono" value="(A·B)'"></label><label style="margin-top:8px">Second<input id="q2" class="mono" value="A' + B'"></label><p id="qr" style="margin-top:8px"></p></div></div>`;
-      $('#ex',el).oninput=drawExpr;$('#q1',el).oninput=eqv;$('#q2',el).oninput=eqv;drawExpr();eqv()}}
-  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){tab=b.dataset.t;draw()}if(b.dataset.add)add(b.dataset.add);
-    if(b.id==='cdel'&&sel!=null){C.nodes=C.nodes.filter(n=>n.id!==sel);C.nodes.forEach(n=>n.ins=n.ins.map(x=>x===sel?null:x));sel=null;save();drawCirc()}};
-  document.addEventListener('keydown',function k(e){if(!el.isConnected){document.removeEventListener('keydown',k);return}if((e.key==='Delete'||e.key==='Backspace')&&sel!=null&&e.target.tagName!=='INPUT'&&tab==='circ'){C.nodes=C.nodes.filter(n=>n.id!==sel);C.nodes.forEach(n=>n.ins=n.ins.map(x=>x===sel?null:x));sel=null;save();drawCirc()}});
-  draw()}};
+// NAZON CS Lab: logic engine - gate circuits, Boolean expression parser, truth tables, Quine-McCluskey simplification
+const LOGIC=(()=>{
+const GATES={AND:{n:2,f:a=>a[0]&a[1]},OR:{n:2,f:a=>a[0]|a[1]},NOT:{n:1,f:a=>1-a[0]},NAND:{n:2,f:a=>1-(a[0]&a[1])},NOR:{n:2,f:a=>1-(a[0]|a[1])},XOR:{n:2,f:a=>a[0]^a[1]},XNOR:{n:2,f:a=>1-(a[0]^a[1])},IN:{n:0},OUT:{n:1,f:a=>a[0]}};
+// circuit: {nodes:[{id,type,label,ins:[srcId|null]}]}; inputs map label->0/1
+function evaluate(c,vals){const by={},memo={},st={};c.nodes.forEach(n=>by[n.id]=n);
+  const ev=id=>{if(id==null)return null;if(id in memo)return memo[id];if(st[id])throw new Error('The circuit has a loop: an output feeds back into its own input. Loops make memory circuits (latches), which this simulator does not model.');st[id]=1;const n=by[id];if(!n)return null;let v;
+    if(n.type==='IN')v=vals[n.label]?1:0;else{const ins=n.ins.slice(0,GATES[n.type].n).map(ev);v=ins.some(x=>x==null)?null:GATES[n.type].f(ins)}st[id]=0;return memo[id]=v};
+  const out={};c.nodes.forEach(n=>{out[n.id]=ev(n.id)});return out}
+function circuitTable(c){const ins=c.nodes.filter(n=>n.type==='IN').map(n=>n.label).sort(),outs=c.nodes.filter(n=>n.type==='OUT');if(ins.length>6)throw new Error('Use at most 6 inputs for a truth table.');
+  const rows=[];for(let m=0;m<1<<ins.length;m++){const v={};ins.forEach((l,i)=>v[l]=(m>>(ins.length-1-i))&1);const r=evaluate(c,v);rows.push({v,o:outs.map(o=>r[o.id])})}return{ins,outs:outs.map(o=>o.label),rows}}
+// ---- expression parser: NOT (! ~ ' NOT), AND (& . * · AND, or juxtaposition), OR (+ | OR), XOR (^ ⊕ XOR), constants 0 1
+function tokenize(s){const t=[];let i=0;s=s.replace(/\bAND\b/gi,'&').replace(/\bOR\b/gi,'+').replace(/\bXOR\b/gi,'^').replace(/\bNOT\b/gi,'!');
+  while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}if(/[A-Za-z]/.test(c)){t.push({k:'v',v:c.toUpperCase()});i++;continue}if(c==='0'||c==='1'){t.push({k:'c',v:+c});i++;continue}
+    if('&.*·'.includes(c)){t.push({k:'and'});i++;continue}if('+|'.includes(c)){t.push({k:'or'});i++;continue}if('^⊕'.includes(c)){t.push({k:'xor'});i++;continue}if('!~¬'.includes(c)){t.push({k:'not'});i++;continue}
+    if(c==="'"){t.push({k:'post'});i++;continue}if(c==='('||c===')'){t.push({k:c});i++;continue}throw new Error(`I don't understand "${c}" at position ${i+1}. Use letters for inputs, + for OR, · or & for AND, ' or ! for NOT, ^ for XOR.`)}return t}
+function parse(src){const t=tokenize(src);let p=0;const peek=()=>t[p],eat=k=>{if(!t[p]||t[p].k!==k)throw new Error(k===')'?'A bracket is not closed.':`Expected ${k}.`);return t[p++]};
+  const prim=()=>{const x=peek();if(!x)throw new Error('The expression ends too early.');let n;if(x.k==='not'){p++;n={op:'NOT',a:prim()}}else if(x.k==='v'){p++;n={op:'VAR',v:x.v}}else if(x.k==='c'){p++;n={op:'C',v:x.v}}else if(x.k==='('){p++;n=orE();eat(')')}else throw new Error('Something is missing before an operator.');
+    while(peek()&&peek().k==='post'){p++;n={op:'NOT',a:n}}return n};
+  const andE=()=>{let n=prim();while(peek()&&(peek().k==='and'||peek().k==='v'||peek().k==='c'||peek().k==='('||peek().k==='not')){if(peek().k==='and')p++;n={op:'AND',a:n,b:prim()}}return n};
+  const xorE=()=>{let n=andE();while(peek()&&peek().k==='xor'){p++;n={op:'XOR',a:n,b:andE()}}return n};
+  const orE=()=>{let n=xorE();while(peek()&&peek().k==='or'){p++;n={op:'OR',a:n,b:xorE()}}return n};
+  if(!t.length)throw new Error('Type an expression, for example A·B + C\'.');const r=orE();if(p<t.length)throw new Error(t[p].k===')'?'There is an extra closing bracket.':'Something is missing between two parts.');return r}
+const vars=(n,s=new Set())=>{if(n.op==='VAR')s.add(n.v);if(n.a)vars(n.a,s);if(n.b)vars(n.b,s);return[...s].sort()};
+const ev=(n,v)=>n.op==='VAR'?v[n.v]:n.op==='C'?n.v:n.op==='NOT'?1-ev(n.a,v):n.op==='AND'?ev(n.a,v)&ev(n.b,v):n.op==='OR'?ev(n.a,v)|ev(n.b,v):ev(n.a,v)^ev(n.b,v);
+function exprTable(src){const ast=parse(src),vs=vars(ast);if(vs.length>6)throw new Error('Use at most 6 variables.');const rows=[],mins=[];
+  for(let m=0;m<1<<vs.length;m++){const v={};vs.forEach((x,i)=>v[x]=(m>>(vs.length-1-i))&1);const o=ev(ast,v);rows.push({m,v,o});if(o)mins.push(m)}return{ast,vars:vs,rows,mins}}
+const lit=(vs,m)=>vs.map((x,i)=>(m>>(vs.length-1-i))&1?x:x+"'").join('·');
+const sop=(vs,mins)=>mins.length?mins.map(m=>lit(vs,m)).join(' + '):'0';
+// Quine-McCluskey: prime implicants, essential ones, then greedy cover
+function simplify(vs,mins){const n=vs.length;if(!mins.length)return{expr:'0',primes:[]};if(mins.length===1<<n)return{expr:'1',primes:[]};
+  let groups=mins.map(m=>({b:m.toString(2).padStart(n,'0'),ms:[m]}));const primes=[];
+  while(groups.length){const used=new Set(),next=[],seen=new Set();
+    for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){const a=groups[i].b,b=groups[j].b;let d=0,k=-1;for(let x=0;x<n;x++)if(a[x]!==b[x]){d++;k=x}
+      if(d===1&&a[k]!=='-'&&b[k]!=='-'){const nb=a.slice(0,k)+'-'+a.slice(k+1);used.add(i);used.add(j);if(!seen.has(nb)){seen.add(nb);next.push({b:nb,ms:[...new Set([...groups[i].ms,...groups[j].ms])].sort((x,y)=>x-y)})}}}
+    groups.forEach((g,i)=>{if(!used.has(i)&&!primes.some(p=>p.b===g.b))primes.push(g)});groups=next}
+  const chosen=[],left=new Set(mins);
+  mins.forEach(m=>{const cov=primes.filter(p=>p.ms.includes(m));if(cov.length===1&&!chosen.includes(cov[0]))chosen.push(cov[0])});
+  chosen.forEach(p=>p.ms.forEach(m=>left.delete(m)));
+  while(left.size){let best=null,bc=-1;primes.forEach(p=>{if(chosen.includes(p))return;const c=p.ms.filter(m=>left.has(m)).length,lits=p.b.replace(/-/g,'').length;if(c>bc||(c===bc&&best&&lits<best.b.replace(/-/g,'').length)){best=p;bc=c}});chosen.push(best);best.ms.forEach(m=>left.delete(m))}
+  const term=b=>{const t=b.split('').map((c,i)=>c==='-'?'':c==='1'?vs[i]:vs[i]+"'").filter(Boolean);return t.length?t.join('·'):'1'};
+  return{expr:chosen.map(p=>term(p.b)).join(' + '),primes:primes.map(p=>({term:term(p.b),ms:p.ms,essential:chosen.includes(p)}))}}
+function equivalent(a,b){const A=parse(a),B=parse(b),vs=[...new Set([...vars(A),...vars(B)])].sort();for(let m=0;m<1<<vs.length;m++){const v={};vs.forEach((x,i)=>v[x]=(m>>(vs.length-1-i))&1);if(ev(A,v)!==ev(B,v))return{same:false,v}}return{same:true}}
+return{GATES,evaluate,circuitTable,parse,exprTable,simplify,sop,equivalent,vars};
+})();
+if(typeof module!=='undefined')module.exports=LOGIC;

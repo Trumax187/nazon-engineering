@@ -20,9 +20,10 @@ Rebuild after changing any source: `python3 build.py`.
 ## Testing
 
 - `node test/engines.test.js`: 67 checks against known textbook answers. They cover number conversions, two's complement, binary addition flags, IEEE 754 encodings, logic simplification, De Morgan, half adder, every sample CPU program, assembler errors, subnet maths, routed ping, DNS, DHCP, a missing gateway, a wrong mask, duplicate IPs and an unplugged cable.
+- `node test/os.test.js`: 63 checks of the OS engines and the shell against textbook answers (Silberschatz scheduling averages, FIFO 15 / LRU 12 / OPT 9 faults, Belady's anomaly, the Banker's safe sequence P1 P3 P4 P0 P2, races losing updates without a lock and never with one, shell permissions, pipes and redirection).
 - `test/crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
 - Every Python exercise answer was run with real Python and gives its expected output.
-- Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and the five practical assessments.
+- Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and all nine practical assessments.
 
 ## Code execution and safety
 
@@ -33,32 +34,34 @@ Rebuild after changing any source: `python3 build.py`.
 
 - **NZ-8 CPU**: an educational 8-bit accumulator machine with 64 bytes of memory and 18 instructions, in the style of SAP-1 and the Little Man Computer. The fetch–decode–execute steps follow textbook register transfers. It does not model any real processor's timing, pipeline or cache. The page says this.
 - **Network**: models IPv4 addressing, masks, Ethernet switching across links, ARP, default gateways, connected and static routes (longest prefix wins), TTL, DHCP (DORA) and DNS lookups. It does not model VLANs, NAT, TCP or UDP behaviour, link speed, MAC table ageing or real latency. Ping times are not shown, and the ping result is labelled simulated.
+- **Terminal**: a simulated Linux shell (`src/sims/shell.js`) over an in-memory file system saved in the browser. It supports about 40 commands (ls, cd, cat, mkdir, cp, mv, rm, chmod, grep, wc, sort, head, tail, find, ps, kill, jobs, echo, pipes, `>`/`>>`, `&&`, `;`, `&`, `$VAR`, globbing, Tab completion and history). Permissions are checked against rwx bits for the user `nazon`; `/etc` and `/root` are read-only and `/etc/shadow` is refused. It is not bash: no scripting language (if/for/while), no real processes, no networking, no editor. Scripts can be made executable, but running one only explains what would happen. `reset-lab` restores the files.
+- **Operating systems** (`src/sims/os.js`): CPU scheduling (FCFS, SJF, SRTF, priority, preemptive priority, round robin) with Gantt charts and the usual averages; contiguous allocation (first, best, worst and next fit, compaction, fragmentation figures); paging address translation; FIFO, LRU and OPT page replacement with a Belady check; the Banker's safety and request algorithms; and a two-thread race-condition stepper with an optional mutex. These are exact textbook models. Context-switch cost, I/O bursts, multilevel queues, TLBs and multi-level page tables are not modelled, and the lessons say so.
 - **Logic**: combinational circuits only. Feedback loops (latches and flip-flops) are detected and refused with an explanation. Simplification uses Quine–McCluskey (all prime implicants, essential ones first, then a greedy cover). That cover is minimal in the tested cases but is not guaranteed minimal in every case.
 
 ## Progress and certificates
 
 Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The Progress page can download and restore it as a file. A certificate unlocks when every lesson in a course is complete and the course test is passed at 70% or more. Certificates state that they are a self-study record, not an accredited qualification.
 
-## Built in this first phase
+## Built so far (phase 1 plus Module F)
 
 - Dashboard, course library, lesson viewer, virtual lab, assessments, progress and certificates
-- Four courses with 23 lessons:
+- Five courses with 30 lessons:
   - Introduction to Computer Science (7)
   - Python Programming (12)
   - Computer Architecture (2)
   - Computer Networking (2)
-- Labs: Python IDE, number systems, logic gates, CPU and assembly, network simulator with subnet calculator
+  - Operating Systems (7): processes and threads, scheduling, memory and paging, virtual memory, deadlocks, synchronization, file systems and the Linux command line
+- Labs: Python IDE, number systems, logic gates, CPU and assembly, network simulator with subnet calculator, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions)
 - Assessments:
   - quizzes with an explanation for every option
   - short-answer exercises, with hints first and the full working after a second try
   - 12 auto-marked programming challenges
-  - five practical lab assessments
+  - nine practical lab assessments (including scheduling, page replacement and Banker's drills with random questions, and a terminal task checked against the saved file system)
   - course tests and certificates
 
 ## Planned next (shown on the dashboard as planned, with no empty pages)
 
 - Databases: SQL editor with sample data
-- Operating systems: virtual terminal, CPU scheduling and memory experiments
 - Cybersecurity laboratory
 - AI and machine learning visualisations
 - Mathematics for computer science

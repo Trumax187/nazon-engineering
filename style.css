@@ -70,3 +70,7 @@ svg .d-t{fill:var(--ink);font:13px Inter,sans-serif}svg .d-h{fill:var(--cyan);fo
 
 .btn{white-space:normal;text-align:left}footer.ft{max-width:1400px;margin:0 auto;padding:20px 16px 40px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}footer.ft a{color:var(--mute)}
 @media(max-width:760px){header.top .in{gap:8px;padding:6px 10px}nav.main{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav.main a{padding:6px 10px;white-space:nowrap}.apps{display:none}main{padding:14px 10px 40px}.card{padding:12px}.kpi b{font-size:20px}}
+
+.term{background:#050B1D;border:1px solid var(--line);border-radius:12px;padding:10px 12px;height:min(60vh,520px);overflow:auto;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;cursor:text}
+.term .tl{display:flex;flex-wrap:wrap;align-items:baseline}.term .pr{color:#2BD67B;white-space:pre}.term .tc{color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.term .tin{flex:1;min-width:120px;background:transparent;border:0;outline:0;padding:0;min-height:auto;font:inherit;color:var(--ink);caret-color:var(--orange)}.term .to div{white-space:pre-wrap;overflow-wrap:anywhere}
