@@ -41,7 +41,7 @@ nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 <header><div class="in">
 <h1>NAZON <b>Wiring</b> Studio</h1>
 <p>Design a house or a whole estate: draw the rooms, place the points, check circuits, aircon pipe runs and solar, flip switches and breakers, then walk round it in 3D.</p>
-<nav><button data-tab="jobs">Jobs</button><button data-tab="plan" aria-pressed="true">Plan</button><button data-tab="v3d">3D view</button><button data-tab="proc">Procedure</button><button data-tab="calc">Cable sizing</button><button data-tab="mat">Materials</button><button data-tab="solar">Solar</button><button data-tab="estate">Estate</button><button data-tab="quote">Quote</button><button data-tab="sheet">Schedule &amp; print</button></nav>
+<nav><button data-tab="jobs">Jobs</button><button data-tab="plan" aria-pressed="true">Plan</button><button data-tab="v3d">3D view</button><button data-tab="proc">Procedure</button><button data-tab="calc">Cable sizing</button><button data-tab="mat">Materials</button><button data-tab="site">Site check</button><button data-tab="solar">Solar</button><button data-tab="estate">Estate</button><button data-tab="quote">Quote</button><button data-tab="sheet">Schedule &amp; print</button><button data-tab="eng">For the engineer</button></nav>
 </div></header>
 
 <style>
@@ -155,7 +155,7 @@ h3.s{font-size:22px;margin:22px 0 8px}
 .pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .pg label{font-size:13px;color:var(--mute);display:grid;gap:2px}
 #sTab input{min-width:60px}
-@media print{header,nav,.bar,.pal,#rail,#rp,.noprint,#status{display:none!important}body{background:#fff}.sheet{border:0}}
+@media print{header,nav,.bar,.pal,#rail,#rp,.noprint,#status,#toast{display:none!important}body{background:#fff}.sheet{border:0}}
 </style>
 <section id="proc" hidden>
 <style>
@@ -178,11 +178,14 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <h2 style="font-size:clamp(24px,4vw,34px)">Cable sizing check</h2>
 <div class="bar" style="margin:10px 0"><b style="font-size:15px">Supply:</b><button id="sp1">Single-phase 230 V</button><button id="sp3">Three-phase 400 V</button></div>
 <div id="phPanel"></div>
-<p class="note">Every circuit is checked four ways from the real cable runs on your plan: current rating, voltage drop, short-circuit tripping and earth fault protection. Values follow BS 7671 tables for PVC single-core cable in conduit.</p>
+<p class="note">Every circuit is checked from the cable runs on your plan: current rating, voltage drop and short-circuit tripping. The earth rod is checked once you enter its test reading. Ratings follow the BS 7671 tables for 70 °C PVC cable.</p>
 <div class="pg"><label>Hottest air around the cables (°C)<select id="cAmb"><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option></select></label>
 <label>Circuits sharing one conduit<select id="cGrp"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>9</option></select></label>
 <label>Conduit is in<select id="cMeth"><option value="B">a plastered wall or roof space</option><option value="A">an insulated wall</option></select></label>
-<label>Supply impedance Ze (Ω)<input id="cZe" type="number" step="0.05" min="0.05"></label></div>
+<label>Supply impedance Ze (Ω)<input id="cZe" type="number" step="0.05" min="0.05"></label>
+<label>Sockets are joined<select id="cJoin"><option value="loop">Looped at each socket</option><option value="jb">Roof junction boxes</option></select></label>
+<label>Most sockets on one circuit<select id="cPer"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<label>Earth rod reading (Ω)<input id="cRa" type="number" step="1" min="0" placeholder="not measured"></label></div>
 <div class="figs" id="cFigs"></div>
 <div class="bar noprint"><button id="cFix">Use the recommended sizes</button><button id="cReset">Reset to standard sizes</button><button class="pr">Print</button></div>
 <table class="stack" id="cTab"></table>
@@ -200,6 +203,22 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <div class="bar noprint" style="margin-top:10px;align-items:center"><span class="note">Prices with no number of your own come from NAZON Engineering Lab.</span><label class="note" style="display:flex;gap:6px;align-items:center">Import Lab parts file<input type="file" id="mImp" accept=".json" style="width:190px;min-height:0;font-size:13px"></label></div>
 <div class="pg noprint" style="margin-top:10px"><label>Labour (K)<input id="mLab" type="number" min="0"></label><label>Transport (K)<input id="mTr" type="number" min="0"></label></div>
 <p class="note">Quantities are estimates for planning and practice. Walk the site and check before buying.</p>
+</div>
+</section>
+<section id="site" hidden>
+<style>#siTab input{width:92px}#siFigs{margin:10px 0}#siNote textarea{font:inherit;font-size:16px;width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--paper);color:var(--ink)}@media(max-width:600px){#siTab tr{grid-template-columns:1fr 1fr 1fr;gap:4px 10px}#siTab td{padding:0}#siTab td::before{float:none;display:block;width:auto;margin:0;font-size:12px}#siTab td:first-child{grid-column:1/-1;font-weight:600}#siTab td:first-child::before{display:none}#siTab td:nth-child(6){grid-column:span 2}#siTab input{width:100%}}
+@media print{#site .pg input,#site .pg select,#siTab input{border:1px solid #888;background:#fff;color:#000}#site ::placeholder{color:transparent}#siTab tr{break-inside:avoid}#siTab td{padding-block:3px}#siTab input{min-height:26px}}</style>
+<div class="sheet">
+<h2 style="font-size:clamp(24px,4vw,34px)">Site check</h2>
+<p class="note">Compare this design with the house after it is wired. Draw the house as it was really built, then enter what was bought and what was left over.</p>
+<p id="siJob" style="margin:8px 0;font-weight:600"></p>
+<div class="pg"><label>Checked by<input id="si_by"></label><label>Date<input id="si_date" type="date"></label><label>Sockets were joined<select id="si_join"><option value="loop">Looped at each socket</option><option value="jb">Roof junction boxes</option></select></label><label>Supply impedance Ze (Ω)<input id="si_ze" type="number" inputmode="decimal" step="0.01" min="0" placeholder="test reading"></label><label>Earth rod (Ω)<input id="si_ra" type="number" inputmode="decimal" step="1" min="0" placeholder="test reading"></label><label>Slowest RCD trip (ms)<input id="si_rcd" type="number" inputmode="decimal" min="0" placeholder="test reading"></label></div>
+<div class="figs" id="siFigs"></div>
+<div id="siSay"></div>
+<div class="bar noprint" style="margin-top:8px"><button class="pr">Print the sheet to fill in on site</button><button id="siCopy">Copy the results</button><button id="siClear">Clear the numbers</button></div>
+<table class="stack" id="siTab" style="margin-top:8px"></table>
+<label id="siNote" class="note" style="display:block;margin-top:12px">What was different on site, and why<textarea id="si_note"></textarea></label>
+<p class="note">Green is within 10% of the design, amber within 25%, red is further out. The design figures already include 10% extra for cutting and waste.</p>
 </div>
 </section>
 <section id="solar" hidden>
@@ -309,6 +328,11 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <p class="note">Rough design aid for training and client presentations. Point loads, diversity factors (lighting 66%, sockets 40%, geyser 100%, aircon 75%, stove 50%), cable sizes and aircon pipe limits are typical values, not a certified design; check the aircon maker's manual. Final cable sizes, earthing, RCD protection and sign-off must come from a registered electrical contractor under BS 7671 practice, Zambian standards and ZESCO's requirements.</p>
 </div>
 </section>
+<section id="eng" hidden>
+<style>.enBox{border:1px solid var(--line);border-radius:8px;min-height:130px;padding:8px;color:var(--mute);font-size:13px}#enDoc .qsign{color:var(--ink)}#enDoc .qsign div{border-top-color:var(--ink);margin-top:18px}#enC td:not(:first-child),#enC th{white-space:nowrap}@media print{#enC{font-size:10.5px}#enC td,#enC th{padding-inline:4px}#enDoc td,#enDoc th{padding-block:4px}}#enSign{break-inside:avoid}#enDoc h3.s{break-after:avoid}#enDoc tr{break-inside:avoid}</style>
+<div class="bar noprint"><button class="pr">Print / save as PDF</button><span class="note">Give this to a registered engineer. Only the engineer fills in section 7.</span></div>
+<div class="sheet" id="enDoc"></div>
+</section>
 </main>
 <div id="pop" hidden><div class="pc" role="dialog" aria-modal="true" aria-labelledby="popT"><button id="popX" aria-label="Close">✕</button><h3 id="popT"></h3><p id="popS" class="note"></p><svg id="popSvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="popN"></div></div></div>
 <div id="toast"></div>
@@ -370,7 +394,7 @@ bore:{n:'Borehole pump 1.1 kW',w:1100,c:'P',h:0,col:'#c2410c'},
 tank:{n:'Water tank 2500 L',w:0,c:'',h:4,col:'#00a3d9'},
 erod:{n:'Earth rod',w:0,c:'',h:0,col:'#2da44e'},
 meter:{n:'Prepaid meter box',w:0,c:'',h:1.5,col:'#57606a'},
-cos:{n:'Changeover switch 63 A',w:0,c:'',h:1.5,col:'#9a6700'},
+cos:{n:'Changeover switch',w:0,c:'',h:1.5,col:'#9a6700'},
 gen:{n:'Generator 5 kVA',w:0,c:'',h:.5,col:'#9a6700'},
 cctv:{n:'CCTV camera',w:0,c:'',h:2.6,col:'#7d3cff'},
 nvr:{n:'CCTV recorder (NVR)',w:30,c:'X',h:1.6,col:'#7d3cff'},
@@ -471,7 +495,8 @@ addEventListener('storage',e=>{if(e.key==='nazon-lab-parts-v1')NZUC=null});addEv
 const myPr=c=>c?(+((NZU()[c]||{}).pr)||0):0,labPr=c=>c?(myPr(c)||(NZG[c]?NZG[c].k:0)):0,prSrc=c=>myPr(c)?'Lab price':NZG[c]?'Lusaka guide price, '+NZG[c].when:'sample price',labMk=c=>c?((NZU()[c]||{}).mk||''):'';
 const nzName=c=>{const p=NZ(c),m=labMk(c);return p?p[2]+(m?' ('+m+')':''):c};
 const SOL0={sun:5.5,bk:10,off:[[8,14],[18,22]],price:{panel:2300,inv:3200,bat:22000,bos:7000,lab:5000},rows:null,pv:'NZ-PV-550',bat:'NZ-BAT-5K',inv:''};
-let S={house:clone(PRESETS['4-bedroom']),items:[],tool:null,sim:false,edit:false,sel:null,selR:-1,wires:true,lit:{},on:{},cb:{},main:true,low:false,roof:false,w3:true,est3:false,sol:clone(SOL0),est:{n:14,per:7,road:8},q:{client:'',site:'',phone:'',email:'',no:'NAZ-Q-001',valid:30,markup:15,vat:false,detail:true,sec:{elec:true,solar:true,water:true,ac:true,backup:true,sec:true},lab:{elec:0,solar:0,water:0,ac:0,backup:0,sec:0},tr:0,terms:'60% deposit before work starts, 40% on completion.\nMaterial prices may change if the job is delayed beyond the validity date.'},pstep:0,supply:'1ph',phOv:{},bgShow:true,etool:'room',scl:[],cabOv:{},cs:{amb:35,grp:1,meth:'B',ze:.8},clk:1050,play:false,test:false,ttool:'volt',faults:[],xs:{tests:0,wrong:0,total:0,hints:0},ra:45,mcbOv:{},limits:true,comp:'',rcd:true,swpos:{},grid:true,co:'mains',genOn:false,bat:.8,ver:3,prices:{},cc:'old',cab:'lne',tankL:{},want:{},run:{}};
+const CS0={amb:35,grp:1,meth:'B',ze:.8,join:'loop',ra:0,per:8};
+let S={house:clone(PRESETS['4-bedroom']),items:[],tool:null,sim:false,edit:false,sel:null,selR:-1,wires:true,lit:{},on:{},cb:{},main:true,low:false,roof:false,w3:true,est3:false,sol:clone(SOL0),est:{n:14,per:7,road:8},q:{client:'',site:'',phone:'',email:'',no:'NAZ-Q-001',valid:30,markup:15,vat:false,detail:true,sec:{elec:true,solar:true,water:true,ac:true,backup:true,sec:true},lab:{elec:0,solar:0,water:0,ac:0,backup:0,sec:0},tr:0,terms:'60% deposit before work starts, 40% on completion.\nMaterial prices may change if the job is delayed beyond the validity date.'},pstep:0,supply:'1ph',phOv:{},bgShow:true,etool:'room',scl:[],cabOv:{},cs:{amb:35,grp:1,meth:'B',ze:.8,join:'loop',ra:0,per:8},site:{rows:{}},clk:1050,play:false,test:false,ttool:'volt',faults:[],xs:{tests:0,wrong:0,total:0,hints:0},ra:45,mcbOv:{},limits:true,comp:'',rcd:true,swpos:{},grid:true,co:'mains',genOn:false,bat:.8,ver:3,prices:{},cc:'old',cab:'lne',tankL:{},want:{},run:{}};
 const CAP=2500,USE=1200,FILL=2000,LO=.3,HI=.95,HW=[.2,.1,.1,.1,.2,1,2.5,2.5,1.5,1,1,1,1.5,1,1,1,1.2,2,2.5,2,1.5,1,.5,.3],HWS=HW.reduce((a,b)=>a+b,0);
 const night=()=>S.clk<360||S.clk>=1110;
 const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -485,7 +510,7 @@ function plot(){const b=bbox();return{x:b.x-3,y:b.y-3,w:b.w+6,h:b.h+6,gx:b.x+b.w
 function doorSeg(r,d){return d.s==='N'?{o:'h',at:r.y,a:r.x+d.o,b:r.x+d.o+d.w}:d.s==='S'?{o:'h',at:r.y+r.h,a:r.x+d.o,b:r.x+d.o+d.w}:d.s==='W'?{o:'v',at:r.x,a:r.y+d.o,b:r.y+d.o+d.w}:{o:'v',at:r.x+r.w,a:r.y+d.o,b:r.y+d.o+d.w}}
 const allDoors=()=>S.house.flatMap(r=>r.d.map(d=>doorSeg(r,d)));
 const has=(r,...w)=>w.some(x=>r.n.toLowerCase().includes(x));
-const save=()=>{autoJob();try{localStorage.setItem('nazon-wiring-v2',JSON.stringify({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,supply:S.supply,phOv:S.phOv,ver:5}))}catch(e){}};
+const save=()=>{autoJob();try{localStorage.setItem('nazon-wiring-v2',JSON.stringify({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site,supply:S.supply,phOv:S.phOv,ver:5}))}catch(e){}};
 const push=()=>{hist.push(JSON.stringify({h:S.house,i:S.items}));if(hist.length>60)hist.shift()};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -495,8 +520,9 @@ function circuits(){
   const out=[];
   for(const c of Object.keys(CT)){
     const its=S.items.filter(i=>T[i.t].c===c).sort((a,b)=>a.x-b.x||a.y-b.y);
-    for(let i=0,n=1;i<its.length;i+=CT[c].per,n++){
-      const g=its.slice(i,i+CT[c].per),w=g.reduce((s,x)=>s+T[x.t].w,0);
+    const per=c==='S'?(S.cs.per||8):CT[c].per;
+    for(let i=0,n=1;i<its.length;i+=per,n++){
+      const g=its.slice(i,i+per),w=g.reduce((s,x)=>s+T[x.t].w,0);
       const rooms=[...new Set(g.map(x=>roomAt(x.x,x.y)))];
       out.push({id:c+n,c,items:g,w,a:w/230,mcb:(S.mcbOv&&S.mcbOv[c+n])||CT[c].mcb,cab:(S.cabOv&&S.cabOv[c+n])||CT[c].cab,col:CT[c].col,desc:CT[c].n+(CT[c].per>1?' '+n:'')+': '+(rooms.length>3?rooms.slice(0,3).join(', ')+'…':rooms.join(', '))});
     }
@@ -604,8 +630,15 @@ function security(){if(!S.house.length)return;const add=(t,x,y)=>S.items.push({i
   add('efence',P.gx+P.gw+1.6,P.y+P.h-.2);add('gmot',P.gx+P.gw+.5,P.y+P.h-.45);
   S.house.filter(r=>has(r,'lounge','living','sitting','bed')).forEach(r=>{const sk=S.items.find(i=>i.t==='socket'&&roomObj(i.x,i.y)===r);if(!sk)return;
     const w=nearWallN(sk,.15);[['data',.4],...(has(r,'lounge','living','master')?[['tv',-.4]]:[])].forEach(([t,o])=>{const p={x:sk.x+w.tx*o,y:sk.y+w.tz*o};if(roomObj(p.x,p.y)===r&&freeAt(p,[sk])&&!inOpening(p))add(t,p.x,p.y)})})}
+// Socket circuits: try 8 down to 3 sockets on each, with thicker cable only where a circuit needs it.
+// Keep the option with the fewest circuits whose cable costs within 15% of the cheapest (guide prices per metre).
+function planSockets(){const db=S.items.find(i=>i.t==='db');if(!db)return;const opt=[];
+  for(const n of[8,7,6,5,4,3]){S.cs.per=n;S.cabOv={};const rows=cableCheck().filter(x=>x.c.c==='S'),ov={};if(rows.some(x=>!x.r.pass&&!x.rec))continue;
+    let k=0;rows.forEach(({c,r,rec})=>{const z=r.pass?r.size:rec;if(!r.pass)ov[c.id]=`${rec} mm²`;k+=3*runs(c,db).wire*((NZG['NZ-SC-'+z]||{k:3*z}).k)});opt.push({n,ov,k,c:rows.length})}
+  const min=Math.min(...opt.map(o=>o.k)),best=opt.filter(o=>o.k<=min*1.15).sort((a,b)=>a.c-b.c||a.k-b.k)[0];
+  S.cs.per=best?best.n:4;S.cabOv=best?best.ov:{}}
 function autoDesign(){
-  S.items=[];const add=(t,x,y)=>S.items.push({id:uid++,t,x:snap(x),y:snap(y)});
+  S.items=[];S.cabOv={};S.cs.per=8;const add=(t,x,y)=>S.items.push({id:uid++,t,x:snap(x),y:snap(y)});
   let geyser=false;
   S.house.forEach(r=>{
     const cx=r.x+r.w/2,cy=r.y+r.h/2,horiz=r.w>=r.h,corr=has(r,'corridor','passage','hall');
@@ -636,6 +669,7 @@ function autoDesign(){
   if(S.house.length)placePV(S.sol.panels||6);
   protect();
   security();
+  planSockets();
 }
 
 // ---------- plan drawing ----------
@@ -744,6 +778,7 @@ function checks(){
   for(let a=0;a<its.length;a++)for(let b=a+1;b<its.length;b++){const p=its[a],q=its[b];if(p.t!=='pv'&&q.t!=='pv'&&Math.hypot(p.x-q.x,p.y-q.y)<.2)W(q,`${T[q.t].n} is on top of ${/^[aeiou]/i.test(T[p.t].n)?'an':'a'} ${T[p.t].n.toLowerCase()}`)}
   if(its.some(i=>i.t==='db')&&!its.some(i=>i.t==='erod'))out.push({id:its.find(i=>i.t==='db').id,lv:'bad',m:'No earth rod: every installation needs an earth electrode at the DB'});
   if(its.some(i=>i.t==='db')&&!its.some(i=>i.t==='meter'))out.push({id:null,lv:'warn',m:'No meter box: show where the ZESCO supply comes in'});
+  {const f=feed();if(!f.ok)out.push({id:null,lv:'bad',m:`Demand is above what one ${f.main} A supply can carry: use a three-phase supply or move loads to gas or solar`})}
   if(!its.some(i=>i.t==='db')&&its.some(i=>T[i.t].c))out.push({id:null,lv:'bad',m:'No distribution board on the plan'});
   return out;
 }
@@ -955,7 +990,22 @@ const FT={reversed:'Reversed polarity (live and neutral swapped)',noearth:'Missi
 const TOOLS=[['op','Operate','Use switches and appliances as normal to see the symptoms.'],['volt','Voltage','Live test. Measures live–neutral, live–earth and neutral–earth at the point. The breaker must be on.'],['cont','Continuity R1+R2','Dead test. Switch the breaker off, link live to earth at the DB, then measure at each point. Low ohms is good; OL means a broken conductor.'],['ir','Insulation','Dead test at 500 V. Switch the breaker off, unplug loads, then tap any point on the circuit. Must be at least 1 MΩ.'],['pol','Polarity','Dead test. Checks that switches break the live and that sockets have live and neutral the right way round.'],['zs','Loop Zs','Live test. Earth fault loop impedance at the point. With an earth rod and RCD, under 200 Ω is good.'],['rcd','RCD test','Live test at a socket. A 30 mA RCD must trip within 300 ms.'],['rod','Earth rod','Tap the earth rod. Measures its resistance to the ground. Under 200 Ω is good.'],['insp','Inspect','Look at the fitting, its breaker and its cable.'],['rep','Report fault','Tap the point you think is faulty, then say what is wrong.']];
 const HINT={reversed:'Do a polarity test on the sockets.',noearth:'Check earth continuity (R1+R2) at sockets and lights.',looseN:'Something has stopped working: measure the voltage there.',lampFail:'A light will not come on: is there voltage at the lamp holder when switched on?',switchN:'Measure live–earth at a light with its switch OFF.',shortLE:'Switch circuits off one at a time to find which one trips the RCD, then do an insulation test on it.',wrongMCB:'Inspect each breaker against its cable size.',earthRod:'Test the earth rod.',rcdSlow:'Do an RCD test at any socket.'};
 const rpm=c=>(CABT[parseFloat(c.cab)]||CABT[2.5]).r/1000;
-function lenTo(it,c,db){if(!db)return 10;let L=0,cur=db;for(const p of route(c.items,db)){L+=Math.abs(p.x-cur.x)+Math.abs(p.y-cur.y);cur=p;if(p===it)break}return L+(DROP[it.t]||.5)}
+// Cable runs of one circuit, following the plan: up from the board (UP), along the roof space, and down to each point.
+// Where the cable loops at a point it goes down AND back up, so that drop counts twice for every point but the last.
+// to: metres to each point · wire: metres of each conductor · pipe: metres of conduit · eff: length that gives the same voltage drop with the loads where they really are
+const UP=1.1,loops=c=>!(c.c==='S'&&S.cs.join==='jb');
+function runs(c,db,skip){const its=skip?c.items.filter(i=>i.t!==skip):c.items;if(!db||!its.length)return{to:new Map(its.map(i=>[i,10])),wire:0,pipe:0,far:10,eff:10};
+  const path=route(its,db),W=path.reduce((t,i)=>t+(T[i.t].w||1),0),lp=loops(c),to=new Map();let cur=db,L=UP,pipe=UP,wire=UP,eff=0,left=W,far=0;
+  path.forEach((p,n)=>{const h=Math.abs(p.x-cur.x)+Math.abs(p.y-cur.y)+(n?0:UP),dr=DROP[p.t]||.5,w=T[p.t].w||1,last=n===path.length-1;if(n)L+=h;else L=h;
+    eff+=h*left/W;to.set(p,L+dr);far=Math.max(far,L+dr);left-=w;
+    if(lp){eff+=dr*(left+w)/W+(last?0:dr*left/W);if(!last)L+=2*dr}else if(last)eff+=dr*w/W;
+    pipe+=h-(n?0:UP)+dr;wire+=h-(n?0:UP)+(lp&&!last?2:1)*dr;cur=p});
+  return{to,wire,pipe,far,eff}}
+function lenTo(it,c,db){const m=runs(c,db).to;return m.has(it)?m.get(it):10}
+// Supply cable, RCD and changeover are sized from the main switch
+const FEED={16:{1:76,3:68,mv:2.8},25:{1:101,3:89,mv:1.8},35:{1:125,3:110,mv:1.3},50:{1:151,3:134,mv:1}};
+function feed(d){d=d||demand(circuits());const n=S.supply==='3ph'?3:1,ca=CA[S.cs.amb]||1,sz=[16,25,35,50].find(z=>FEED[z][n]*ca>=d.main)||50;
+  return{main:d.main,sz,iz:FEED[sz][n]*ca,ok:FEED[sz][n]*ca>=d.main&&d.a<=d.main,mv:n===3?FEED[sz].mv*Math.sqrt(3)/2:FEED[sz].mv,rcd:[63,80,100,125].find(r=>r>=d.main)||125}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function newExercise(n){
   S.faults=[];S.mcbOv={};resetSim();S.rcd=true;S.ra=30+Math.round(Math.random()*40);S.on={};S.swpos={};
@@ -1048,11 +1098,11 @@ function generic(it,ins,outs,label){
 }
 function dbSVG(cs,C){
   const co=hasT('cos'),d=demand(cs),per=5,rows=Math.ceil(cs.length/per),top=co?150:96,bus=top+92,rowH=120,nb=bus+20+rows*rowH,h=nb+110;
-  let s=TX(8,14,S.supply==='3ph'?'From ZESCO three-phase meter: L1 L2 L3 + N':'From ZESCO meter, 16 mm² tails',{s:11,b:1,a:'start'})+W3([[100,20],[100,top]],C.L,4)+W3([[120,20],[120,top]],C.N,4);
+  let s=TX(8,14,S.supply==='3ph'?'From ZESCO three-phase meter: L1 L2 L3 + N':`From ZESCO meter, ${feed(d).sz} mm² tails`,{s:11,b:1,a:'start'})+W3([[100,20],[100,top]],C.L,4)+W3([[120,20],[120,top]],C.N,4);
   if(co){s+=BX(70,60,90,50,'#fff8e1','#9a6700')+TX(115,80,'Changeover',{s:11,b:1})+TX(115,96,'Mains · Off · Gen',{s:9})+W3([[160,74],[300,74],[300,34]],C.L,3)+W3([[160,86],[310,86],[310,34]],C.N,3)+TX(305,28,'From generator',{s:10})}
   s+=BX(70,top,80,62,'#fff4f2','#b42318')+TX(110,top+24,'MAIN',{s:13,b:1})+TX(110,top+42,`${d.main} A ${S.supply==='3ph'?'4-pole':'DP'}`,{s:11})+TX(110,top+56,'isolates all',{s:8,c:'#5b6b7a'});
   s+=W3([[150,top+20],[180,top+20]],C.L,4)+W3([[150,top+40],[180,top+40]],C.N,4);
-  s+=BX(180,top,80,62,'#eef6ff','#1f6feb')+TX(220,top+24,'RCD',{s:13,b:1})+TX(220,top+42,'63 A · 30 mA',{s:10})+TX(220,top+56,'trips on leakage',{s:8,c:'#5b6b7a'});
+  s+=BX(180,top,80,62,'#eef6ff','#1f6feb')+TX(220,top+24,'RCD',{s:13,b:1})+TX(220,top+42,`${feed(d).rcd} A · 30 mA`,{s:10})+TX(220,top+56,'trips on leakage',{s:8,c:'#5b6b7a'});
   s+=BX(280,top,60,62,'#fff8c5','#9a6700')+TX(310,top+28,'SPD',{s:12,b:1})+TX(310,top+44,'surge',{s:9})+W3([[260,top+12],[280,top+12]],C.L,2);
   s+=W3([[220,top+62],[220,bus],[20,bus],[380,bus]],C.L,6)+TX(370,bus-6,'busbar (live)',{a:'end',s:9,c:C.L});
   s+=W3([[248,top+62],[248,top+76],[392,top+76],[392,nb]],C.N,3);
@@ -1099,7 +1149,7 @@ function DETAIL(it,c,cs,C,cn){
   case'cos':return{...generic(it,[{l:'From meter (ZESCO)',c:[C.L,C.N]},{l:'From generator',c:[C.L,C.N,'E']}],[{l:'To main switch in DB',c:[C.L,C.N]}],'Changeover switch'),notes:'<p>Three positions: <b>Mains – Off – Generator</b>. Only one supply can reach the house at a time, so the generator can never send power back into ZESCO lines, which would endanger linemen. Mount it beside the DB.</p>'};
   case'gen':return{...generic(it,[],[{l:'6 mm² 3-core to changeover',c:[C.L,C.N,'E']}],'Generator 5 kVA'),notes:'<p>Gives about 4 kW continuous. Connects through a weatherproof inlet to the changeover switch, never straight into a socket. Keep it outdoors, at least 3 m from doors and windows, and earth its frame.</p>'};
   case'inv':return{...generic(it,[{l:'Solar DC + and −',c:['#d1242f','#111']},{l:`Battery ${solCalc().Vbat} V (${S.sol.bat})`,c:['#d1242f','#111']},{l:'AC in from DB',c:[C.L,C.N,'E']}],[{l:'AC out to essential circuits',c:[C.L,C.N,'E']}],`Hybrid inverter ${solCalc().inv}`),notes:'<p>Charges the battery from the panels and from ZESCO, and feeds the lighting and socket circuits from the battery during load-shedding. Use a DC isolator on the panel side and a battery fuse or breaker.</p>'};
-  case'meter':return{...generic(it,[{l:'ZESCO service cable',c:[C.L,C.N]}],[{l:'16 mm² to the DB',c:[C.L,C.N]}],'Prepaid meter'),notes:'<p>ZESCO\'s supply point. The meter and its cut-out belong to ZESCO; your installation starts at the outgoing terminals.</p>'};
+  case'meter':return{...generic(it,[{l:'ZESCO service cable',c:[C.L,C.N]}],[{l:feed().sz+' mm² to the DB',c:[C.L,C.N]}],'Prepaid meter'),notes:'<p>ZESCO\'s supply point. The meter and its cut-out belong to ZESCO; your installation starts at the outgoing terminals.</p>'};
   case'erod':return{...generic(it,[{l:'16 mm² from DB earth bar',c:['E']}],[],'Earth rod 1.2 m'),notes:'<p>Copper-bonded rod driven into the ground in an inspection pit. The earth conductor runs from the DB earth bar to the rod clamp. Test it: under 200 Ω is good with an RCD. In dry ground add a second rod.</p>'};
   case'photo':return{...generic(it,[{l:'Live and neutral in',c:[C.L,C.N]}],[{l:'Switched live to outside lights',c:[C.L]}],'Photocell'),notes:'<p>Turns the outside lights on at dusk and off at dawn. Mount facing the sky, away from the lights it controls, or their glow will switch it off.</p>'};
   case'stove':return{...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}, 6 mm²`,c:[C.L,C.N,'E']}],[{l:'6 mm² to stove',c:[C.L,C.N,'E']}],'45 A cooker unit'),notes:`<p>${feed}. A 45 A cooker control unit within 2 m of the stove lets it be switched off safely.</p>`};
@@ -1185,8 +1235,8 @@ $('#tNight').onclick=()=>{S.clk=1140;draw()};
 $('#tMorn').onclick=()=>{S.clk=390;draw()};
 
 // tabs
-$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['jobs','plan','v3d','proc','calc','mat','solar','estate','quote','sheet'].forEach(id=>$('#'+id).hidden=id!==b.dataset.tab);
-  const t=b.dataset.tab;if(t!=='proc')stopProc();if(t==='v3d'){PV=null;init3('#c3');build3()}if(t==='proc'){init3('#c4');if(R3)procGo(S.pstep||0)}if(t==='sheet')drawSheet();if(t==='solar')drawSolar();if(t==='mat')drawMat();if(t==='calc')drawCalc();if(t==='quote')drawQuote();if(t==='jobs')drawJobs();if(t==='estate')drawEstate()});
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['jobs','plan','v3d','proc','calc','mat','site','solar','estate','quote','sheet','eng'].forEach(id=>$('#'+id).hidden=id!==b.dataset.tab);
+  const t=b.dataset.tab;if(t!=='proc')stopProc();if(t==='v3d'){PV=null;init3('#c3');build3()}if(t==='proc'){init3('#c4');if(R3)procGo(S.pstep||0)}if(t==='sheet')drawSheet();if(t==='solar')drawSolar();if(t==='mat')drawMat();if(t==='site')drawSite();if(t==='eng')drawEng();if(t==='calc')drawCalc();if(t==='quote')drawQuote();if(t==='jobs')drawJobs();if(t==='estate')drawEstate()});
 $$('.pr').forEach(b=>b.onclick=()=>{try{window.print()}catch(e){toast('Printing is blocked here. Open the page in your browser.')}});
 
 // ---------- installation procedure ----------
@@ -1195,7 +1245,7 @@ const PROC=[
 {t:'Mark out and chase the walls',do:['Mark switch heights at 1.2 m and sockets at 300 mm with a level.','Cut straight vertical chases from the roof space down to each box. Never cut diagonal chases: the next person drilling will not expect a cable there.','Clean the chases and check each is straight.'],tools:'Spirit level, chalk line, wall chaser or grinder, hammer and chisel',mat:()=> 'No materials yet',safe:'Wear goggles, ear protection and a dust mask. Isolate any existing power first.',time:'1 to 2 days'},
 {t:'Fix conduit and boxes',do:['Fix flush boxes level in the chases.','Run 20 mm conduit from each box up into the roof space and along to the DB position, with 25 mm for the stove.','Leave a draw wire in every run, then plaster over the chases.'],tools:'Hacksaw, bending spring, saddles, screws, plaster',mat:r=>matSum(r,['Conduit','Boxes']),safe:'Keep conduit clear of hot geyser pipes and away from sharp roof edges.',time:'2 to 3 days'},
 {t:'Drive the earth rod',do:['Drive the 1.2 m copper-bonded rod into moist ground near the DB.','Fit the clamp and an inspection pit so it can be tested later.','Run 16 mm² green/yellow cable from the rod up into the house to the DB earth bar.'],tools:'Sledge hammer, driving head, spade, earth tester',mat:r=>matSum(r,['Earthing']),safe:'Check for buried pipes and cables before driving the rod.',time:'2 hours'},
-{t:'Fit the DB, meter box and changeover',do:['Fix the DB level at about 1.5 m on a solid wall.','Fit the main switch, RCD, surge arrester and MCBs on the DIN rail.','Fit the meter box and run the 16 mm² tails through the changeover switch to the main switch.'],tools:'Drill, spirit level, screwdrivers, crimper',mat:r=>matSum(r,['Board','Supply','Backup']),safe:'Never work on ZESCO\'s side of the meter. Only ZESCO connects the supply.',time:'Half a day'},
+{t:'Fit the DB, meter box and changeover',do:['Fix the DB level at about 1.5 m on a solid wall.','Fit the main switch, RCD, surge arrester and MCBs on the DIN rail.','Fit the meter box and run the supply tails (size on the Schedule) through the changeover switch to the main switch.'],tools:'Drill, spirit level, screwdrivers, crimper',mat:r=>matSum(r,['Board','Supply','Backup']),safe:'Never work on ZESCO\'s side of the meter. Only ZESCO connects the supply.',time:'Half a day'},
 {t:'Pull the cables',do:['Use the draw wire to pull live, neutral and earth through each conduit from the DB to every point.','Use the right sizes: 1.5 mm² for lighting, 2.5 mm² for sockets, geyser, aircon and pump, 6 mm² for the stove.','Label every cable at the DB with its circuit number.'],tools:'Draw wire, cable lubricant, labels, side cutters',mat:r=>matSum(r,['Cable']),safe:'Do not overfill conduits, and watch that cable insulation is not scraped on sharp edges.',time:'2 to 3 days'},
 {t:'Terminate and fit accessories',do:['Strip and connect: live to L, neutral to N, earth to E. Sleeve switch wires red.','Fit the switches, sockets, ceiling roses, isolators and cooker unit.','At the DB, connect each circuit to its MCB, neutral bar and earth bar, in order.'],tools:'Wire strippers, screwdrivers, sleeving, torque screwdriver',mat:r=>matSum(r,['Fittings']),safe:'No bare copper showing outside a terminal. Tighten every screw firmly.',time:'2 days'},
 {t:'Solar, water and aircon',do:['Mount the panels facing north and run 6 mm² solar cable through a DC isolator to the inverter.','Install the borehole pump, tank stand, float switch and pipes.','Fit aircon brackets, run the pipes and drain, then vacuum and leak-test before releasing the gas.'],tools:'Roof ladder, safety harness, MC4 tool, pipe tools, vacuum pump, gauges',mat:r=>matSum(r,['Solar','Water','Aircon']),safe:'Work at height with a harness. Solar panels make power in daylight: cover them while wiring.',time:'2 to 4 days'},
@@ -1231,14 +1281,14 @@ $('#proc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 
 // ---------- cable sizing ----------
 function sizeCalc(c,size){
-  const db=S.items.find(i=>i.t==='db'),cfg=S.cs,swa=c.c==='P',T0=CABT[size],far=c.items.reduce((m,it)=>Math.max(m,lenTo(it,c,db)),0),L=far*1.05+1;
-  const I0=c.w/230,ib=c.c==='S'?c.mcb:c.c==='K'?Math.min(I0,10+.3*Math.max(0,I0-10)):I0;
+  const db=S.items.find(i=>i.t==='db'),cfg=S.cs,swa=c.c==='P',T0=CABT[size],rn=runs(c,db),L=rn.far*1.05+1;
+  const I0=c.c==='P'?c.items.length*7.5:c.w/230,ib=c.c==='S'?c.mcb:c.c==='K'?Math.min(I0,10+.3*Math.max(0,I0-10)):I0;
   const ca=CA[cfg.amb]||1,cg=CG[cfg.grp]||1,it=swa?T0.S:T0[cfg.meth],iz=it*ca*cg;
-  const dist=c.c==='L'||c.c==='S',le=dist?L/2:L,vd=T0.mv*ib*le/1000,lim=c.c==='L'?3:5;
-  const md=demand(circuits()).a,mt=S.items.find(i=>i.t==='meter'),tl=mt&&db?Math.abs(mt.x-db.x)+Math.abs(mt.y-db.y)+4:10,vdT=S.supply==='3ph'?2.4*md*tl/1000/1.732:2.8*md*tl/1000;
-  const pct=(vd+vdT)/230*100,r12=2*T0.r*1.2*L/1000,ipsc=230/(cfg.ze+r12),mag=(c.c==='P'?10:5)*c.mcb;
+  const dist=c.c==='L'||c.c==='S',le=rn.eff*1.05+1,vd=T0.mv*ib*le/1000,lim=c.c==='L'?3:5;
+  const md=demand(circuits()).a,mt=S.items.find(i=>i.t==='meter'),tl=mt&&db?Math.abs(mt.x-db.x)+Math.abs(mt.y-db.y)+4:10,fd=feed(),vdT=S.supply==='3ph'?fd.mv*md*tl/1000/Math.sqrt(3):fd.mv*md*tl/1000;
+  const pct=(vd+vdT)/230*100,r12=2*T0.r*1.2*L/1000,ipsc=.95*230/(cfg.ze+r12),mag=(c.c==='P'?10:5)*c.mcb;
   const ok={ib:ib<=c.mcb,iz:c.mcb<=iz,vd:pct<=lim,sc:ipsc>=mag};
-  return{size,L,ib,it,ca,cg,iz,le,vd,vdT,pct,lim,ipsc,mag,r12,ok,pass:ok.ib&&ok.iz&&ok.vd&&ok.sc,dist,swa};
+  return{size,L,tl,fd,ib,it,ca,cg,iz,le,vd,vdT,pct,lim,ipsc,mag,r12,ok,pass:ok.ib&&ok.iz&&ok.vd&&ok.sc,dist,swa};
 }
 function cableCheck(){return circuits().filter(c=>S.items.some(i=>i.t==='db')).map(c=>{const sz=parseFloat(c.cab),r=sizeCalc(c,sz);let rec=null;if(!r.pass)rec=SIZES.filter(z=>z>sz).find(z=>sizeCalc(c,z).pass)||null;return{c,r,rec}})}
 function drawPhase(){const three=S.supply==='3ph';$('#sp1').setAttribute('aria-pressed',!three);$('#sp3').setAttribute('aria-pressed',three);const box=$('#phPanel');if(!three){box.innerHTML='<p class="note" style="margin:0 0 8px">Most houses in Zambia have a single-phase supply. Choose three-phase for big houses, shops, workshops or where ZESCO gives a three-phase connection: the circuits are shared across L1, L2 and L3.</p>';return}
@@ -1248,34 +1298,36 @@ function drawPhase(){const three=S.supply==='3ph';$('#sp1').setAttribute('aria-p
   <div class="bar">${cs.map(c=>`<button data-ph="${c.id}" style="border-left:6px solid ${col[pm[c.id]]};min-height:36px">${c.id} · ${pm[c.id]}${S.phOv[c.id]?' (set)':''} · ${(c.w*CT[c.c].div/1000).toFixed(1)} kW</button>`).join('')}</div>
   <p class="note">Main switch and RCD become 4-pole.</p>`}
 function drawCalc(){drawPhase();
-  const cfg=S.cs;$('#cAmb').value=cfg.amb;$('#cGrp').value=cfg.grp;$('#cMeth').value=cfg.meth;if(document.activeElement!==$('#cZe'))$('#cZe').value=cfg.ze;
+  const cfg=S.cs;$('#cAmb').value=cfg.amb;$('#cGrp').value=cfg.grp;$('#cMeth').value=cfg.meth;if(document.activeElement!==$('#cZe'))$('#cZe').value=cfg.ze;$('#cJoin').value=cfg.join;$('#cPer').value=cfg.per;if(document.activeElement!==$('#cRa'))$('#cRa').value=cfg.ra||'';
   const rows=cableCheck(),fails=rows.filter(x=>!x.r.pass).length,worst=rows.reduce((m,x)=>Math.max(m,x.r.pct),0);
   $('#cFigs').innerHTML=[[rows.length-fails+' of '+rows.length,'circuits pass'],[fails,'need a bigger cable'],[worst.toFixed(1)+'%','worst voltage drop'],[(CA[cfg.amb]||1)+' × '+(CG[cfg.grp]||1),'temperature × grouping factor']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
   const Y=(o)=>o?'<span class="ok">✓</span>':'<span class="bad">✗</span>';
   $('#cTab').innerHTML='<thead><tr><th>Circuit</th><th>Cable</th><th>Current</th><th>Rating</th><th>Volt drop</th><th>Short circuit</th><th>Result</th></tr></thead><tbody>'+rows.map(({c,r,rec})=>`<tr data-cc="${c.id}" style="cursor:pointer"><td><b style="color:${c.col}">${c.id}</b> ${esc(c.desc.split(':')[0])}<br><small class="note">${r.L.toFixed(0)} m run</small></td><td>${c.cab}</td><td>${Y(r.ok.ib)} ${r.ib.toFixed(1)} A on ${c.mcb} A</td><td>${Y(r.ok.iz)} ${r.iz.toFixed(1)} A</td><td>${Y(r.ok.vd)} ${r.pct.toFixed(1)}% (max ${r.lim}%)</td><td>${Y(r.ok.sc)} ${r.ipsc.toFixed(0)} A</td><td>${r.pass?'<span class="ok">Pass</span>':`<span class="bad">Fail</span>${rec?`<br>use ${rec} mm²`:'<br>split the circuit'}`}</td></tr>`).join('')+'</tbody>';
   if(!$('#cWork').dataset.c&&rows[0])$('#cWork').dataset.c=rows[0].c.id;work($('#cWork').dataset.c);
 }
+function earthHTML(){const ra=S.cs.ra,v=ra*.03;return ra?`On an earth rod (TT) supply the 30 mA RCD gives shock protection. It needs resistance × 0.03 A ≤ 50 V. Your measured ${ra} Ω × 0.03 = ${v.toFixed(1)} V ${v<=50?(ra<=200?'<span class="ok">✓</span>':'<span class="warn">passes, but above 200 Ω a rod may not stay stable as the soil dries. Add another rod.</span>'):'<span class="bad">✗ too high. Add rods until it is under 200 Ω.</span>'}`:'<span class="warn">Earth rod not measured yet.</span> On an earth rod (TT) supply the 30 mA RCD gives shock protection only if the rod is good enough: resistance × 0.03 A must stay under 50 V, and under 200 Ω is the practical target. Test the rod and enter the reading above.'}
+function workHTML(x){const{c,r}=x,cfg=S.cs,T0=CABT[r.size],f=(v,d=2)=>v.toFixed(d);return `<ol style="padding-left:20px;margin:0">
+  <li><b>Design current Ib.</b> ${c.c==='S'?`Socket circuits are designed for their full breaker rating: Ib = ${c.mcb} A.`:c.c==='K'?`Stove with diversity: 10 A + 30% of the rest = 10 + 0.3 × (${f(c.w/230,1)} − 10) = ${f(r.ib,1)} A.`:c.c==='P'?`Pump full-load current from its rating plate: ${f(r.ib,1)} A (more than watts ÷ volts, because a motor has a power factor).`:`Ib = P ÷ V = ${c.w} W ÷ 230 V = ${f(r.ib,1)} A.`} Breaker In = ${c.mcb} A, so Ib ≤ In ${r.ok.ib?'✓':'✗'}.</li>
+  <li><b>Cable rating Iz.</b> ${c.cab} ${r.swa?'PVC armoured cable clipped direct':'in conduit'} is rated It = ${r.it} A at 30 °C. Hotter air (${cfg.amb} °C): Ca = ${r.ca}. Grouping (${cfg.grp} circuit${cfg.grp>1?'s':''}): Cg = ${r.cg}. Iz = ${r.it} × ${r.ca} × ${r.cg} = ${f(r.iz,1)} A. Needs In ≤ Iz: ${c.mcb} ≤ ${f(r.iz,1)} ${r.ok.iz?'✓':'✗'}.</li>
+  <li><b>Voltage drop.</b> ${T0.mv} mV/A/m × ${f(r.ib,1)} A × ${f(r.le,1)} m${r.dist?` (the ${f(r.L,1)} m run counts as less because the current falls after each point)`:''} ÷ 1000 = ${f(r.vd)} V. Plus ${f(r.vdT)} V in the ${r.fd.sz} mm² supply cable = ${f(r.vd+r.vdT)} V = ${f(r.pct,1)}% of 230 V. Limit ${r.lim}% ${r.ok.vd?'✓':'✗'}.</li>
+  <li><b>Short circuit at the far end.</b> Loop resistance R1+Rn = 2 × ${T0.r} mΩ/m × 1.2 (hot) × ${f(r.L,0)} m = ${f(r.r12,3)} Ω. Fault current = 0.95 × 230 ÷ (Ze ${cfg.ze} + ${f(r.r12,3)}) = ${f(r.ipsc,0)} A. A ${c.c==='P'?'type C':'type B'} ${c.mcb} A breaker trips instantly above ${r.mag} A ${r.ok.sc?'✓':'✗'}.</li>
+  <li><b>Earth fault.</b> ${earthHTML()}</li></ol>
+  <p style="margin:10px 0 0"><b>${r.pass?`${c.cab} passes every check.`:x.rec?`Use ${x.rec} mm² for ${c.id}.`:`No single size fixes ${c.id}: split it into two circuits.`}</b></p>`}
 function work(id){
-  const x=cableCheck().find(q=>q.c.id===id);if(!x){$('#cWork').innerHTML='';return}const{c,r}=x,cfg=S.cs,T0=CABT[r.size],f=(v,d=2)=>v.toFixed(d);
+  const x=cableCheck().find(q=>q.c.id===id);if(!x){$('#cWork').innerHTML='';return}const{c}=x;
   $('#cWork').dataset.c=id;
-  $('#cWork').innerHTML=`<h3 style="font-size:20px;margin:0 0 6px">How ${c.id} is worked out</h3><p class="note" style="margin:0 0 8px">Tap another circuit in the table to see its working.</p><ol style="padding-left:20px;margin:0">
-  <li><b>Design current Ib.</b> ${c.c==='S'?`Socket circuits are designed for their full breaker rating: Ib = ${c.mcb} A.`:c.c==='K'?`Stove with diversity: 10 A + 30% of the rest = 10 + 0.3 × (${f(c.w/230,1)} − 10) = ${f(r.ib,1)} A.`:`Ib = P ÷ V = ${c.w} W ÷ 230 V = ${f(r.ib,1)} A.`} Breaker In = ${c.mcb} A, so Ib ≤ In ${r.ok.ib?'✓':'✗'}.</li>
-  <li><b>Cable rating Iz.</b> ${c.cab} ${r.swa?'armoured cable clipped direct':'in conduit'} is rated It = ${r.it} A at 30 °C. Hotter air (${cfg.amb} °C): Ca = ${r.ca}. Grouping (${cfg.grp} circuit${cfg.grp>1?'s':''}): Cg = ${r.cg}. Iz = ${r.it} × ${r.ca} × ${r.cg} = ${f(r.iz,1)} A. Needs In ≤ Iz: ${c.mcb} ≤ ${f(r.iz,1)} ${r.ok.iz?'✓':'✗'}.</li>
-  <li><b>Voltage drop.</b> ${T0.mv} mV/A/m × ${f(r.ib,1)} A × ${f(r.le,1)} m${r.dist?' (loads spread along the run, so half the length)':''} ÷ 1000 = ${f(r.vd)} V. Plus ${f(r.vdT)} V in the supply tails = ${f(r.vd+r.vdT)} V = ${f(r.pct,1)}% of 230 V. Limit ${r.lim}% ${r.ok.vd?'✓':'✗'}.</li>
-  <li><b>Short circuit at the far end.</b> Loop resistance R1+Rn = 2 × ${T0.r} mΩ/m × 1.2 (hot) × ${f(r.L,0)} m = ${f(r.r12,3)} Ω. Fault current = 230 ÷ (Ze ${cfg.ze} + ${f(r.r12,3)}) = ${f(r.ipsc,0)} A. A ${c.c==='P'?'type C':'type B'} ${c.mcb} A breaker trips instantly above ${r.mag} A ${r.ok.sc?'✓':'✗'}.</li>
-  <li><b>Earth fault.</b> On an earth rod (TT) supply the 30 mA RCD gives shock protection: it needs Zs × 0.03 A ≤ 50 V, so Zs up to 1,667 Ω. Your earth rod is well inside this ✓.</li></ol>
-  <p style="margin:10px 0 0"><b>${r.pass?`${c.cab} passes every check.`:x.rec?`Use ${x.rec} mm² for ${c.id}.`:`No single size fixes ${c.id}: split it into two circuits.`}</b></p>`;
+  $('#cWork').innerHTML=`<h3 style="font-size:20px;margin:0 0 6px">How ${c.id} is worked out</h3><p class="note" style="margin:0 0 8px">Tap another circuit in the table to see its working.</p>`+workHTML(x);
 }
-$('#calc').addEventListener('input',e=>{const m={cAmb:['amb',1],cGrp:['grp',1],cMeth:['meth',0],cZe:['ze',1]}[e.target.id];if(!m)return;let v=e.target.value;if(m[1])v=+v;if(m[0]==='ze'&&!(v>0))return;S.cs[m[0]]=v;drawCalc();save()});
+$('#calc').addEventListener('input',e=>{const m={cAmb:['amb',1],cGrp:['grp',1],cMeth:['meth',0],cZe:['ze',1],cJoin:['join',0],cPer:['per',1],cRa:['ra',1]}[e.target.id];if(!m)return;let v=e.target.value;if(m[1])v=+v;if(m[0]==='ze'&&!(v>0))return;if(m[0]==='ra'&&!(v>=0))return;S.cs[m[0]]=v;if(m[0]==='per'){S.cabOv={};draw()}if(m[0]==='ze')S.site.ze='';drawCalc();save()});
 $('#calc').addEventListener('click',e=>{if(e.target.id==='sp1'||e.target.id==='sp3'){S.supply=e.target.id==='sp3'?'3ph':'1ph';resetSim();drawCalc();draw();toast(S.supply==='3ph'?'Three-phase supply: circuits balanced across L1, L2 and L3':'Single-phase supply');return}
   const pb=e.target.closest('[data-ph]');if(pb){const id=pb.dataset.ph,cur=S.phOv[id],nx=cur==='L1'?'L2':cur==='L2'?'L3':cur==='L3'?null:'L1';if(nx)S.phOv[id]=nx;else delete S.phOv[id];drawCalc();draw();return}const tr=e.target.closest('tr[data-cc]');if(tr){work(tr.dataset.cc);$('#cWork').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(e.target.id==='cFix'){const rows=cableCheck().filter(x=>x.rec);rows.forEach(({c,rec})=>{S.cabOv[c.id]=c.c==='P'?`${rec} mm² armoured (SWA)`:`${rec} mm²`});toast(rows.length?`${rows.length} circuit${rows.length>1?'s':''} upsized`:'Nothing to change');drawCalc();save()}
   if(e.target.id==='cReset'){S.cabOv={};drawCalc();save();toast('Back to standard sizes')}});
 
 // ---------- materials ----------
-const CABT={1.5:{B:17.5,A:14.5,S:27,mv:29,r:12.1},2.5:{B:24,A:19.5,S:36,mv:18,r:7.41},4:{B:32,A:26,S:49,mv:11,r:4.61},6:{B:41,A:34,S:62,mv:7.3,r:3.08},10:{B:57,A:46,S:85,mv:4.4,r:1.83},16:{B:76,A:61,S:110,mv:2.8,r:1.15},25:{B:101,A:80,S:146,mv:1.75,r:.727}},SIZES=[1.5,2.5,4,6,10,16,25];
+const CABT={1.5:{B:17.5,A:14.5,S:21,mv:29,r:12.1},2.5:{B:24,A:20,S:28,mv:18,r:7.41},4:{B:32,A:26,S:38,mv:11,r:4.61},6:{B:41,A:34,S:49,mv:7.3,r:3.08},10:{B:57,A:46,S:67,mv:4.4,r:1.83},16:{B:76,A:61,S:89,mv:2.8,r:1.15},25:{B:101,A:80,S:118,mv:1.8,r:.727}},SIZES=[1.5,2.5,4,6,10,16,25];
 const CA={25:1.03,30:1,35:.94,40:.87,45:.79,50:.71},CG={1:1,2:.8,3:.7,4:.65,5:.6,6:.57,7:.54,8:.52,9:.5,10:.48,11:.46,12:.45};
-const DROP={light:.3,switch:1.5,pull:.3,socket:2.4,geyser:.5,ac:.5,stove:1.8,bore:.5};
+const DROP={light:.3,switch:1.5,pull:.3,socket:2.4,geyser:.5,ac:.5,stove:2.3,bore:.5,nvr:1.1,efence:1.2,gmot:.5};
 function nzCode(n){let m;
   if(m=n.match(/^([\d.]+) mm² single-core/))return NZ('NZ-SC-'+m[1])?'NZ-SC-'+m[1]:'';
   if(m=n.match(/^MCB (\d+) A single-pole/))return NZ('NZ-MCB-B'+m[1])?'NZ-MCB-B'+m[1]:'';
@@ -1283,34 +1335,43 @@ function nzCode(n){let m;
   if(/^RCD 63 A 30 mA/.test(n))return 'NZ-RCD-63';
   return {'Surge arrester (SPD) type 2':'NZ-SPD-AC','Copper-bonded earth rod 1.2 m':'NZ-ROD-12','LED bulb 9 W':'NZ-LED-9','Geyser 150 L with element and thermostat':'NZ-GEY-150','Split aircon 12k BTU (indoor + outdoor)':'NZ-AC-12K','Submersible borehole pump 1.1 kW':'NZ-PMP-110','13 A double switched socket':'NZ-SKT-13D','1-gang 1-way switch':'NZ-SW-1W','1-gang 2-way switch':'NZ-SW-2W','Intermediate switch':'NZ-SW-INT','45 A cooker control unit':'NZ-CCU-45','20 A double-pole isolator (geyser, aircon)':'NZ-ISO-20'}[n]||''}
 const PRC=r=>+S.prices[r.n]||labPr(r.code)||0;
+// Switch wires in metres of single conductor, and the conduit they need. 1-way: live down and switched live back.
+// 2-way: live to the first switch, switched live from the last (strappers are counted on their own). Then one wire on to any other lights.
+function switchRuns(){let wire=0,pipe=0;const md=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),near=(w,L)=>L.reduce((m,l)=>md(l,w)<md(m,w)?l:m);
+  [...new Set(S.items.filter(i=>isSw(i.t)).map(i=>roomAt(i.x,i.y)))].forEach(rn=>{const L=S.items.filter(i=>i.t==='light'&&roomAt(i.x,i.y)===rn),W=S.items.filter(i=>isSw(i.t)&&roomAt(i.x,i.y)===rn);if(!L.length)return;
+    const one=W.filter(i=>i.t==='switch'||i.t==='pull'),two=W.filter(i=>i.t==='sw2'),dn=w=>md(w,near(w,L))+(w.t==='pull'?.3:1.5);
+    one.forEach(w=>{wire+=2*dn(w);pipe+=dn(w)});if(two.length)[two[0],...(two.length>1?[two[two.length-1]]:[])].forEach(w=>{wire+=dn(w);pipe+=dn(w)});
+    if(rn!=='Outside'&&L.length>1&&W.length){let cur=near(W[0],L);route(L.filter(l=>l!==cur),cur).forEach(l=>{wire+=md(cur,l);cur=l})}});
+  return{wire,pipe}}
 function boq(){
   const rows=[],add=(g,n,q,u,code)=>{if(q>0)rows.push({g,n,q:Math.ceil(q),u,code:code||nzCode(n)})},cs=circuits(),its=S.items,db=its.find(i=>i.t==='db'),C=S.cc==='old'?['red','black']:['brown','blue'];
   const cnt=t=>its.filter(i=>i.t===t).length,md=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
   const cab={},con={c20:0,c25:0};
-  if(db)cs.forEach(c=>{let h=0,cur=db;route(c.items,db).forEach(p=>{h+=md(cur,p);cur=p});const dr=c.items.reduce((s,i)=>s+(DROP[i.t]||.5),0);
-    if(c.c==='P'){cab.swa=(cab.swa||0)+h*1.1+3;return}
-    const len=(h+dr)*1.1+1,sz=c.cab.split(' ')[0];cab[sz]=(cab[sz]||0)+len;if(c.c==='K')con.c25+=h+dr;else con.c20+=h+dr});
-  let sw=0;its.filter(i=>isSw(i.t)).forEach(w=>its.filter(l=>l.t==='light'&&roomAt(l.x,l.y)===roomAt(w.x,w.y)).forEach(l=>sw+=Math.hypot(l.x-w.x,l.y-w.y)+1.5));
+  let jb=0;if(db)cs.forEach(c=>{const q=runs(c,db,'gmot');if(!q.wire)return;
+    if(c.c==='P'){cab.swa=(cab.swa||0)+q.wire*1.1+2;return}
+    if(!loops(c))jb+=c.items.length-1;
+    const len=q.wire*1.1+1,sz=c.cab.split(' ')[0];cab[sz]=(cab[sz]||0)+len;if(c.c==='K')con.c25+=q.pipe;else con.c20+=q.pipe});
+  const sr=switchRuns();let sw=sr.wire/2;con.c20+=sr.pipe;strapGroups().forEach(gp=>{for(let j=1;j<gp.length;j++)con.c20+=md(gp[j-1],gp[j])+3});
   const rolls=m=>m<60?'m (cut length)':`m (${Math.ceil(m/100)} roll${Math.ceil(m/100)>1?'s':''} of 100 m)`;
   [...new Set(['1.5',...Object.keys(cab).filter(k=>k!=='swa')])].sort((a,b)=>a-b).forEach(z=>{const m=(cab[z]||0)+(z==='1.5'?sw*1.1:0);if(m){add('Cable',`${z} mm² single-core, ${C[0]} (live)`,m,rolls(m));add('Cable',`${z} mm² single-core, ${C[1]} (neutral)`,m,rolls(m));{const e=m-(z==='1.5'?sw*1.1:0);add('Cable',`${z} mm² single-core, green/yellow (earth)`,e,rolls(e))}}});
   add('Cable','Red sleeving for switch wires',Math.max(1,cnt('switch')+cnt('pull'))*.3,'m');
   add('Conduit','20 mm PVC conduit',con.c20*1.1,'m');add('Conduit','25 mm PVC conduit (stove)',con.c25*1.1,'m');
   add('Conduit','20 mm conduit bends and couplers',Math.ceil(con.c20/3),'pcs');
   add('Boxes','Round junction box with lamp holder',cnt('light')-its.filter(i=>i.t==='light'&&roomAt(i.x,i.y)==='Outside').length,'pcs');
-  add('Boxes','Switch box, 1-gang flush',cnt('switch')+cnt('sw2')+cnt('swi'),'pcs');add('Boxes','Socket box, 2-gang flush',cnt('socket'),'pcs');
+  add('Boxes','Roof junction box with 30 A connectors (sockets)',jb,'pcs');add('Boxes','Switch box, 1-gang flush',cnt('switch')+cnt('sw2')+cnt('swi'),'pcs');add('Boxes','Socket box, 2-gang flush',cnt('socket'),'pcs');
   add('Fittings','LED bulb 9 W',cnt('light'),'pcs');add('Fittings','Outdoor bulkhead light',its.filter(i=>i.t==='light'&&roomAt(i.x,i.y)==='Outside').length,'pcs');
   add('Fittings','1-gang 1-way switch',cnt('switch'),'pcs');add('Fittings','1-gang 2-way switch',cnt('sw2'),'pcs');add('Fittings','Intermediate switch',cnt('swi'),'pcs');
   {let st=0;strapGroups().forEach(gp=>{for(let j=1;j<gp.length;j++)st+=md(gp[j-1],gp[j])+3});const Cn=CC[S.cc].sn;if(st){add('Cable',`1.5 mm² single-core, ${Cn[0]} (strapper)`,st*1.1,rolls(st*1.1));add('Cable',`1.5 mm² single-core, ${Cn[1]} (strapper)`,st*1.1,rolls(st*1.1))}}add('Fittings','Ceiling pull-cord switch',cnt('pull'),'pcs');add('Fittings','13 A double switched socket',cnt('socket'),'pcs');
   add('Fittings','Photocell, dusk-to-dawn',cnt('photo'),'pcs');add('Fittings','45 A cooker control unit',cnt('stove'),'pcs');add('Fittings','20 A double-pole isolator (geyser, aircon)',cnt('geyser')+cnt('ac'),'pcs');
   add('Fittings','Geyser 150 L with element and thermostat',cnt('geyser'),'pcs');
-  if(db){const d=demand(cs),ways=cs.length+6,mcb={};cs.forEach(c=>mcb[c.mcb]=(mcb[c.mcb]||0)+1);
-    add('Board',`Distribution board, ${[8,12,16,18,24,36].find(w=>w>=ways)||36}-way`,1,'pcs');add('Board',`Main switch ${d.main} A ${S.supply==='3ph'?'4-pole':'double-pole'}`,1,'pcs');add('Board',`RCD ${S.supply==='3ph'?'4-pole ':''}63 A 30 mA`,1,'pcs');add('Board','Surge arrester (SPD) type 2',1,'pcs');
-    Object.keys(mcb).sort((a,b)=>a-b).forEach(r=>add('Board',`MCB ${r} A single-pole`,mcb[r],'pcs'));add('Board','Blanking plates',2,'pcs')}
+  if(db){const d=demand(cs),fd=feed(d),ways=cs.length+6,mcb={};let pc=0;cs.forEach(c=>{if(c.c==='P')pc++;else mcb[c.mcb]=(mcb[c.mcb]||0)+1});
+    add('Board',`Distribution board, ${[8,12,16,18,24,36].find(w=>w>=ways)||36}-way`,1,'pcs');add('Board',`Main switch ${d.main} A ${S.supply==='3ph'?'4-pole':'double-pole'}`,1,'pcs');add('Board',`RCD ${S.supply==='3ph'?'4-pole ':''}${fd.rcd} A 30 mA`,1,'pcs');add('Board','Surge arrester (SPD) type 2',1,'pcs');
+    Object.keys(mcb).sort((a,b)=>a-b).forEach(r=>add('Board',`MCB ${r} A single-pole`,mcb[r],'pcs'));add('Board','MCB 16 A type C (pump)',pc,'pcs');add('Board','Blanking plates',2,'pcs')}
   const er=its.find(i=>i.t==='erod'),mt=its.find(i=>i.t==='meter');
   if(er){add('Earthing','Copper-bonded earth rod 1.2 m',cnt('erod'),'pcs');add('Earthing','Earth rod clamp',cnt('erod'),'pcs');add('Earthing','Earth inspection pit with cover',cnt('erod'),'pcs');if(db)add('Earthing','16 mm² green/yellow earth cable',md(db,er)*1.1+4,'m')}
-  if(mt){add('Supply',S.supply==='3ph'?'Three-phase meter box':'Meter box',1,'pcs');if(db)add('Supply',`16 mm² ${S.supply==='3ph'?'4':'2'}-core armoured service cable`,md(mt,db)*1.1+4,'m');add('Supply','Cable glands 20 mm',4,'pcs')}
+  if(mt){add('Supply',S.supply==='3ph'?'Three-phase meter box':'Meter box',1,'pcs');if(db)add('Supply',`${feed().sz} mm² ${S.supply==='3ph'?'4':'2'}-core armoured service cable`,md(mt,db)*1.1+4,'m');add('Supply','Cable glands 20 mm',4,'pcs')}
   {const co=its.find(i=>i.t==='cos'),gn=its.find(i=>i.t==='gen');
-    if(co){add('Backup','Changeover switch 63 A 2-pole (mains–off–generator)',cnt('cos'),'pcs');if(db){const l=md(co,db)+2;add('Backup',`16 mm² single-core tails, ${C[0]}`,l,'m');add('Backup',`16 mm² single-core tails, ${C[1]}`,l,'m')}}
+    if(co){add('Backup',`Changeover switch ${feed().rcd} A ${S.supply==='3ph'?4:2}-pole (mains–off–generator)`,cnt('cos'),'pcs');if(db){const l=md(co,db)+2;const z=feed().sz;add('Backup',`${z} mm² single-core tails, ${C[0]}`,S.supply==='3ph'?3*l:l,'m');add('Backup',`${z} mm² single-core tails, ${C[1]}`,l,'m')}}
     if(gn){add('Backup','Petrol or diesel generator 5 kVA',cnt('gen'),'pcs');add('Backup','Weatherproof generator inlet 32 A',1,'pcs');if(co)add('Backup','6 mm² 3-core armoured cable (generator)',md(gn,co)*1.1+3,'m')}}
   {const nv=its.find(i=>i.t==='nvr'),P2=plot();if(nv){const L=t=>its.filter(i=>i.t===t).reduce((s2,i)=>s2+md(nv,i)+3,0);
     add('Security','IP camera 4 MP, outdoor (PoE)',cnt('cctv'),'pcs');add('Security','8-channel PoE recorder (NVR) with 1 TB drive',1,'pcs');add('Security','Cat6 cable for cameras and data',(L('cctv')+L('data'))*1.1,'m');
@@ -1327,7 +1388,7 @@ function boq(){
     add('Solar',nzName(S.sol.pv),pv,'pcs',S.sol.pv);add('Solar',nzName(sc.inv),sc.invN,'pcs',sc.inv);add('Solar',nzName(S.sol.bat),sc.mods,'pcs',S.sol.bat);add('Solar','PV mounting rails and clamps',pv,'sets');
     add('Solar','6 mm² solar cable, red (+)',(pl+6)*1.1,'m');add('Solar','6 mm² solar cable, black (−)',(pl+6)*1.1,'m');add('Solar','DC isolator and PV fuses',1,'set');add('Solar','MC4 connector pairs',Math.ceil(pv/2)+2,'pairs')}
   add('Sundries','Saddles, screws, plugs, tape, cable ties, glands',1,'lot');
-  return rows;
+  const go=[...new Set(rows.map(r=>r.g))];return rows.sort((a,b)=>go.indexOf(a.g)-go.indexOf(b.g));
 }
 function drawMat(){
   const rows=boq();let g='',tot=0;
@@ -1343,9 +1404,77 @@ $('#mat').addEventListener('input',e=>{const t=e.target;if(t.dataset.pr!=null){S
 $('#mCopy').onclick=async()=>{const rows=boq();let g='',txt='NAZON Engineering & Technical Services\nMaterials list\n';rows.forEach(r=>{if(r.g!==g){g=r.g;txt+=`\n*${g}*\n`}txt+=`- ${r.n}: ${r.q} ${r.u.split(' (')[0]}\n`});
   try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp.')}catch(e){toast('Copy was blocked here. Long-press the table to copy instead.')}};
 
+// ---------- site check: the design against what the house really used ----------
+const SITEG=['Cable','Conduit','Boxes','Fittings','Board','Earthing','Supply'];
+const siteUsed=v=>v&&v.b!==''&&v.b!=null&&isFinite(+v.b)?Math.max(0,+v.b-(+v.l||0)):null;
+function siteRows(){const R=(S.site&&S.site.rows)||{};return boq().filter(r=>SITEG.includes(r.g)).map(r=>{const v=R[r.n]||{},used=siteUsed(v),diff=used==null?null:used-r.q,pct=used==null?null:diff/r.q*100;
+  return{g:r.g,n:r.n,u:r.u.split(' (')[0],q:r.q,b:v.b??'',l:v.l??'',used,diff,pct,lv:used==null?'':Math.abs(pct)<=10?'ok':Math.abs(pct)<=25?'warn':'bad'}})}
+function siteSum(){const rows=siteRows(),done=rows.filter(r=>r.used!=null),sum=(g,un)=>{const x=done.filter(r=>r.g===g&&r.u===un&&!/sleeving/.test(r.n));if(!x.length)return null;const q=x.reduce((t,r)=>t+r.q,0),used=x.reduce((t,r)=>t+r.used,0);return{q,used,pct:(used-q)/q*100}};
+  return{n:rows.length,done:done.length,close:done.filter(r=>r.lv==='ok').length,cable:sum('Cable','m'),pipe:sum('Conduit','m')}}
+const siteSay=(nm,x)=>x?`${nm}: the design said ${fmt(x.q)} m and the house used ${fmt(x.used)} m. ${Math.abs(x.pct)<.5?'They match.':`The design was ${Math.abs(x.pct).toFixed(0)}% too ${x.pct>0?'low':'high'}.`}`:'';
+function siteOut(){const s=siteSum();
+  $('#siFigs').innerHTML=[[`${s.done} of ${s.n}`,'items filled in'],[s.done?`${s.close} of ${s.done}`:'–','within 10% of the design'],[s.cable?`${s.cable.pct>0?'+':''}${s.cable.pct.toFixed(0)}%`:'–','cable used, against the design'],[s.pipe?`${s.pipe.pct>0?'+':''}${s.pipe.pct.toFixed(0)}%`:'–','conduit used, against the design']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('#siSay').innerHTML=[siteSay('Cable',s.cable),siteSay('Conduit',s.pipe)].filter(Boolean).map(t=>`<p style="margin:4px 0">${t}</p>`).join('')||'<p class="note" style="margin:4px 0">Fill in what was bought and what was left over. The differences show here.</p>';
+  siteRows().forEach((r,i)=>{const u=$(`[data-su="${i}"]`),d=$(`[data-sd="${i}"]`);if(!u)return;u.textContent=r.used==null?'':fmt(r.used);d.className=r.lv;d.textContent=r.used==null?'':r.diff===0?'same':`${r.diff>0?'+':'−'}${fmt(Math.abs(r.diff))} (${r.pct>0?'+':'−'}${Math.abs(r.pct).toFixed(0)}%)`})}
+function drawSite(){const st=S.site,j=S.job&&JOBS[S.job];
+  $('#siJob').textContent=j?`${j.client}${j.site?' · '+j.site:''}`:'This design is not saved as a job yet. Save it on the Jobs tab so these numbers stay with the house.';
+  ['by','date','note','rcd'].forEach(k=>{const e=$('#si_'+k);if(document.activeElement!==e)e.value=st[k]||''});$('#si_ze').value=st.ze||'';$('#si_ra').value=S.cs.ra||'';$('#si_join').value=S.cs.join;
+  let g='';$('#siTab').innerHTML='<thead><tr><th>Item</th><th>Design</th><th>Bought</th><th>Left over</th><th>Used</th><th>Difference</th></tr></thead><tbody>'+siteRows().map((r,i)=>{const h=r.g!==g?(g=r.g,`<tr><td colspan="6" style="font-weight:800;font-family:Archivo,sans-serif;padding-top:16px">${r.g}</td></tr>`):'';
+    return h+`<tr><td>${esc(r.n)}</td><td><b>${fmt(r.q)}</b> ${r.u}</td><td><input type="number" inputmode="decimal" min="0" data-sb="${esc(r.n)}" value="${esc(r.b)}" aria-label="Bought: ${esc(r.n)}"></td><td><input type="number" inputmode="decimal" min="0" data-sl="${esc(r.n)}" value="${esc(r.l)}" aria-label="Left over: ${esc(r.n)}"></td><td data-su="${i}"></td><td data-sd="${i}"></td></tr>`}).join('')+'</tbody>';siteOut()}
+$('#site').addEventListener('input',e=>{const t=e.target,n=t.dataset.sb??t.dataset.sl;
+  if(n!=null){const r=S.site.rows[n]||(S.site.rows[n]={b:'',l:''});r[t.dataset.sb!=null?'b':'l']=t.value;if(r.b===''&&r.l==='')delete S.site.rows[n];siteOut();save();return}
+  const k=t.id.slice(3);if(k==='ra'){S.cs.ra=Math.max(0,+t.value||0)}else if(k==='ze'){S.site.ze=t.value;if(+t.value>0)S.cs.ze=+t.value}else if(k==='join'){S.cs.join=t.value;drawSite()}else if(['by','date','note','rcd'].includes(k))S.site[k]=t.value;else return;save()});
+$('#siCopy').onclick=async()=>{const s=siteSum(),j=S.job&&JOBS[S.job],st=S.site;let g='',x=`NAZON Wiring Studio: site check\n${j?j.client+(j.site?', '+j.site:'')+'\n':''}${st.date?'Date: '+st.date+'\n':''}${st.by?'Checked by: '+st.by+'\n':''}Sockets joined: ${S.cs.join==='jb'?'junction boxes in the roof':'looped at each socket'}\n`;
+  if(st.ze)x+=`Supply impedance Ze: ${st.ze} ohm\n`;if(S.cs.ra)x+=`Earth rod: ${S.cs.ra} ohm\n`;if(st.rcd)x+=`Slowest RCD trip: ${st.rcd} ms\n`;
+  siteRows().filter(r=>r.used!=null).forEach(r=>{if(r.g!==g){g=r.g;x+=`\n*${g}*\n`}x+=`- ${r.n}: design ${r.q}, used ${r.used} ${r.u} (${r.pct>0?'+':''}${r.pct.toFixed(0)}%)\n`});
+  [siteSay('Cable',s.cable),siteSay('Conduit',s.pipe)].filter(Boolean).forEach(t=>x+='\n'+t);if(st.note)x+='\n\nNotes: '+st.note;
+  if(!s.done){toast('Fill in at least one item first');return}
+  try{await navigator.clipboard.writeText(x);toast('Copied. Paste it into WhatsApp or to Claude.')}catch(e){toast('Copy was blocked here. Print the page instead.')}};
+$('#siClear').onclick=()=>{if(!siteSum().done){toast('Nothing to clear');return}if($('#siClear').dataset.y){S.site.rows={};delete $('#siClear').dataset.y;$('#siClear').textContent='Clear the numbers';drawSite();save()}else{$('#siClear').dataset.y=1;$('#siClear').textContent='Tap again to clear'}};
+
+// ---------- sheet for a registered engineer to check ----------
+function drawEng(){
+  const cs=circuits(),d=demand(cs),fd=feed(d),rows=cableCheck(),cfg=S.cs,j=S.job&&JOBS[S.job],f=(v,n=1)=>v.toFixed(n),three=S.supply==='3ph',bad=rows.filter(x=>!x.r.pass),worst=rows.slice().sort((a,b)=>b.r.pct/b.r.lim-a.r.pct/a.r.lim)[0],psc=230/cfg.ze;
+  const by={};cs.forEach(c=>{const o=by[c.c]||(by[c.c]={n:0,w:0});o.n++;o.w+=c.w});
+  $('#enDoc').innerHTML=`<h2 style="font-size:clamp(24px,4vw,34px)">Calculations for checking</h2>
+  <p class="warn" style="margin:4px 0 10px">Not yet checked by an engineer</p>
+  <div class="tb"><div><small>Client</small>${j?esc(j.client):'____________'}</div><div><small>Site</small>${j&&j.site?esc(j.site):'____________'}</div><div><small>Worked out with</small>NAZON Wiring Studio</div><div><small>Date</small>${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div></div>
+  <h3 class="s">1. Basis</h3>
+  <table class="stack"><thead><tr><th>Item</th><th>Value used</th><th>Where it comes from</th></tr></thead><tbody>${[
+    ['Supply',three?'400/230 V three-phase, 50 Hz':'230 V single-phase, 50 Hz','ZESCO supply'],
+    ['Supply impedance Ze',`${cfg.ze} Ω`,+S.site.ze>0?'Measured on site':'Assumed. Must be measured'],
+    ['Earth rod resistance',cfg.ra?`${cfg.ra} Ω`:'Not entered',cfg.ra?'Measured on site':'Must be measured'],
+    ['House cables','PVC single-core copper in conduit, 70 °C',`BS 7671 Table 4D1A, reference method ${cfg.meth}; volt drop Table 4D1B`],
+    ['Pump cable','PVC armoured copper, 70 °C, clipped direct','BS 7671 Table 4D4A, method C; volt drop Table 4D4B'],
+    ['Air temperature',`${cfg.amb} °C, Ca = ${CA[cfg.amb]}`,'BS 7671 Table 4B1'],
+    ['Circuits in one conduit',`${cfg.grp}, Cg = ${CG[cfg.grp]}`,'BS 7671 Table 4C1'],
+    ['Voltage drop limit','3% lighting, 5% other, from the meter','BS 7671 Appendix 4, section 6.4'],
+    ['Conductor resistance','at 20 °C, × 1.2 for a hot cable','BS EN 60228'],
+    ['Lowest supply voltage','0.95 × 230 V for fault current','BS 7671 Cmin factor'],
+    ['Cable lengths','Square routes on the plan, up from the board and down to every point, plus 5% and 1 m','Measured from the plan'],
+    ['Socket wiring',cfg.join==='jb'?'One drop from a roof junction box to each socket':'Looped at each socket: down and back up','Chosen on the Cable sizing tab'],
+    ['Socket load','Full breaker current, shared equally between the sockets','Design assumption']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <h3 class="s">2. Maximum demand</h3>
+  <table class="stack"><thead><tr><th>Load</th><th>Circuits</th><th>Connected</th><th>Diversity</th><th>Demand</th></tr></thead><tbody>${Object.keys(by).map(k=>`<tr><td>${CT[k].n}</td><td>${by[k].n}</td><td>${fmt(by[k].w)} W</td><td>${Math.round(CT[k].div*100)}%</td><td>${fmt(by[k].w*CT[k].div)} W</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td></td><td></td><td><b>${fmt(d.md)} W, ${f(d.a)} A${three?' on the most loaded phase':''}</b></td></tr></tbody></table>
+  <p>Main switch ${d.main} A${three?', 4-pole':', double-pole'}. RCD ${fd.rcd} A, 30 mA. Supply cable ${fd.sz} mm², Iz = ${f(fd.iz)} A: ${fd.ok?'<span class="ok">✓ carries the main switch rating</span>':'<span class="bad">✗ the demand is above what this supply can carry</span>'}.</p>
+  <h3 class="s">3. Circuits</h3>
+  <div class="scroll"><table id="enC"><thead><tr><th>Circuit</th><th>Cable mm²</th><th>Ib A</th><th>In A</th><th>Iz A</th><th>Run m</th><th>Volt drop</th><th>Fault A</th><th>Needs A</th><th>Result</th></tr></thead><tbody>${rows.map(({c,r,rec})=>`<tr><td><b>${c.id}</b> ${CT[c.c].n}, ${c.items.length} pt${c.items.length>1?'s':''}</td><td>${r.size}${r.swa?' SWA':''}</td><td>${f(r.ib)}</td><td>${c.c==='P'?'C':'B'}${c.mcb}</td><td>${f(r.iz)}</td><td>${f(r.L)}</td><td>${f(r.pct,2)}% of ${r.lim}%</td><td>${f(r.ipsc,0)}</td><td>${r.mag}</td><td class="${r.pass?'ok':'bad'}">${r.pass?'Pass':'Fail'+(rec?`, use ${rec}`:'')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Ib design current · In breaker rating and type · Iz cable rating after Ca and Cg · Fault: live to neutral at the far end · Needs: current that trips the breaker at once (5 × In for type B, 10 × In for type C).</p>
+  ${worst?`<h3 class="s">4. Full working for ${worst.c.id}, the circuit nearest its volt drop limit</h3>${workHTML(worst)}`:''}
+  <h3 class="s">5. Earthing and fault level</h3>
+  <p>${earthHTML()}</p><p>Highest fault current at the board: 230 ÷ ${cfg.ze} = ${fmt(psc)} A. Breakers are rated 6 kA or more ${psc<6000?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}.</p>
+  <h3 class="s">6. What the app does not check</h3>
+  <ul style="padding-left:20px;margin:0">${['How full each conduit is','Which breaker trips first (selectivity)','Heat in the cable during a fault (k²S²)','Socket floor area per circuit','Voltage dip when the pump or aircon starts','Solar panel string voltage against the inverter limits','Lightning protection beyond the surge arrester'].map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div id="enSign"><h3 class="s">7. Engineer's review</h3>
+  <p>☐ Acceptable &nbsp; ☐ Acceptable with the changes below &nbsp; ☐ Not acceptable</p>
+  <div class="enBox">Comments</div>
+  <div class="qsign"><div>Name</div><div>EIZ registration number</div><div>Signature</div><div>Date</div></div></div>
+  ${bad.length?`<p class="bad" style="margin-top:12px">${bad.length} circuit${bad.length>1?'s fail':' fails'} the check. Fix ${bad.length>1?'them':'it'} on the Cable sizing tab before sending this sheet.</p>`:''}`;
+}
+
 // ---------- client jobs ----------
 const JK='nazon-jobs-v1';let JOBS={};try{JOBS=JSON.parse(localStorage.getItem(JK))||{}}catch(e){}
-const snapD=()=>clone({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,supply:S.supply,phOv:S.phOv});
+const snapD=()=>clone({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site,supply:S.supply,phOv:S.phOv});
 function putJobs(){try{localStorage.setItem(JK,JSON.stringify(JOBS));return true}catch(e){toast('Storage is full: download a backup and delete old jobs');return false}}
 let jT=null;function autoJob(){if(!S.job||!JOBS[S.job])return;clearTimeout(jT);jT=setTimeout(()=>{JOBS[S.job].data=snapD();JOBS[S.job].date=Date.now();putJobs()},1500)}
 function openJob(id){const j=JOBS[id];if(!j)return;push();const d=clone(j.data);load(d);if(d.supply)S.supply=d.supply;S.phOv=d.phOv||{};S.job=id;S.q.client=j.client;S.q.site=j.site;S.sel=null;S.selR=-1;resetSim();fit();draw();try{localStorage.setItem('nazon-cur-job',id)}catch(e){}toast(`Opened ${j.client}`)}
@@ -1365,7 +1494,7 @@ async function backupFile(){const data=JSON.stringify({app:'NAZON Wiring Studio'
 $('#jobs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
   if(id==='jSaveNew'){const c=$('#jClient').value.trim();if(!c)return toast('Type the client name first');const k='j'+Date.now().toString(36);JOBS[k]={client:c,site:$('#jSite').value.trim(),date:Date.now(),data:snapD()};S.job=k;S.q.client=c;S.q.site=JOBS[k].site;if(putJobs())toast(`Saved job for ${c}`);try{localStorage.setItem('nazon-cur-job',k)}catch(e){}drawJobs();return}
   if(id==='jSave'&&S.job&&JOBS[S.job]){const j=JOBS[S.job];j.client=$('#jClient').value.trim()||j.client;j.site=$('#jSite').value.trim();j.data=snapD();j.date=Date.now();S.q.client=j.client;S.q.site=j.site;if(putJobs())toast('Job saved');drawJobs();return}
-  if(id==='jNew'){push();S.house=clone(PRESETS['4-bedroom']);autoDesign();S.job=null;S.q.client='';S.q.site='';S.prices=S.prices||{};resetSim();fit();draw();drawJobs();toast('New house started. Name it and save it as a job.');try{localStorage.removeItem('nazon-cur-job')}catch(e){}return}
+  if(id==='jNew'){push();S.site={rows:{}};S.cs=Object.assign({},CS0,{amb:S.cs.amb});S.house=clone(PRESETS['4-bedroom']);autoDesign();S.job=null;S.q.client='';S.q.site='';S.prices=S.prices||{};resetSim();fit();draw();drawJobs();toast('New house started. Name it and save it as a job.');try{localStorage.removeItem('nazon-cur-job')}catch(e){}return}
   if(id==='jDown'){backupFile();return}if(id==='jUpBtn'){$('#jUp').click();return}
   if(id==='jCopy'){try{await navigator.clipboard.writeText(JSON.stringify({app:'NAZON Wiring Studio',version:1,jobs:JOBS}));toast('Backup copied. Paste it into a note or message to keep it.')}catch(err){toast('Copy is blocked here')}return}
   if(b.dataset.jo){openJob(b.dataset.jo);drawJobs();return}
@@ -1566,7 +1695,7 @@ function drawSheet(){
   $('#shT').textContent=`Electrical layout: ${beds?beds+'-bedroom house':'house'}`;
   $('#date').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   $('#figs').innerHTML=[[`${S.items.filter(i=>T[i.t].c).length}`,'points on '+cs.length+' circuits'],[(cs.reduce((s,c)=>s+c.w,0)/1000).toFixed(1)+' kW','connected load'],[(d.md/1000).toFixed(1)+' kW','est. max demand, '+d.a.toFixed(0)+' A'],[d.main+' A','main switch'],[kwp.toFixed(1)+' kWp','solar, about '+(kwp*S.sol.sun*.75).toFixed(0)+' kWh a day']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
-  const pmS=phaseMap(cs).m,th3=S.supply==='3ph';$('#sched').innerHTML='<thead><tr><th>Circuit</th>'+(th3?'<th>Phase</th>':'')+'<th>Serves</th>'+(hasT('inv')?'<th>Board</th>':'')+'<th>Points</th><th>Load</th><th>Current</th><th>MCB</th><th>Cable</th></tr></thead><tbody>'+cs.map(c=>`<tr><td><b style="color:${c.col}">${c.id}</b></td>${th3?`<td>${pmS[c.id]}</td>`:''}<td>${esc(c.desc)}</td>${hasT('inv')?`<td><button class="noprint bdB ${essential(c.id)?'bk':'zo'}" data-ess="${c.id}" title="Tap to move to the other board">${essential(c.id)?'Backup':'ZESCO only'}</button><span class="printonly">${essential(c.id)?'Backup':'ZESCO only'}</span></td>`:''}<td>${c.items.length}</td><td>${c.w} W</td><td>${c.a.toFixed(1)} A</td><td>${c.mcb} A</td><td>${c.cab}</td></tr>`).join('')+`<tr><td><b>Main</b></td>${th3?'<td>L1–L3</td>':''}<td>Incomer, ${th3?'4-pole, three-phase':'double-pole'} with RCD protection</td>${hasT('inv')?'<td></td>':''}<td></td><td>${Math.round(d.md)} W est.</td><td>${d.a.toFixed(1)} A</td><td>${d.main} A</td><td>16 mm² tails</td></tr><tr><td><b>RCD</b></td>${th3?'<td></td>':''}<td>Earth leakage unit, trips at 30 mA</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td>63 A</td><td></td></tr><tr><td><b>SPD</b></td>${th3?'<td></td>':''}<td>Surge arrester, type 2</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>10 mm² to earth bar</td></tr><tr><td><b>Earth</b></td>${th3?'<td></td>':''}<td>Earth rod and main earth bar</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>16 mm² green/yellow</td></tr></tbody>`;
+  const pmS=phaseMap(cs).m,th3=S.supply==='3ph';$('#sched').innerHTML='<thead><tr><th>Circuit</th>'+(th3?'<th>Phase</th>':'')+'<th>Serves</th>'+(hasT('inv')?'<th>Board</th>':'')+'<th>Points</th><th>Load</th><th>Current</th><th>MCB</th><th>Cable</th></tr></thead><tbody>'+cs.map(c=>`<tr><td><b style="color:${c.col}">${c.id}</b></td>${th3?`<td>${pmS[c.id]}</td>`:''}<td>${esc(c.desc)}</td>${hasT('inv')?`<td><button class="noprint bdB ${essential(c.id)?'bk':'zo'}" data-ess="${c.id}" title="Tap to move to the other board">${essential(c.id)?'Backup':'ZESCO only'}</button><span class="printonly">${essential(c.id)?'Backup':'ZESCO only'}</span></td>`:''}<td>${c.items.length}</td><td>${c.w} W</td><td>${c.a.toFixed(1)} A</td><td>${c.mcb} A</td><td>${c.cab}</td></tr>`).join('')+`<tr><td><b>Main</b></td>${th3?'<td>L1–L3</td>':''}<td>Incomer, ${th3?'4-pole, three-phase':'double-pole'} with RCD protection</td>${hasT('inv')?'<td></td>':''}<td></td><td>${Math.round(d.md)} W est.</td><td>${d.a.toFixed(1)} A</td><td>${d.main} A</td><td>${feed(d).sz} mm² tails</td></tr><tr><td><b>RCD</b></td>${th3?'<td></td>':''}<td>Earth leakage unit, trips at 30 mA</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td>${feed(d).rcd} A</td><td></td></tr><tr><td><b>SPD</b></td>${th3?'<td></td>':''}<td>Surge arrester, type 2</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>10 mm² to earth bar</td></tr><tr><td><b>Earth</b></td>${th3?'<td></td>':''}<td>Earth rod and main earth bar</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>16 mm² green/yellow</td></tr></tbody>`;
   $('#boardSum').innerHTML=hasT('inv')?(()=>{const b=boards(cs),W=a=>a.reduce((t,c)=>t+c.w*CT[c.c].div,0),sc=solCalc(),bkW=W(b.bk);
     return `<div class="figs"><div><b>${b.bk.map(c=>c.id).join(', ')||'none'}</b><span>Backup board, fed by the inverter: about ${(bkW/1000).toFixed(1)} kW demand</span></div><div><b>${b.z.map(c=>c.id).join(', ')||'none'}</b><span>ZESCO-only board: ${b.z.length?'off during load-shedding':'whole house on backup'}</span></div></div>`+
     (bkW>sc.kva*1000?`<p class="bad" style="margin:6px 0 0">The backup board can draw about ${(bkW/1000).toFixed(1)} kW, more than the ${sc.kva} kW inverter. Move heavy circuits (geyser, stove, aircons, pump) to the ZESCO-only board, or choose a bigger inverter on the Solar tab.</p>`:'')+
@@ -1883,8 +2012,8 @@ $('#bTop').onclick=()=>{if(!R3)return;R3.ph=.05;R3.th=Math.PI/2;R3.place()};
 $('#bIso').onclick=()=>{if(!R3)return;R3.ph=.95;R3.th=.9;R3.place()};
 
 // boot
-window.claude?.hot?.snapshot?.(()=>({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs}));
-const load=d=>{if(d.house)S.house=d.house;S.items=d.items||[];uid=d.uid||1000;if(d.sol)S.sol=Object.assign(clone(SOL0),d.sol);if(d.est)S.est=d.est;if(d.prices)S.prices=d.prices;if(d.q){S.q=Object.assign(S.q,d.q);S.q.sec=Object.assign({elec:true,solar:true,water:true,ac:true,backup:true,sec:true},S.q.sec);S.q.lab=Object.assign({sec:0},S.q.lab)}if(d.cabOv)S.cabOv=d.cabOv;if(d.cs)S.cs=Object.assign(S.cs,d.cs);if(d.supply)S.supply=d.supply;S.phOv=d.phOv||{}};
+window.claude?.hot?.snapshot?.(()=>({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site}));
+const load=d=>{if(d.house)S.house=d.house;S.items=d.items||[];uid=d.uid||1000;if(d.sol)S.sol=Object.assign(clone(SOL0),d.sol);if(d.est)S.est=d.est;if(d.prices)S.prices=d.prices;if(d.q){S.q=Object.assign(S.q,d.q);S.q.sec=Object.assign({elec:true,solar:true,water:true,ac:true,backup:true,sec:true},S.q.sec);S.q.lab=Object.assign({sec:0},S.q.lab)}S.cabOv=d.cabOv||{};S.cs=Object.assign({},CS0,d.cs||{});S.site=Object.assign({rows:{}},clone(d.site||{}));if(d.supply)S.supply=d.supply;S.phOv=d.phOv||{}};
 const start=d=>{try{const cj=localStorage.getItem('nazon-cur-job');if(cj&&JOBS[cj])S.job=cj}catch(e){}
   if(d&&d.items)load(d);
   else{let v=null;try{v=JSON.parse(localStorage.getItem('nazon-wiring-v2'))}catch(e){}

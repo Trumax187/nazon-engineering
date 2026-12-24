@@ -1,71 +1,46 @@
-// NAZON CS Lab: NZ-8, an educational 8-bit accumulator CPU with an assembler.
-// This is a teaching model, not an emulator of any real processor.
-const CPU=(()=>{
-// op: [code, size, description]
-const ISA={HLT:[0x00,1,'Stop the processor'],LDA:[0x01,2,'ACC ← memory[addr]'],STA:[0x02,2,'memory[addr] ← ACC'],ADD:[0x03,2,'ACC ← ACC + memory[addr]'],SUB:[0x04,2,'ACC ← ACC − memory[addr]'],
-  LDI:[0x05,2,'ACC ← number'],JMP:[0x06,2,'PC ← addr'],JZ:[0x07,2,'If Z = 1, PC ← addr'],JNZ:[0x08,2,'If Z = 0, PC ← addr'],JC:[0x09,2,'If C = 1, PC ← addr'],
-  OUT:[0x0A,1,'Output ← ACC'],AND:[0x0B,2,'ACC ← ACC AND memory[addr]'],OR:[0x0C,2,'ACC ← ACC OR memory[addr]'],SHL:[0x0D,1,'Shift ACC left by one bit'],INC:[0x0E,1,'ACC ← ACC + 1'],DEC:[0x0F,1,'ACC ← ACC − 1'],
-  IN:[0x10,1,'ACC ← input device'],CMP:[0x11,2,'Set flags from ACC − memory[addr], ACC unchanged']};
-const BYCODE={};Object.entries(ISA).forEach(([k,v])=>BYCODE[v[0]]=k);
-const MEM=64;
-function num(t,labels,ln){t=t.trim();if(labels&&t in labels)return labels[t];let v;if(/^0x[0-9a-f]+$/i.test(t))v=parseInt(t,16);else if(/^0b[01]+$/i.test(t))v=parseInt(t.slice(2),2);else if(/^-?\d+$/.test(t))v=parseInt(t,10);else throw new Error(`Line ${ln}: "${t}" is not a number or a known label.`);
-  if(v<-128||v>255)throw new Error(`Line ${ln}: ${v} does not fit in one byte (−128 to 255).`);return v&255}
-function assemble(src){const lines=src.split('\n'),labels={},items=[];let addr=0;const errs=[];
-  lines.forEach((raw,i)=>{const ln=i+1;let s=raw.replace(/;.*/,'').trim();if(!s)return;const m=s.match(/^([A-Za-z_]\w*):\s*(.*)$/);if(m){const L=m[1].toUpperCase();if(L in labels)errs.push(`Line ${ln}: label ${m[1]} is defined twice.`);labels[L]=addr;s=m[2].trim();if(!s)return}
-    const [op,...rest]=s.split(/\s+/),O=op.toUpperCase(),arg=rest.join(' ').replace(/^#/,'');
-    if(O==='DB'){items.push({ln,addr,db:true,arg,src:raw.trim()});addr+=1;return}
-    if(O==='ORG'){try{addr=num(arg,null,ln)}catch(e){errs.push(e.message)}return}
-    if(!ISA[O]){errs.push(`Line ${ln}: unknown instruction "${op}". Known: ${Object.keys(ISA).join(', ')}, DB.`);return}
-    const size=ISA[O][1];if(size===2&&!arg)errs.push(`Line ${ln}: ${O} needs an address or number after it.`);if(size===1&&arg)errs.push(`Line ${ln}: ${O} takes nothing after it.`);
-    items.push({ln,addr,op:O,arg,src:raw.trim()});addr+=size});
-  if(addr>MEM)errs.push(`The program needs ${addr} bytes but memory has only ${MEM}.`);if(errs.length)return{ok:false,errors:errs};
-  const mem=new Array(MEM).fill(0),listing=[],lineOf={};
-  for(const it of items){try{if(it.db){mem[it.addr]=num(it.arg,labels,it.ln);listing.push({addr:it.addr,bytes:[mem[it.addr]],src:it.src,ln:it.ln})}
-    else{const [code,size]=ISA[it.op];mem[it.addr]=code;const b=[code];if(size===2){const v=num(it.arg.toUpperCase(),labels,it.ln);mem[it.addr+1]=v;b.push(v)}listing.push({addr:it.addr,bytes:b,src:it.src,ln:it.ln});lineOf[it.addr]=it.ln}}catch(e){errs.push(e.message)}}
-  if(errs.length)return{ok:false,errors:errs};return{ok:true,mem,listing,labels,lineOf}}
-function reset(mem){return{mem:mem.slice(),PC:0,IR:0,OPR:0,MAR:0,MDR:0,ACC:0,Z:0,N:0,C:0,halted:false,out:[],cycles:0,input:[],phase:'fetch',err:''}}
-const flags=(s,v)=>{s.Z=(v&255)===0?1:0;s.N=(v&128)?1:0};
-// Build the full micro-step list for the current instruction (fetch, operand fetch, decode, execute)
-function plan(s){const m=s.mem,code=m[s.PC],name=BYCODE[code],steps=[],P=(phase,text,fn,bus)=>steps.push({phase,text,fn,bus});
-  P('fetch','MAR ← PC: the address of the next instruction is placed on the address bus',()=>{s.MAR=s.PC},['PC','MAR']);
-  P('fetch','MDR ← memory[MAR]: the instruction byte comes back on the data bus',()=>{s.MDR=m[s.MAR]},['MEM','MDR']);
-  P('fetch','IR ← MDR and PC ← PC + 1',()=>{s.IR=s.MDR;s.PC=(s.PC+1)%MEM},['MDR','IR']);
-  if(!name){P('decode',`Unknown opcode ${code}: the CPU stops with an error`,()=>{s.halted=true;s.err=`Unknown instruction byte ${code} at address ${s.PC-1}. Did the program run into data?`},null);return steps}
-  const size=ISA[name][1];
-  if(size===2){P('fetch','MAR ← PC: fetch the operand byte',()=>{s.MAR=s.PC},['PC','MAR']);P('fetch','MDR ← memory[MAR], PC ← PC + 1',()=>{s.MDR=m[s.MAR];s.OPR=s.MDR;s.PC=(s.PC+1)%MEM},['MEM','MDR'])}
-  P('decode',`Decode: the control unit reads opcode ${code} = ${name} (${ISA[name][2]})`,()=>{},['IR','CU']);
-  const rd=()=>{P('execute','MAR ← operand: address of the data',()=>{s.MAR=s.OPR%MEM},['MDR','MAR']);P('execute','MDR ← memory[MAR]: read the data',()=>{s.MDR=m[s.MAR]},['MEM','MDR'])};
-  const alu=(t,f)=>P('execute',t,()=>{f();},['ALU','ACC']);
-  switch(name){
-    case'HLT':P('execute','Halt: the clock stops',()=>{s.halted=true},['CU']);break;
-    case'LDA':rd();P('execute','ACC ← MDR',()=>{s.ACC=s.MDR;flags(s,s.ACC)},['MDR','ACC']);break;
-    case'LDI':P('execute','ACC ← operand (an immediate number, no memory read)',()=>{s.ACC=s.OPR;flags(s,s.ACC)},['MDR','ACC']);break;
-    case'STA':P('execute','MAR ← operand',()=>{s.MAR=s.OPR%MEM},['MDR','MAR']);P('execute','MDR ← ACC',()=>{s.MDR=s.ACC},['ACC','MDR']);P('execute','memory[MAR] ← MDR: the write',()=>{m[s.MAR]=s.MDR},['MDR','MEM']);break;
-    case'ADD':rd();alu('ALU adds: ACC ← ACC + MDR, flags set',()=>{const r=s.ACC+s.MDR;s.C=r>255?1:0;s.ACC=r&255;flags(s,s.ACC)});break;
-    case'SUB':rd();alu('ALU subtracts: ACC ← ACC − MDR (C = 1 means a borrow)',()=>{const r=s.ACC-s.MDR;s.C=r<0?1:0;s.ACC=r&255;flags(s,s.ACC)});break;
-    case'CMP':rd();alu('ALU compares: works out ACC − MDR, keeps only the flags',()=>{const r=s.ACC-s.MDR;s.C=r<0?1:0;flags(s,r&255)});break;
-    case'AND':rd();alu('ALU: ACC ← ACC AND MDR',()=>{s.ACC&=s.MDR;flags(s,s.ACC)});break;
-    case'OR':rd();alu('ALU: ACC ← ACC OR MDR',()=>{s.ACC|=s.MDR;flags(s,s.ACC)});break;
-    case'SHL':alu('ALU shifts left: every bit moves up, bit 7 goes to C',()=>{s.C=(s.ACC>>7)&1;s.ACC=(s.ACC<<1)&255;flags(s,s.ACC)});break;
-    case'INC':alu('ALU: ACC ← ACC + 1',()=>{const r=s.ACC+1;s.C=r>255?1:0;s.ACC=r&255;flags(s,s.ACC)});break;
-    case'DEC':alu('ALU: ACC ← ACC − 1',()=>{const r=s.ACC-1;s.C=r<0?1:0;s.ACC=r&255;flags(s,s.ACC)});break;
-    case'JMP':P('execute','PC ← operand: jump',()=>{s.PC=s.OPR%MEM},['MDR','PC']);break;
-    case'JZ':P('execute',s.Z?'Z = 1, so PC ← operand: the jump is taken':'Z = 0, so the jump is not taken',()=>{if(s.Z)s.PC=s.OPR%MEM},s.Z?['MDR','PC']:['CU']);break;
-    case'JNZ':P('execute',!s.Z?'Z = 0, so PC ← operand: the jump is taken':'Z = 1, so the jump is not taken',()=>{if(!s.Z)s.PC=s.OPR%MEM},!s.Z?['MDR','PC']:['CU']);break;
-    case'JC':P('execute',s.C?'C = 1, so PC ← operand: the jump is taken':'C = 0, so the jump is not taken',()=>{if(s.C)s.PC=s.OPR%MEM},s.C?['MDR','PC']:['CU']);break;
-    case'OUT':P('execute','Output port ← ACC',()=>{s.out.push(s.ACC)},['ACC','OUT']);break;
-    case'IN':P('execute','ACC ← input device (the next value in the input box)',()=>{s.ACC=(s.input.length?s.input.shift():0)&255;flags(s,s.ACC)},['IN','ACC']);break}
-  return steps}
-// run a whole instruction
-function step(s){if(s.halted)return null;const st=plan(s);st.forEach(x=>x.fn());s.cycles++;return st}
-function run(s,max=5000){let n=0;while(!s.halted&&n<max){step(s);n++}if(!s.halted)s.err=`Stopped after ${max} instructions: the program may be in an endless loop.`;return s}
-const disasm=(mem,a)=>{const n=BYCODE[mem[a]];if(!n)return'DB '+mem[a];return ISA[n][1]===2?`${n} ${mem[a+1]}`:n};
-const SAMPLES={
-add:{n:'Add two numbers',src:'; Add the numbers at A and B, store and output the result\n      LDA A\n      ADD B\n      STA SUM\n      OUT\n      HLT\nA:    DB 5\nB:    DB 7\nSUM:  DB 0'},
-count:{n:'Count down with a loop',src:'; Output 5, 4, 3, 2, 1 using a loop and a conditional jump\n      LDI 5\nLOOP: OUT\n      DEC\n      JNZ LOOP\n      HLT'},
-mul:{n:'Multiply by repeated addition',src:'; 6 x 7 = 42: add X to the total Y times\nLOOP: LDA TOTAL\n      ADD X\n      STA TOTAL\n      LDA Y\n      DEC\n      STA Y\n      JNZ LOOP\n      LDA TOTAL\n      OUT\n      HLT\nX:     DB 6\nY:     DB 7\nTOTAL: DB 0'},
-max:{n:'Larger of two numbers',src:'; Output the larger of P and Q using CMP and the carry (borrow) flag\n      LDA P\n      CMP Q\n      JC QBIG     ; P - Q borrowed, so Q is bigger\n      OUT\n      HLT\nQBIG: LDA Q\n      OUT\n      HLT\nP:    DB 23\nQ:    DB 41'},
-over:{n:'Overflow and the carry flag',src:'; 200 + 100 = 300 does not fit in 8 bits: watch C and the result 44\n      LDA A\n      ADD B\n      OUT\n      HLT\nA:    DB 200\nB:    DB 100'}};
-return{ISA,BYCODE,MEM,assemble,reset,plan,step,run,disasm,SAMPLES};
-})();
-if(typeof module!=='undefined')module.exports=CPU;
+// Lab UI: NZ-8 educational CPU - assembler, animated datapath, memory, micro-step / step / run
+LAB.cpu={n:'CPU and assembly',d:'Watch instructions move through registers, the ALU and memory',render(el,preset){
+  const L=STORE.d.labs;let src=preset&&CPU.SAMPLES[preset]?CPU.SAMPLES[preset].src:(L.cpu||CPU.SAMPLES.add.src),asm=null,s=null,queue=[],last=null,instrAt=0,micro=0,timer=null,speed=+(L.cpuSpeed||4);
+  const hx=v=>(v&255).toString(16).toUpperCase().padStart(2,'0');
+  const BOX={PC:[40,40],MAR:[40,150],MEM:[40,260],MDR:[260,260],IR:[260,40],CU:[480,40],ACC:[480,150],ALU:[480,260],OUT:[700,150],IN:[700,260]};
+  function assemble(){src=$('#asm',el).value;L.cpu=src;STORE.save();asm=CPU.assemble(src);stop();if(!asm.ok){$('#aerr',el).innerHTML=asm.errors.map(e=>`<div class="bad">${esc(e)}</div>`).join('');s=null;drawAll();return}
+    $('#aerr',el).innerHTML=`<span class="ok">Assembled: ${asm.listing.reduce((t,l)=>t+l.bytes.length,0)} bytes, ${Object.keys(asm.labels).length} label${Object.keys(asm.labels).length===1?'':'s'}.</span>`;reset()}
+  function reset(){stop();if(!asm||!asm.ok)return;s=CPU.reset(asm.mem);s.input=$('#cin',el).value.split(/[,\s]+/).filter(Boolean).map(x=>+x&255);queue=[];last=null;micro=0;instrAt=0;drawAll()}
+  function microStep(){if(!s||s.halted&&!queue.length)return false;if(!queue.length){if(s.halted)return false;instrAt=s.PC;queue=CPU.plan(s)}const q=queue.shift();q.fn();last=q;micro++;if(!queue.length)s.cycles++;return true}
+  function instr(){if(!s)return;if(!queue.length)microStep();while(queue.length)microStep()}
+  function run(){if(timer){stop();return}if(!s)return;$('#crun',el).textContent='❚❚ Pause';const tick=()=>{const fast=speed>=9;let n=fast?40:1;while(n--){if(!microStep()){stop();break}if(fast&&!queue.length&&s.cycles>5000){s.err='Stopped after 5000 instructions: probably an endless loop.';s.halted=true;stop();break}}drawAll();if(timer)timer=setTimeout(tick,fast?16:Math.round(1200/speed))};timer=setTimeout(tick,10)}
+  function stop(){clearTimeout(timer);timer=null;const b=$('#crun',el);if(b)b.textContent='▶ Run'}
+  function datapath(){const act=new Set(last&&last.bus?last.bus:[]),v=s||{};const val={PC:v.PC,MAR:v.MAR,MDR:v.MDR,IR:v.IR,ACC:v.ACC};
+    let g=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#FF6B00"/></marker></defs>`;
+    g+=`<path d="M10 380H900" stroke="#2A3D70" stroke-width="8"/><text x="20" y="372" class="lx" style="fill:#9FB2D6">system bus</text>`;
+    Object.entries(BOX).forEach(([k,[x,y]])=>{const on=act.has(k),w=k==='MEM'?160:k==='ALU'?170:160,h=k==='MEM'?90:80;let inner='';
+      if(val[k]!=null&&s)inner=`<text x="${x+w/2}" y="${y+50}" text-anchor="middle" class="lv">0x${hx(val[k])}</text><text x="${x+w/2}" y="${y+70}" text-anchor="middle" class="lx">${val[k]}${k==='IR'&&CPU.BYCODE[val[k]]?' = '+CPU.BYCODE[val[k]]:''}</text>`;
+      if(k==='CU')inner=`<text x="${x+80}" y="${y+50}" text-anchor="middle" class="lx">${s&&last?last.phase.toUpperCase():'—'}</text><text x="${x+80}" y="${y+70}" text-anchor="middle" class="lx">Z=${s?s.Z:0} N=${s?s.N:0} C=${s?s.C:0}</text>`;
+      if(k==='ALU')inner=`<text x="${x+85}" y="${y+52}" text-anchor="middle" class="lx">add · sub · and · or · shift</text>`;
+      if(k==='MEM')inner=`<text x="${x+80}" y="${y+55}" text-anchor="middle" class="lx">64 bytes · M[MAR]</text>`;
+      if(k==='OUT')inner=`<text x="${x+80}" y="${y+52}" text-anchor="middle" class="lv" style="font-size:16px">${s&&s.out.length?s.out.slice(-4).join(', '):'—'}</text>`;
+      if(k==='IN')inner=`<text x="${x+80}" y="${y+52}" text-anchor="middle" class="lx">${s?s.input.length+' value'+(s.input.length===1?'':'s')+' waiting':''}</text>`;
+      g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${on?'#3a2412':'#16224A'}" stroke="${on?'#FF6B00':'#00F2FE'}" stroke-width="${on?3:1.6}"/><text x="${x+12}" y="${y+22}" class="lk">${k==='CU'?'Control unit':k==='MEM'?'Memory':k}</text>${inner}`});
+    if(last&&last.bus&&last.bus.length===2&&BOX[last.bus[0]]&&BOX[last.bus[1]]){const sz=k=>[k==='ALU'?170:160,k==='MEM'?90:80],c=k=>{const [x,y]=BOX[k],[w,h]=sz(k);return[x+w/2,y+h/2,w/2,h/2]},[A,Bx]=last.bus.map(c);
+      const edge=(P,Q)=>{const dx=Q[0]-P[0],dy=Q[1]-P[1],t=Math.min(dx?P[2]/Math.abs(dx):1e9,dy?P[3]/Math.abs(dy):1e9);return[P[0]+dx*t,P[1]+dy*t]},a=edge(A,Bx),b=edge(Bx,A),gx=b[0]-a[0],gy=b[1]-a[1],gl=Math.hypot(gx,gy)||1,b2=[b[0]-gx/gl*4,b[1]-gy/gl*4];
+      g+=`<path d="M${a[0]} ${a[1]}L${b2[0]} ${b2[1]}" stroke="#FF6B00" stroke-width="5" marker-end="url(#ah)"/>`}
+    return`<style>.lk{fill:#00F2FE;font:700 14px Archivo,sans-serif}.lv{fill:#E8F1FF;font:700 20px "JetBrains Mono",monospace}.lx{fill:#9FB2D6;font:12px Inter,sans-serif}</style>${g}`}
+  function drawAll(){$('#dp',el).innerHTML=datapath();
+    $('#cstep',el).innerHTML=s?(last?`<b style="color:var(--orange)">${last.phase.toUpperCase()}</b> ${esc(last.text)}`:'Ready. Press Micro-step to begin the first fetch.')+(s.err?`<div class="bad">${esc(s.err)}</div>`:s.halted&&!queue.length?'<div class="ok">Halted.</div>':''):'<span class="note">Assemble a program first.</span>';
+    $('#cst',el).textContent=s?`${s.cycles} instruction${s.cycles===1?'':'s'} · ${micro} micro-steps · output: ${s.out.join(', ')||'none'}`:'';
+    const pcA=s?s.PC:-1,marA=s?s.MAR:-1,wr=last&&last.bus&&last.bus[1]==='MEM';$('#mem',el).innerHTML=s?s.mem.map((b,i)=>`<div class="${i===pcA?'pc':''} ${i===marA&&last?(wr?'wr':'mar'):''}" title="Address ${i}: ${b} = ${CPU.disasm(s.mem,i)}"><small>${i}</small>${hx(b)}</div>`).join(''):'';
+    $('#lst',el).innerHTML=asm&&asm.ok?asm.listing.map(l=>`<div class="${s&&l.addr===instrAt&&(queue.length||last)?'cur':''}">${String(l.addr).padStart(2,' ')}: ${l.bytes.map(hx).join(' ').padEnd(6)}  ${esc(l.src)}</div>`).join(''):''}
+  el.innerHTML=`<p class="note">NZ-8 is an educational 8-bit model CPU simulated in JavaScript, not real hardware. Its cycle follows the textbook register-transfer steps.</p>
+  <div class="split"><div><svg id="dp" class="canvas" viewBox="0 0 900 400" style="aspect-ratio:9/4"></svg><div id="cstep" class="card" style="margin-top:8px;min-height:64px"></div>
+    <div class="row" style="margin-top:8px"><button id="cmic" class="acc">Micro-step</button><button id="cins">Step instruction</button><button id="crun" class="pri">▶ Run</button><button id="crst">Reset</button><label style="flex-direction:row;align-items:center">Speed <input id="csp" type="range" min="1" max="10" value="${speed}" style="width:110px"></label></div><p id="cst" class="note"></p>
+    <h4>Memory (hex)</h4><div id="mem" class="mem"></div><p class="note"><span style="color:var(--orange)">Orange outline</span>: PC. <span style="color:var(--cyan)">Teal</span>: address in MAR. <span style="color:#d98a3a">Brown</span>: just written.</p></div>
+  <div><div class="card"><div class="row sp"><h3>Assembly program</h3><select id="csam" aria-label="Sample programs"><option value="">Load sample…</option>${Object.entries(CPU.SAMPLES).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('')}</select></div>
+    <textarea id="asm" class="mono" rows="14" style="width:100%;margin-top:8px;font-size:14px;line-height:1.45" spellcheck="false" autocapitalize="off">${esc(src)}</textarea><label style="margin-top:6px">Input values for IN (comma separated)<input id="cin" class="mono" value="${esc(L.cpuIn||'')}"></label>
+    <div class="row" style="margin-top:8px"><button id="casm" class="pri">Assemble and load</button></div><div id="aerr" style="margin-top:6px;font-size:14px"></div><h4>Listing (address: bytes  source)</h4><div id="lst" class="lst"></div></div>
+    <details class="card" style="margin-top:10px"><summary><b>Instruction set</b></summary><table class="t"><tr><th>Mnemonic</th><th>Hex</th><th>Bytes</th><th>Does</th></tr>${Object.entries(CPU.ISA).map(([k,v])=>`<tr><td class="mono">${k}</td><td class="mono">${hx(v[0])}</td><td>${v[1]}</td><td>${esc(v[2])}</td></tr>`).join('')}<tr><td class="mono">DB n</td><td></td><td>1</td><td>Store a data byte</td></tr></table><p class="note">Labels end with a colon (LOOP:). Comments start with ;. Numbers: 42, 0x2A or 0b101010.</p></details></div></div>`;
+  $('#casm',el).onclick=assemble;$('#cmic',el).onclick=()=>{stop();microStep();drawAll()};$('#cins',el).onclick=()=>{stop();instr();drawAll()};$('#crun',el).onclick=run;$('#crst',el).onclick=reset;
+  $('#csp',el).oninput=e=>{speed=+e.target.value;L.cpuSpeed=speed;STORE.save()};$('#cin',el).onchange=e=>{L.cpuIn=e.target.value;STORE.save();reset()};
+  $('#csam',el).onchange=e=>{if(!e.target.value)return;$('#asm',el).value=CPU.SAMPLES[e.target.value].src;e.target.value='';assemble()};
+  $('#asm',el).addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();e.target.setRangeText('      ',e.target.selectionStart,e.target.selectionEnd,'end')}});
+  assemble();
+  const obs=new MutationObserver(()=>{if(!el.isConnected||!$('#dp',el)){stop();obs.disconnect()}});obs.observe(document.body,{childList:true,subtree:true})}};

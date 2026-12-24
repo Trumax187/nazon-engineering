@@ -1,32 +1,43 @@
-// NAZON CS Lab: number systems engine (pure functions, no UI)
-const NUM=(()=>{
-const DIG='0123456789ABCDEF',NAMES={2:'binary',8:'octal',10:'decimal',16:'hexadecimal'};
-function parse(str,base){
-  let s=String(str).trim().toUpperCase().replace(/[\s_]/g,'');
-  if(base===16)s=s.replace(/^0X/,'');if(base===2)s=s.replace(/^0B/,'');if(base===8)s=s.replace(/^0O/,'');
-  if(!s)throw new Error('Type a number first.');
-  let neg=false;if(s[0]==='-'){neg=true;s=s.slice(1)}
-  let v=0n;for(const ch of s){const d=DIG.indexOf(ch);if(d<0||d>=base)throw new Error(`"${ch}" is not a ${NAMES[base]} digit. ${NAMES[base][0].toUpperCase()+NAMES[base].slice(1)} uses ${DIG.slice(0,base).split('').join(', ')}.`);v=v*BigInt(base)+BigInt(d)}
-  return neg?-v:v}
-function fmt(v,base){v=BigInt(v);if(v===0n)return'0';const neg=v<0n;if(neg)v=-v;let s='';const b=BigInt(base);while(v>0n){s=DIG[Number(v%b)]+s;v/=b}return(neg?'-':'')+s}
-// step-by-step: repeated division (decimal -> base)
-function divSteps(v,base){v=BigInt(v);if(v<0n)v=-v;const b=BigInt(base),st=[];if(v===0n)return[{n:'0',q:'0',r:'0'}];while(v>0n){st.push({n:v.toString(),q:(v/b).toString(),r:DIG[Number(v%b)]});v/=b}return st}
-// positional expansion (base -> decimal)
-function placeSteps(str,base){const s=String(str).trim().toUpperCase().replace(/^(0X|0B|0O)/,'').replace(/^-/,'');const n=s.length;return s.split('').map((ch,i)=>{const p=n-1-i,d=DIG.indexOf(ch);return{ch,d,p,w:(BigInt(base)**BigInt(p)).toString(),val:(BigInt(d)*BigInt(base)**BigInt(p)).toString()}})}
-const range=bits=>({min:-(2n**BigInt(bits-1)),max:2n**BigInt(bits-1)-1n,umax:2n**BigInt(bits)-1n});
-function toTwos(v,bits){v=BigInt(v);const r=range(bits);if(v<r.min||v>r.max)throw new Error(`${v} does not fit in ${bits}-bit two's complement (range ${r.min} to ${r.max}).`);const u=v<0n?(2n**BigInt(bits))+v:v;return fmt(u,2).padStart(bits,'0')}
-function fromTwos(bitsStr){const b=bitsStr.length,u=parse(bitsStr,2);return u>=2n**BigInt(b-1)?u-2n**BigInt(b):u}
-// binary addition with carry row and flags, on fixed width
-function add(aStr,bStr,bits,sub=false){const a=parse(aStr,2),bRaw=parse(bStr,2),M=2n**BigInt(bits);if(a>=M||bRaw>=M)throw new Error(`Each number must fit in ${bits} bits.`);
-  const b=sub?((~bRaw)&(M-1n)):bRaw,cin=sub?1n:0n;let carry=cin;const A=fmt(a,2).padStart(bits,'0'),B=fmt(b,2).padStart(bits,'0');let out='',crow=Array(bits+1).fill('0');crow[bits]=String(cin);
-  for(let i=bits-1;i>=0;i--){const s=BigInt(+A[i])+BigInt(+B[i])+carry;out=String(s%2n)+out;carry=s/2n;crow[i]=String(carry)}
-  const msbA=A[0],msbB=B[0],msbR=out[0],V=msbA===msbB&&msbR!==msbA;
-  return{A,B,R:out,carries:crow.join(''),C:carry===1n,V,Z:/^0+$/.test(out),N:out[0]==='1',ua:a,ub:bRaw,ur:parse(out,2),sa:fromTwos(A),sb:fromTwos(fmt(bRaw,2).padStart(bits,'0')),sr:fromTwos(out)}}
-// IEEE 754 single precision
-function float32(x){const dv=new DataView(new ArrayBuffer(4));dv.setFloat32(0,x);const u=dv.getUint32(0),b=u.toString(2).padStart(32,'0'),s=+b[0],e=parseInt(b.slice(1,9),2),m=b.slice(9);
-  const stored=dv.getFloat32(0);let kind=e===255?(parseInt(m,2)?'NaN':'Infinity'):e===0?(parseInt(m,2)?'subnormal':'zero'):'normal';
-  return{bits:b,sign:s,exp:e,unb:e-127,mant:m,hex:u.toString(16).toUpperCase().padStart(8,'0'),stored,kind,err:x-stored}}
-function textCodes(t){return[...t].map(ch=>{const cp=ch.codePointAt(0),u8=[...new TextEncoder().encode(ch)];return{ch,cp,hex:cp.toString(16).toUpperCase().padStart(2,'0'),bin:cp.toString(2).padStart(8,'0'),utf8:u8.map(x=>x.toString(16).toUpperCase().padStart(2,'0')).join(' ')}})}
-return{parse,fmt,divSteps,placeSteps,toTwos,fromTwos,add,float32,textCodes,range,NAMES};
-})();
-if(typeof module!=='undefined')module.exports=NUM;
+// Lab UI: Python IDE and number-systems lab
+const LAB={};
+LAB.py={n:'Python IDE',d:'Write and run real Python 3 in your browser',render(el,preset){const L=STORE.d.labs,files=L.pyFiles=L.pyFiles||{'main.py':'# Write Python here and press Run (or Ctrl+Enter)\nname = "NAZON"\nfor i in range(3):\n    print(f"Hello {name} {i}")'};
+  let cur=L.pyCur&&files[L.pyCur]!=null?L.pyCur:'main.py';if(preset){files['lesson.py']=preset;cur='lesson.py'}L.pyCur=cur;STORE.save();
+  const draw=()=>{el.innerHTML=`<div class="split"><div>${ideHTML('lab',files[cur],{file:cur,input:true})}<p class="note">Runs real Python 3.12 (Pyodide, compiled to WebAssembly) inside your browser, isolated in a background worker: it cannot touch this page or your files, and it is stopped after 10 seconds. The first run downloads about 6 MB. Standard library only; no internet access from your code.</p></div>
+  <div class="card"><h3>Files</h3><p class="note">Saved on this device.</p><div class="row" style="flex-direction:column;align-items:stretch">${Object.keys(files).map(f=>`<button data-f="${esc(f)}" aria-pressed="${f===cur}">${esc(f)}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><input id="nf" placeholder="new_file.py" style="flex:1"><button id="nfb">New file</button></div><div class="row" style="margin-top:8px"><button id="delf" ${cur==='main.py'?'disabled':''}>Delete ${esc(cur)}</button><button id="dl">Download</button></div>
+  <h4>Try</h4><ul class="note"><li>Read a value: <code>n = int(input("Number: "))</code> with 5 in the Input box.</li><li><code>import math; print(math.sqrt(2))</code></li><li>Make an error on purpose and read the line number.</li></ul></div></div>`;
+   ideWire($('.split>div',el),{onRun:()=>{}});const ta=$('[data-ide=lab] textarea',el);ta.addEventListener('input',()=>{files[cur]=ta.value;STORE.save()})};
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){cur=b.dataset.f;L.pyCur=cur;STORE.save();draw()}
+    if(b.id==='nfb'){let n=$('#nf',el).value.trim().replace(/[^\w.-]/g,'');if(!n)return toast('Type a file name.');if(!n.endsWith('.py'))n+='.py';if(files[n]!=null)return toast('That file exists.');files[n]='';cur=n;L.pyCur=n;STORE.save();draw()}
+    if(b.id==='delf'&&cur!=='main.py'&&confirm(`Delete ${cur}?`)){delete files[cur];cur='main.py';L.pyCur=cur;STORE.save();draw()}
+    if(b.id==='dl')saveFile(cur,files[cur],'text/x-python');
+    if(b.dataset.reset){$('[data-ide=lab] textarea',el).value=files[cur]=cur==='lesson.py'&&preset?preset:files[cur];gutter($('[data-ide=lab] textarea',el))}};draw()}};
+LAB.numbers={n:'Number systems',d:'Convert bases, two\'s complement, binary arithmetic, floating point, text codes',render(el,preset){let tab=(preset&&preset.tab)||'conv';
+  const box=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`,grp=(s,n=4)=>s.replace(new RegExp(`\\B(?=(.{${n}})+$)`,'g'),' ');
+  const draw=()=>{el.innerHTML=`<div class="labtabs">${[['conv','Convert'],['twos','Signed and arithmetic'],['float','Floating point'],['text','Text codes']].map(([k,n])=>`<button data-t="${k}" aria-pressed="${k===tab}">${n}</button>`).join('')}</div><div id="nb"></div>`;
+    const nb=$('#nb',el);
+    if(tab==='conv'){nb.innerHTML=`<div class="card"><div class="row"><label style="flex:2">Number<input id="nv" class="mono" value="${esc(preset&&preset.v||'156')}"></label><label style="flex:1">It is in<select id="nbs">${[[10,'Decimal (10)'],[2,'Binary (2)'],[8,'Octal (8)'],[16,'Hexadecimal (16)']].map(([b,n])=>`<option value="${b}" ${b==(preset&&preset.b||10)?'selected':''}>${n}</option>`).join('')}</select></label><label style="flex:1">Show steps to<select id="nt"><option value="2">Binary</option><option value="16">Hex</option><option value="8">Octal</option></select></label></div><div id="nr" style="margin-top:12px"></div></div>`;
+      const go=()=>{const r=$('#nr',el),b=+$('#nbs',el).value,t=+$('#nt',el).value;try{const v=NUM.parse($('#nv',el).value,b);
+        let h=`<div class="fig">${box(grp(NUM.fmt(v,2)),'binary (base 2)')}${box(NUM.fmt(v,8),'octal (base 8)')}${box(NUM.fmt(v,10),'decimal (base 10)')}${box(NUM.fmt(v,16),'hexadecimal (base 16)')}</div>`;
+        if(b!==10){const st=NUM.placeSteps($('#nv',el).value.replace(/[\s_]/g,''),b);h+=`<h4>Base ${b} → decimal: multiply each digit by its place value</h4><div class="tw"><table class="t tt"><tr><th>Digit</th>${st.map(s=>`<td>${s.ch}</td>`).join('')}</tr><tr><th>Place value</th>${st.map(s=>`<td>${b}<sup>${s.p}</sup> = ${s.w}</td>`).join('')}</tr><tr><th>Digit × place</th>${st.map(s=>`<td>${s.val}</td>`).join('')}</tr></table></div><p>Sum = <b>${NUM.fmt(v,10)}</b></p>`}
+        const ds=NUM.divSteps(v,t);h+=`<h4>Decimal → base ${t}: divide by ${t} and keep the remainders</h4><div class="tw"><table class="t tt"><tr><th>Number</th><th>÷ ${t} =</th><th>Remainder</th></tr>${ds.map(s=>`<tr><td>${s.n}</td><td>${s.q}</td><td class="one">${s.r}</td></tr>`).join('')}</table></div><p>Read the remainders from bottom to top: <b class="mono">${NUM.fmt(v,t)}</b>${t===2?` (${NUM.fmt(v,2).length} bits)`:''}</p>`;
+        if(v<0n)h+='<p class="note">For negative numbers computers use two\'s complement: see the Signed tab.</p>';r.innerHTML=h}catch(e){r.innerHTML=`<p class="bad">${esc(e.message)}</p>`}};
+      $('#nv',el).oninput=go;$('#nbs',el).onchange=go;$('#nt',el).onchange=go;go()}
+    if(tab==='twos'){nb.innerHTML=`<div class="grid g2"><div class="card"><h3>Two's complement</h3><div class="row"><label style="flex:2">Decimal number<input id="tv" class="mono" value="${esc(preset&&preset.v||'-5')}"></label><label>Bits<select id="tb"><option>4</option><option selected>8</option><option>16</option></select></label></div><div id="tr" style="margin-top:10px"></div></div>
+      <div class="card"><h3>Binary adder</h3><div class="row"><label style="flex:1">A (binary)<input id="aa" class="mono" value="01111111"></label><label>Op<select id="ao"><option value="+">+</option><option value="-">−</option></select></label><label style="flex:1">B (binary)<input id="ab" class="mono" value="00000001"></label><label>Bits<select id="abits"><option>4</option><option selected>8</option><option>16</option></select></label></div><div id="ar" style="margin-top:10px"></div></div></div>`;
+      const tw=()=>{const r=$('#tr',el),bits=+$('#tb',el).value;try{const v=BigInt($('#tv',el).value.trim()),rg=NUM.range(bits),bs=NUM.toTwos(v,bits);let h=`<div class="fig">${box(grp(bs),bits+'-bit two\'s complement')}${box(NUM.fmt(NUM.parse(bs,2),16).padStart(bits/4,'0'),'hex')}${box(`${rg.min} to ${rg.max}`,'signed range')}</div>`;
+        if(v<0n){const p=NUM.fmt(-v,2).padStart(bits,'0'),inv=p.split('').map(c=>c==='1'?'0':'1').join('');h+=`<h4>How: invert and add 1</h4><table class="t tt"><tr><th>+${-v} in binary</th><td>${grp(p)}</td></tr><tr><th>Invert every bit</th><td>${grp(inv)}</td></tr><tr><th>Add 1</th><td class="one">${grp(bs)}</td></tr></table><p class="note">Check: the top bit is worth −${2**(bits-1)}. −${2**(bits-1)} + ${(NUM.parse(bs,2)-2n**BigInt(bits-1)).toString()} = ${v}.</p>`}
+        else h+=`<p class="note">Positive numbers look the same as unsigned binary; the top bit must be 0.</p>`;r.innerHTML=h}catch(e){r.innerHTML=`<p class="bad">${esc(e.message.includes('BigInt')||e.message.includes('convert')?'Type a whole decimal number, for example -12.':e.message)}</p>`}};
+      const ad=()=>{const r=$('#ar',el),bits=+$('#abits',el).value;try{const sub=$('#ao',el).value==='-',x=NUM.add($('#aa',el).value.replace(/\s/g,''),$('#ab',el).value.replace(/\s/g,''),bits,sub);
+        r.innerHTML=`<table class="t tt"><tr><th>Carries</th><td class="note">${x.carries.slice(0,bits)}</td></tr><tr><th>A</th><td>${x.A}</td></tr><tr><th>${sub?'+ (inverted B, +1)':'+ B'}</th><td>${x.B}</td></tr><tr><th>Result</th><td class="one">${x.R}</td></tr></table>
+        <div class="fig">${box(x.C?'1':'0','C: carry out'+(sub?' (1 = no borrow)':''))}${box(x.V?'1':'0','V: signed overflow')}${box(x.Z?'1':'0','Z: zero')}${box(x.N?'1':'0','N: negative')}</div>
+        <p>Unsigned: ${x.ua} ${sub?'−':'+'} ${x.ub} → <b>${x.ur}</b>${(!sub&&x.C)||(sub&&!x.C)?' <span class="warn">(does not fit: wrapped around)</span>':''}<br>Signed: ${x.sa} ${sub?'−':'+'} ${x.sb} → <b>${x.sr}</b>${x.V?' <span class="warn">(overflow: the true answer does not fit)</span>':''}</p>`}catch(e){r.innerHTML=`<p class="bad">${esc(e.message)}</p>`}};
+      ['tv','tb'].forEach(i=>$('#'+i,el).oninput=tw);$('#tb',el).onchange=tw;['aa','ab','ao','abits'].forEach(i=>{$('#'+i,el).oninput=ad;$('#'+i,el).onchange=ad});tw();ad()}
+    if(tab==='float'){nb.innerHTML=`<div class="card"><label>Decimal number<input id="fv" class="mono" value="0.1"></label><div id="fr" style="margin-top:10px"></div></div>`;
+      const go=()=>{const r=$('#fr',el),x=parseFloat($('#fv',el).value);if(isNaN(x)){r.innerHTML='<p class="bad">Type a number such as 0.1, -6.25 or 1e10.</p>';return}const f=NUM.float32(x);
+        r.innerHTML=`<p class="mono" style="font-size:18px;overflow-wrap:anywhere"><span style="color:var(--orange)">${f.bits[0]}</span> <span style="color:var(--cyan)">${f.bits.slice(1,9)}</span> ${f.mant}</p><p class="note"><span style="color:var(--orange)">sign</span> · <span style="color:var(--cyan)">exponent (8 bits, bias 127)</span> · fraction (23 bits)</p>
+        <div class="fig">${box(f.sign,'sign: '+(f.sign?'negative':'positive'))}${box(f.exp+' → '+(f.kind==='normal'?f.unb:'special'),'exponent stored → actual')}${box('0x'+f.hex,'hex')}${box(f.stored.toPrecision(9),'value actually stored')}${box(f.kind,'kind')}${box(f.err===0?'0 (exact)':f.err.toExponential(3),'rounding error')}</div>
+        <p class="note">${f.kind==='normal'?`Value = (−1)^${f.sign} × 1.${f.mant.replace(/0+$/,'')||'0'}₂ × 2^${f.unb}.`:''} Single precision keeps about 7 significant decimal digits; double precision (64-bit, Python's float) keeps about 15–16.</p>`};$('#fv',el).oninput=go;go()}
+    if(tab==='text'){nb.innerHTML=`<div class="card"><label>Text<input id="xv" value="NAZON é ☀"></label><div id="xr" style="margin-top:10px" class="tw"></div></div>`;
+      const go=()=>{const c=NUM.textCodes($('#xv',el).value.slice(0,40));$('#xr',el).innerHTML=c.length?`<table class="t tt"><tr><th>Char</th><th>Code point</th><th>Hex</th><th>Binary</th><th>UTF-8 bytes</th></tr>${c.map(x=>`<tr><td>${esc(x.ch)}</td><td>${x.cp}</td><td>U+${x.hex}</td><td>${x.cp<256?x.bin:'—'}</td><td>${x.utf8}</td></tr>`).join('')}</table><p class="note">ASCII covers code points 0–127, stored as one byte. Characters beyond that take 2–4 bytes in UTF-8.</p>`:''};$('#xv',el).oninput=go;go()}};
+  el.onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;preset=null;draw()}};draw()}};

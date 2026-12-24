@@ -1,0 +1,19 @@
+// Loads the real Wiring Studio page script in Node with a stand-in for the browser page,
+// so the tests check the same code that people use.
+const fs=require('fs'),path=require('path'),vm=require('vm');
+module.exports=function(file){
+  const html=fs.readFileSync(file||[['..','index.html'],['..','..','wiring-studio.html']].map(a=>path.join(__dirname,...a)).find(f=>fs.existsSync(f)),'utf8');
+  const parts=html.split(/<script(?: [^>]*)?>/).slice(1).map(s=>s.split('</script>')[0]).filter(s=>s.includes('function circuits()'));
+  let js=parts[0];if(!js)throw new Error('page script not found');
+  const store={};
+  const mk=()=>{const f=function(){};const own={value:'',textContent:'',innerHTML:'',hidden:false,dataset:{},style:{},children:[],clientWidth:0,clientHeight:0,checked:false};
+    return new Proxy(f,{get:(t,p)=>{if(p===Symbol.toPrimitive)return()=>0;if(p===Symbol.iterator)return function*(){};if(p==='then')return undefined;if(p in own)return own[p];return mk()},set:(t,p,v)=>{own[p]=v;return true},apply:()=>mk(),construct:()=>mk(),has:()=>true})};
+  const els={},q=s=>els[s]||(els[s]=mk());
+  const document={querySelector:q,querySelectorAll:()=>[],getElementById:s=>q('#'+s),createElement:mk,addEventListener(){},documentElement:mk(),body:mk(),head:mk()};
+  const sb={document,localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}},navigator:mk(),matchMedia:()=>({matches:false,addEventListener(){}}),devicePixelRatio:1,addEventListener(){},setTimeout:()=>0,clearTimeout(){},setInterval:()=>0,clearInterval(){},requestAnimationFrame:()=>0,ResizeObserver:function(){return{observe(){}}},IntersectionObserver:function(){return{observe(){}}},console,Math,Date,JSON,Blob:function(){},URL:{createObjectURL:()=>''},location:{href:'',hash:''},alert(){},print(){}};
+  sb.window=sb;sb.globalThis=sb;sb.self=sb;
+  const names=['S','T','CT','CABT','CA','CG','SIZES','DROP','PRESETS','NZP','NZG','circuits','route','demand','phaseMap','sizeCalc','cableCheck','lenTo','boq','solCalc','solRows','autoDesign','checks','quoteData','clone','runs','feed','siteRows','siteSum','switchRuns','snapD','load'];
+  js=js.replace('// boot',`globalThis.__W={${names.map(n=>`get ${n}(){return typeof ${n}==='undefined'?undefined:${n}}`).join(',')}};\n// boot`);
+  vm.createContext(sb);vm.runInContext(js,sb,{filename:'wiring-studio.js'});
+  return sb.__W;
+};
