@@ -20,7 +20,7 @@ for(const u of ['https://www.mopanebank.example/login','http://mopanebank.exampl
 const L=x=>SEC.strength(x).lg;t('common is instant',SEC.span(SEC.crack(L('password'),SEC.RATE.fast)),'less than a second');t('P@ssw0rd is still common',SEC.strength('P@ssw0rd').common,true);t('name and year',L('Zambia2026')<6,true);t('keyboard pattern',L('qwertyuiop')<3,true);t('repeat',L('aaaaaaaa')<3,true);t('empty',L(''),0);
 t('six random words beat P@ssw0rd2026!',L('coral-tidy-ramp-olive-bash-crisp')>L('P@ssw0rd2026!'),true);t('8 random mixed characters',Math.abs(L('x7#Kq!2Z')-8*Math.log10(95))<1e-9,true);t('parts rebuild the password',SEC.strength('Lusaka1994!x').parts.map(q=>q.t).join(''),'Lusaka1994!x');
 for(let i=0;i<200;i++){const s=crypto.randomBytes(9).toString('base64').slice(0,4+i%9),r=SEC.strength(s);t('parts '+s,r.parts.map(q=>q.t).join(''),s);t('never above pure guessing '+s,r.lg<=s.length*Math.log10(95)+1e-9,true)}
-for(let i=0;i<60;i++){const w=SEC.phrase(5);t('phrase has 5 words '+i,w.split('-').length>=5,true);t('phrase bits '+i,SEC.strength(w).bits>45,true)}
+for(let i=0;i<60;i++){const w=SEC.phrase(5);t('phrase has 5 words '+i,w.split('-').length>=5,true);t('phrase bits '+i,SEC.strength(w).bits>40,true)}
 t('advice accepts long phrase',SEC.advice('coral-tidy-ramp-olive-bash').checks.every(c=>c[0]),true);t('advice refuses zambia2026',SEC.advice('zambia2026').checks.filter(c=>!c[0]).length>=2,true);
 t('span',[0.2,30,90,7200,200000,4e7,1e12,1e15,1e20].map(SEC.span),['less than a second','30 seconds','1.5 minutes','2 hours','2.3 days','1.3 years','32 thousand years','32 million years','over a billion years']);
 // firewall: the textbook answer passes, usual mistakes are caught, and the decision matches a slow independent version

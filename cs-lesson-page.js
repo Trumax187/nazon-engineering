@@ -37,7 +37,7 @@ function lessonPage(l,c,i){const prev=c.L[i-1],next=c.L[i+1],s=LS(l.id),old=done
   ${S('term','Key terms','<dl class="terms">'+l.terms.map(([a,b])=>`<div><dt>${a}</dt><dd>${mh(b)}</dd></div>`).join('')+'</dl>')}
   ${l.parts.map((p,j)=>S('th'+j,`<em>${j+1}</em>${esc(p.h)}`,`<div class="prose">${prose(p.body)}</div>${p.fig?`<figure class="lfig" data-fig="${p.fig}"><figcaption>${esc(FIG[p.fig].t)}</figcaption>${FIG[p.fig].html()}</figure>`:''}${p.after?`<div class="prose">${prose(p.after)}</div>`:''}<div class="cky"><b>Check yourself</b>${QU.box(p.ask,'th:'+j)}</div>`)).join('')}
   ${S('we','Worked examples',l.we.map((w,j)=>`<div class="wex" data-we="${j}"><h4>Example ${j+1}. ${esc(w.t)}</h4>${mh(w.given)}<ol class="wst">${w.steps.map(([a,b])=>`<li hidden><b>${mh(a)}</b><div>${mh(b)}</div></li>`).join('')}</ol><div class="wrs" hidden><b>Result.</b> ${mh(w.result)}</div><div class="row noprint"><button data-ws="1" class="acc">Show step 1</button><button data-ws="all">Show everything</button></div></div>`).join(''))}
-  ${S('case','Case study',l.cases.map(x=>`<h4 style="margin-top:0">${esc(x.t)}</h4>${mh(x.body)}`).join(''))}
+  ${S('case','Case study',l.cases.map(x=>`<h4 style="margin-top:0">${esc(x.t.replace(/^Case study: (.)/,(_,c)=>c.toUpperCase()))}</h4>${mh(x.body)}`).join(''))}
   ${S('lab','Laboratory experiment',labHTML(l,s,T))}
   ${S('ex','Exercises',`<p>Work them out on paper first. ${l.exNeed} of ${l.exs.length} are needed. The first ${l.exs.filter(x=>x.gen).length} have new numbers each time you open the page.</p><div class="exq">${l.play.map((x,j)=>`<div class="exn"><b>Exercise ${j+1}</b>${QU.box(x,'ex:'+j)}</div>`).join('')}</div>`)}
   ${S('work','Assignment: '+esc(l.work.t),workHTML(l,s,T))}

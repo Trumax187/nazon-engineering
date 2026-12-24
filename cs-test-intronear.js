@@ -1,0 +1,28 @@
+// Nearly right answers for the assignments of Introduction to Computer Science: [lesson, task, answer, at most so many marks, at least so many]. Used by cs-test-intro.js
+const S=(...l)=>l.join('\n');
+module.exports.INTRONEAR=[
+ ['cs1',1,S('INPUT length, price_per_metre','OUTPUT length * price_per_metre'),4],
+ ['cs1',1,S('INPUT length, price_per_metre','IF length < 1.5 THEN','length ← 2','END IF','OUTPUT length * price_per_metre'),8],
+ ['cs1',2,S('INPUT eggs','OUTPUT eggs DIV 30'),4],
+ ['cs1',2,S('INPUT eggs','trays ← eggs DIV 30 + 1','OUTPUT trays'),4],
+ ['cs1',3,S('INPUT units_left, units_per_day','OUTPUT units_left / units_per_day'),4],
+ ['cs1',3,S('INPUT units_left, units_per_day','days ← units_left DIV units_per_day','OUTPUT days','IF days <= 3 THEN','OUTPUT "buy today"','END IF'),9],
+ ['cs1',4,S('LDA A','ADD B','ADD B','OUT','HLT','A: DB 5','B: DB 7','C: DB 20'),4],
+ ['cs1',5,S('LDA A','ADD B','OUT','HLT','A: DB 30','B: DB 12'),4],
+ ['cs2',4,S('INPUT size_mb, first, second, third','OUTPUT size_mb / third'),4],
+ ['cs2',5,S('INPUT translate, run_time, interpreted, runs','IF translate + run_time * runs < interpreted * runs THEN','OUTPUT "compiler"','ELSE','OUTPUT "interpreter"','END IF'),9],
+ ['cs3',5,S('INPUT number','answer ← ""','REPEAT','    rest ← number MOD 2','    answer ← rest & answer','    number ← number DIV 2','UNTIL number = 0','OUTPUT answer'),4],
+ ['cs4',5,S('INPUT byte','IF byte > 127 THEN','byte ← byte - 256','END IF','OUTPUT byte'),4],
+ ['cs4',5,S('INPUT byte','IF byte = 128 THEN','OUTPUT "no measurement"','ELSE IF byte > 128 THEN','OUTPUT byte - 255','ELSE','OUTPUT byte','END IF'),4],
+ ['cs5',1,'D·M',9],['cs5',1,'D + M + T',9],['cs5',2,'A + B + C',9],['cs5',3,"L·R·G·E'",4],['cs5',4,'A + B',5,5],['cs5',5,'A·B + A·C + B·C',9,8],['cs5',5,'A⊕B⊕C',5],
+ ['cs6',1,[["A·(B + B') + A'·B",'dist'],["A + A'·B",'comp'],['A + B','absorb']],7],
+ ['cs6',1,[["A·(B + B') + A'·B",'dist'],["A·1 + A'·B",'comp'],["A + A'·B",'identity']],5],
+ ['cs6',1,[["A·(B + B') + A'·B",'absorb'],["A·1 + A'·B",'comp'],["A + A'·B",'identity'],['A + B','absorb']],9,9],
+ ['cs6',1,[['A + B','absorb']],4],['cs6',2,[["A'·B' + A·B",'morgan']],4],
+ ['cs6',3,"A'·B'·C + A'·B·C + A·B·C' + A·B·C",5,5],['cs6',3,'A·B + C',5],['cs6',4,"A + A'·B·D + A'·B·C",9,8],['cs6',4,'A + B',5],['cs6',5,"(P' + S' + A')'·(P + A)",7],['cs6',5,'P·S',5],
+ ['cs7',1,S('INPUT list, limit','count ← 0','FOR i ← 1 TO LENGTH(list)','IF list[i] >= limit THEN','count ← count + 1','END IF','END FOR','OUTPUT count'),9],
+ ['cs7',2,S('INPUT temps','place ← 1','FOR i ← 2 TO LENGTH(temps)','IF temps[i] <= temps[place] THEN','place ← i','END IF','END FOR','OUTPUT temps[place], place'),4],
+ ['cs7',2,S('INPUT temps','smallest ← 100','place ← 0','FOR i ← 1 TO LENGTH(temps) - 1','IF temps[i] < smallest THEN','smallest ← temps[i]','place ← i','END IF','END FOR','OUTPUT smallest, place'),8],
+ ['cs7',4,S('INPUT rain','run ← 0','longest ← 0','FOR i ← 1 TO LENGTH(rain)','IF rain[i] = 0 THEN','run ← run + 1','ELSE','IF run > longest THEN','longest ← run','END IF','run ← 0','END IF','END FOR','OUTPUT longest'),8],
+ ['cs7',5,S('INPUT prices, budget','count ← 0','FOR i ← 1 TO LENGTH(prices)','IF prices[i] <= budget THEN','count ← count + 1','END IF','END FOR','OUTPUT count'),9,8],
+ ['cs7',5,S('INPUT prices, budget','low ← 1','high ← LENGTH(prices)','WHILE low < high DO','mid ← (low + high) DIV 2','IF prices[mid] <= budget THEN','low ← mid + 1','ELSE','high ← mid - 1','END IF','END WHILE','OUTPUT high'),7]];
