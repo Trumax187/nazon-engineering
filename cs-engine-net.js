@@ -51,6 +51,7 @@ function forward(T,srcId,dst,label){const log=[],path=[srcId];let cur=dev(T,srcI
     const h=hits[0],H=dev(T,h.d);log.push(`${H.name} replies "${nh} is at ${H.ports[h.p].mac}". The frame goes ${h.path.map(i=>dev(T,i).name).join(' → ')}.`);
     h.path.slice(1).forEach(i=>path.push(i));
     if(nh===dst)return{ok:true,path,log,ttl};
+    if(H.ports.some(p=>p.ip===dst)){log.push(`${H.name}: ${dst} is one of my own addresses, so the packet has arrived.`);return{ok:true,path,log,ttl}}
     if(H.type!=='router')return fail(`${nh} is ${H.name}, which is not a router, so it drops packets for ${dst}.`);
     ttl--;if(ttl<=0)return fail('TTL reached 0: a routing loop.');log.push(`${H.name}: receives the packet, TTL ${ttl+1} → ${ttl}, looks up ${dst} in its routing table.`);cur=H}
   return fail('Too many hops: there is probably a routing loop.')}
@@ -65,7 +66,7 @@ function ping(T,src,target){const S=dev(T,src);if(!S)return{ok:false,log:['Pick 
   const go=forward(T,src,dst);const log=[...r.log,`— Echo request from ${S.name} to ${dst} —`,...go.log];if(!go.ok)return{ok:false,log,path:go.path,reason:go.reason};
   const D=dev(T,go.path[go.path.length-1]),srcIp=(S.ports.find(p=>p.ip)||{}).ip,back=forward(T,D.id,srcIp);log.push(`— Echo reply from ${D.name} back to ${S.name} —`,...back.log);
   if(!back.ok)return{ok:false,log:[...log,'The request arrived but the reply could not get back: check the default gateway and routes on the far side.'],path:go.path,back:back.path,reason:back.reason};
-  const routers=go.path.filter(i=>dev(T,i).type==='router').length;log.push(`✓ Reply from ${dst}: TTL=${64-routers}, ${routers} router${routers===1?'':'s'} crossed (simulated).`);return{ok:true,log,path:go.path,back:back.path,dst,routers}}
+  const routers=go.path.slice(1,-1).filter(i=>dev(T,i).type==='router').length;log.push(`✓ Reply from ${dst}: TTL=${64-routers}, ${routers} router${routers===1?'':'s'} crossed (simulated).`);return{ok:true,log,path:go.path,back:back.path,dst,routers}}
 function dhcp(T,id){const C=dev(T,id);if(!linkAt(T,id,0))return{ok:false,msg:`${C.name} has no cable plugged in.`};const reach=l2(T,id,0);
   for(const e of reach){const D=dev(T,e.d),P=D.ports[e.p];let pool=null;if(D.type==='router'&&D.dhcp&&D.dhcp[e.p]&&D.dhcp[e.p].on&&P.ip)pool={...D.dhcp[e.p],pre:P.pre,gw:P.ip,base:P.ip};
     if(D.type==='server'&&D.dhcp&&D.dhcp.on&&P.ip)pool={...D.dhcp,pre:D.dhcp.pre||P.pre,base:P.ip};if(!pool)continue;

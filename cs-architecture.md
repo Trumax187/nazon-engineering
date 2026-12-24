@@ -8,13 +8,13 @@ The source is modular. `cs-build.py` joins it into one self-contained page, `cs-
 
 | Layer | Files | Contents |
 |---|---|---|
-| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js`, `cs-engine-hw.js`, `cs-engine-chips.js`, `cs-engine-sec.js`, `cs-engine-db.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model, computer parts and faults, how a logic circuit is wired on 74HC chips, and security (hashing, one-time codes, web addresses, password strength, firewall, login records, safe queries, office check), and databases (sample data, challenges, joins, normal forms, plans to SQL) |
-| Course content (no logic) | `cs-lessons-intro.js`, `cs-lessons-archnet.js`, `cs-lessons-python.js`, `cs-lessons-os.js`, `cs-lessons-sec.js`, `cs-lessons-db.js`, `cs-content-sec.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
+| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js`, `cs-engine-hw.js`, `cs-engine-chips.js`, `cs-engine-sec.js`, `cs-engine-db.js`, `cs-engine-link.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model, computer parts and faults, how a logic circuit is wired on 74HC chips, and security (hashing, one-time codes, web addresses, password strength, firewall, login records, safe queries, office check), and databases (sample data, challenges, joins, normal forms, plans to SQL), and networking (cable wiring, Wi-Fi signal through walls, camera sums, TCP, UDP and NAT) |
+| Course content (no logic) | `cs-lessons-intro.js`, `cs-lessons-archnet.js`, `cs-lessons-python.js`, `cs-lessons-os.js`, `cs-lessons-sec.js`, `cs-lessons-db.js`, `cs-lessons-net.js`, `cs-content-sec.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
 | Core services | `cs-core.js` | Saved progress (browser storage), marking, quiz feedback, the Python runtime and code editor |
 | SQLite | `cs-sqlite.js`, `cs-db-client.js` | The SQLite engine (sql.js, loaded only when a database lab opens) and the part of the page that talks to it |
 | Lab interfaces | `cs-screen-*.js` | One screen per lab, built on the engines |
 | Pictures | `cs-art.js`, `cs-model-pc.js`, `cs-model-office.js` | Drawn equipment (computers, switches, routers, firewall, breadboard, displays), the 3D computer and the 3D office. Everything is drawn in code and carries the NAZON name; no maker's product or logo is copied |
-| Lab Instructor | `cs-instructor.js`, `cs-guide-sec.js`, `cs-guide-db.js`, `cs-video-list.js` | For each lab: goal, equipment, steps, common mistakes, questions, instructor's notes and answers, the live demonstration, the video panel and the printable lab sheet |
+| Lab Instructor | `cs-instructor.js`, `cs-guide-sec.js`, `cs-guide-db.js`, `cs-guide-link.js`, `cs-video-list.js` | For each lab: goal, equipment, steps, common mistakes, questions, instructor's notes and answers, the live demonstration, the video panel and the printable lab sheet |
 | Pages and router | `cs-views.js` | Dashboard, course library, lesson viewer, lab, assessments, progress, certificates |
 | Shared | `cs-code-lessons.js` | The 11 Python lessons from the Engineering Lab's Code department, reused rather than copied |
 
@@ -28,7 +28,8 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - `node cs-test-chips.js`: 1,218 checks. 400 random circuits are wired on chips and traced pin by pin; every output agrees with the logic engine for every input.
 - `node cs-test-sec.js`: about 3,700 checks of the security engine. SHA-1, SHA-256 and HMAC agree with Node's own library for 300 random inputs each, and with the published examples. One-time codes give the RFC 4226 and RFC 6238 test values. Web addresses agree with the browser's own parser. 400 random firewalls agree with a second, simpler version. Every login-record exercise contains the clues it needs, for 240 random mornings. Improving any office setting never makes the result worse.
 - `node cs-test-db.js`: 765 checks of the database labs against the real SQLite engine. Every challenge accepts its own solution and refuses nonsense, a wrong order and a typed-in copy of the result. The drawn joins agree with SQLite for 150 random pairs of tables. Every design that the lab calls good joins back to the original sheet without loss. Every SQL example in the lessons runs, and the number exercises give the stated answers.
-- `node cs-test-cert.js`: 294 checks of the certificates. For every course, leaving out any single step keeps the certificate locked. The number stays the same, names are written safely, and every practical test belongs to exactly one course.
+- `node cs-test-link.js`: about 38,900 checks of the networking labs. Every possible swap, short and broken wire is judged correctly, and 2,000 random colour orders show that split pairs are always found. Wi-Fi levels follow the free-space formula, are the same in both directions, and more routers never make them worse. The planning tasks can be solved. Camera sums are worked out a second time in another way for 800 random systems. An independent receiver replays 600 random TCP messages with every possible lost piece. NAT always brings the answer back to the right device.
+- `node cs-test-cert.js`: 318 checks of the certificates. For every course, leaving out any single step keeps the certificate locked. The number stays the same, names are written safely, and every practical test belongs to exactly one course.
 - `cs-test-crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
 - Every Python exercise answer was run with real Python and gives its expected output.
 - Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and the practical assessments.
@@ -64,13 +65,20 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - The plan checker looks for the tables, links and main columns that the client's text needs, by name. It accepts common other names, but a good plan with unusual names can still be questioned.
 - SQLite is in the public domain. sql.js is under the MIT licence, which is at the top of `cs-sqlite.js`.
 
+## Networking labs
+
+- **Network cables**: the wire orders are T568A and T568B. The tester shows what a simple eight-light tester shows, so it cannot see a split pair, and the lab says so. It does not measure length, crosstalk or resistance.
+- **Plan the Wi-Fi**: signal = transmit power − free-space loss − a small loss per metre for furniture − the loss of every wall that the straight line crosses. Wall losses are typical values in the range that makers and surveys publish. Reflections, floors, aerial direction and neighbours are not modelled, so a real building must still be walked and measured. "Covered" means −67 dBm or better in 95% of a room.
+- **Inside a connection**: TCP opening, numbering, confirming, repeating and closing, with fixed piece size and one loss at a time. No window, congestion control or real timers. NAT is the common home type, where only the partner you called may answer. Public addresses come from the ranges reserved for documentation. Nothing is sent anywhere.
+- **IP cameras**: pixels per metre with the four levels of IEC 62676-4 and a 1/2.7 inch sensor. Bit rates are common settings, and real ones depend on the scene. The picture is drawn with the number of dots that the camera would really have, plus a little blur.
+
 ## What is simulated, and how faithfully
 
 - **Inside the computer**: a 3D desktop computer of our own design with 11 parts. Order of assembly, what each part does and the fault symptoms follow normal ATX practice. Beep codes differ between makers, and the page says so. It does not model exact connectors, thermal behaviour or a real BIOS. A device that cannot draw 3D (some cheaper phones) gets a picture of the computer and of every part (`cs-hero.jpg`, `cs-parts.webp`), and every step and repair still works.
 - **Logic on chips**: pinouts are the standard 74HC04, 08, 32, 86, 00, 02 and 7266. It shows wiring, not propagation delay, fan-out or noise.
 
 - **NZ-8 CPU**: an educational 8-bit accumulator machine with 64 bytes of memory and 18 instructions, in the style of SAP-1 and the Little Man Computer. The fetch–decode–execute steps follow textbook register transfers. It does not model any real processor's timing, pipeline or cache. The page says this.
-- **Network**: models IPv4 addressing, masks, Ethernet switching across links, ARP, default gateways, connected and static routes (longest prefix wins), TTL, DHCP (DORA) and DNS lookups. It does not model VLANs, NAT, TCP or UDP behaviour, link speed, MAC table ageing or real latency. Ping times are not shown, and the ping result is labelled simulated.
+- **Network**: models IPv4 addressing, masks, Ethernet switching across links, ARP, default gateways, connected and static routes (longest prefix wins), TTL, DHCP (DORA) and DNS lookups. It does not model VLANs, link speed, MAC table ageing or real latency. NAT, TCP and UDP have their own lab. Ping times are not shown, and the ping result is labelled simulated.
 - **Terminal**: a simulated Linux shell (`cs-engine-shell.js`) over an in-memory file system saved in the browser. It supports about 40 commands (ls, cd, cat, mkdir, cp, mv, rm, chmod, grep, wc, sort, head, tail, find, ps, kill, jobs, echo, pipes, `>`/`>>`, `&&`, `;`, `&`, `$VAR`, globbing, Tab completion and history). Permissions are checked against rwx bits for the user `nazon`; `/etc` and `/root` are read-only and `/etc/shadow` is refused. It is not bash: no scripting language (if/for/while), no real processes, no networking, no editor. Scripts can be made executable, but running one only explains what would happen. `reset-lab` restores the files.
 - **Operating systems** (`cs-engine-os.js`): CPU scheduling (FCFS, SJF, SRTF, priority, preemptive priority, round robin) with Gantt charts and the usual averages; contiguous allocation (first, best, worst and next fit, compaction, fragmentation figures); paging address translation; FIFO, LRU and OPT page replacement with a Belady check; the Banker's safety and request algorithms; and a two-thread race-condition stepper with an optional mutex. These are exact textbook models. Context-switch cost, I/O bursts, multilevel queues, TLBs and multi-level page tables are not modelled, and the lessons say so.
 - **Logic**: combinational circuits only. Feedback loops (latches and flip-flops) are detected and refused with an explanation. Simplification uses Quine–McCluskey (all prime implicants, essential ones first, then a greedy cover). That cover is minimal in the tested cases but is not guaranteed minimal in every case.
@@ -87,20 +95,20 @@ Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The P
 ## Built so far
 
 - Dashboard, course library, lesson viewer, virtual lab, assessments, progress and certificates
-- Seven courses with 44 lessons:
+- Seven courses with 50 lessons:
   - Introduction to Computer Science (7)
   - Python Programming (12)
   - Computer Architecture (2)
-  - Computer Networking (2)
+  - Computer Networking (8): addresses and subnets, cables and PoE, switching and routing, Wi-Fi, TCP and UDP, NAT and IPv6, IP cameras, finding faults
   - Cybersecurity (7): what security protects and the law, scams, passwords and hashing, encryption and https, networks, safe programs, incidents and backups
   - Databases (7): what a database is, SELECT, grouping, joins, design and normal forms, transactions, indexes and safety
   - Operating Systems (7): processes and threads, scheduling, memory and paging, virtual memory, deadlocks, synchronization, file systems and the Linux command line
-- Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions), four security labs, and three database labs (SQL editor with challenges, design, transactions and indexes)
+- Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, network cables, Wi-Fi planner, TCP, UDP and NAT, IP cameras, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions), four security labs, and three database labs (SQL editor with challenges, design, transactions and indexes)
 - Assessments:
   - quizzes with an explanation for every option
   - short-answer exercises, with hints first and the full working after a second try
   - 12 auto-marked programming challenges
-  - seventeen practical lab assessments (including scheduling, page replacement and Banker's drills with random questions, and a terminal task checked against the saved file system)
+  - twenty practical lab assessments (including scheduling, page replacement and Banker's drills with random questions, and a terminal task checked against the saved file system)
   - course tests and certificates
 
 ## Planned next (shown on the dashboard as planned, with no empty pages)
@@ -110,4 +118,4 @@ Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The P
 - More languages (C, C++, Java, JavaScript, HTML and CSS)
 - Data structures and algorithm visualisations
 - More architecture lessons, including interrupts and caches
-- Networking: VLANs, TCP and UDP, troubleshooting
+- Networking: VLANs

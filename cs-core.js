@@ -20,9 +20,11 @@ const STORE=(()=>{const K='nazon-cs-v1';let d;try{d=JSON.parse(localStorage.getI
     importJSON(s){const j=JSON.parse(s);if(j.app!=='NAZON CS Lab'||!j.data)throw new Error('This is not a NAZON CS Lab progress file.');Object.assign(d,j.data);save()}}})();
 // ---- marking ----
 const norm=s=>String(s).toLowerCase().replace(/[\s_]/g,'').replace(/[’`]/g,"'").replace(/×/g,'*');
+// a number as people write it: 1,200 or 1 200 or 43.2 or 43,2 or −58 dBm
+const numIn=v=>{const s=String(v||'').replace(/[−–]/g,'-').replace(/(\d) (?=\d{3}(\D|$))/g,'$1').trim();return parseFloat(/^-?\d{1,3}(,\d{3})+(\D|$)/.test(s)?s.replace(/,/g,''):s.replace(',','.'))};
 // tries: how many wrong attempts so far. The worked solution is only shown after the second wrong attempt.
 function markText(ex,input,tries=0){const v=String(input||'').trim();if(!v)return{ok:false,msg:'Type an answer first.',blank:true};let ok;
-  if(ex.num!=null){const n=parseFloat(v.replace(/,/g,''));if(isNaN(n))return{ok:false,msg:'This answer should be a number.',blank:true};ok=Math.abs(n-ex.num)<=(ex.tol||0)+1e-9}else ok=ex.ans.some(a=>norm(a)===norm(v));
+  if(ex.num!=null){const n=numIn(v);if(isNaN(n))return{ok:false,msg:'This answer should be a number.',blank:true};ok=Math.abs(n-ex.num)<=(ex.tol||0)+1e-9}else ok=ex.ans.some(a=>norm(a)===norm(v));
   if(ok)return{ok,msg:'Correct. '+ex.why};return{ok,msg:tries>=1?`Not quite. Here is the working: ${ex.why}`:`Not quite. Hint: ${ex.hint} Check your method and try again.`}}
 function quizHTML(qs,prefix){return qs.map((q,i)=>`<div class="q" data-q="${prefix}:${i}"><p><b>${i+1}.</b> ${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-opt="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('')}
 // answer a quiz question: show why the chosen option is right or wrong; returns true if correct
