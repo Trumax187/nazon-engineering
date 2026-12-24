@@ -384,7 +384,8 @@ def serve(text):
         r = record(d)
     else:
         r = execute(d['code'], dict(d, echo=1))
-        r.pop('val', None)
+        if 'val' in r:
+            r['shown'] = show(r.pop('val'), 900)
     return json.dumps(r, ensure_ascii=True)
 `;
   const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`,LATER='Checked when the tests above are passed.';
