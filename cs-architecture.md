@@ -8,12 +8,13 @@ The source is modular. `cs-build.py` joins it into one self-contained page, `cs-
 
 | Layer | Files | Contents |
 |---|---|---|
-| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js`, `cs-engine-hw.js`, `cs-engine-chips.js`, `cs-engine-sec.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model, computer parts and faults, how a logic circuit is wired on 74HC chips, and security (hashing, one-time codes, web addresses, password strength, firewall, login records, safe queries, office check) |
-| Course content (no logic) | `cs-lessons-intro.js`, `cs-lessons-archnet.js`, `cs-lessons-python.js`, `cs-lessons-os.js`, `cs-lessons-sec.js`, `cs-content-sec.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
+| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js`, `cs-engine-hw.js`, `cs-engine-chips.js`, `cs-engine-sec.js`, `cs-engine-db.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model, computer parts and faults, how a logic circuit is wired on 74HC chips, and security (hashing, one-time codes, web addresses, password strength, firewall, login records, safe queries, office check), and databases (sample data, challenges, joins, normal forms, plans to SQL) |
+| Course content (no logic) | `cs-lessons-intro.js`, `cs-lessons-archnet.js`, `cs-lessons-python.js`, `cs-lessons-os.js`, `cs-lessons-sec.js`, `cs-lessons-db.js`, `cs-content-sec.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
 | Core services | `cs-core.js` | Saved progress (browser storage), marking, quiz feedback, the Python runtime and code editor |
+| SQLite | `cs-sqlite.js`, `cs-db-client.js` | The SQLite engine (sql.js, loaded only when a database lab opens) and the part of the page that talks to it |
 | Lab interfaces | `cs-screen-*.js` | One screen per lab, built on the engines |
 | Pictures | `cs-art.js`, `cs-model-pc.js`, `cs-model-office.js` | Drawn equipment (computers, switches, routers, firewall, breadboard, displays), the 3D computer and the 3D office. Everything is drawn in code and carries the NAZON name; no maker's product or logo is copied |
-| Lab Instructor | `cs-instructor.js`, `cs-guide-sec.js`, `cs-video-list.js` | For each lab: goal, equipment, steps, common mistakes, questions, instructor's notes and answers, the live demonstration, the video panel and the printable lab sheet |
+| Lab Instructor | `cs-instructor.js`, `cs-guide-sec.js`, `cs-guide-db.js`, `cs-video-list.js` | For each lab: goal, equipment, steps, common mistakes, questions, instructor's notes and answers, the live demonstration, the video panel and the printable lab sheet |
 | Pages and router | `cs-views.js` | Dashboard, course library, lesson viewer, lab, assessments, progress, certificates |
 | Shared | `cs-code-lessons.js` | The 11 Python lessons from the Engineering Lab's Code department, reused rather than copied |
 
@@ -26,9 +27,10 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - `node cs-test-hw.js`: 782 checks of the computer lab. Every order of removing and refitting parts is allowed or refused correctly, no state is a dead end, and each fault shows the right symptom and is cured only by the right part.
 - `node cs-test-chips.js`: 1,218 checks. 400 random circuits are wired on chips and traced pin by pin; every output agrees with the logic engine for every input.
 - `node cs-test-sec.js`: about 3,700 checks of the security engine. SHA-1, SHA-256 and HMAC agree with Node's own library for 300 random inputs each, and with the published examples. One-time codes give the RFC 4226 and RFC 6238 test values. Web addresses agree with the browser's own parser. 400 random firewalls agree with a second, simpler version. Every login-record exercise contains the clues it needs, for 240 random mornings. Improving any office setting never makes the result worse.
+- `node cs-test-db.js`: 765 checks of the database labs against the real SQLite engine. Every challenge accepts its own solution and refuses nonsense, a wrong order and a typed-in copy of the result. The drawn joins agree with SQLite for 150 random pairs of tables. Every design that the lab calls good joins back to the original sheet without loss. Every SQL example in the lessons runs, and the number exercises give the stated answers.
 - `cs-test-crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
 - Every Python exercise answer was run with real Python and gives its expected output.
-- Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and all nine practical assessments.
+- Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and the practical assessments.
 
 ## Code execution and safety
 
@@ -52,6 +54,15 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - Passwords typed in the labs stay in memory and are never saved or sent.
 - The printed office checklist (`#/sheet/office-c`) uses the same list as the lab and starts by asking for permission.
 
+## Database labs
+
+- **Real**: SQLite 3, compiled to WebAssembly by the sql.js project and run in a background worker on the student's own device. Every query, error, plan and time comes from it. A command that runs longer than 8 seconds is stopped, and the data is opened again as it was. Changes to the sample databases are saved in the browser until the student presses "Put the original data back".
+- **How challenges are marked**: the student's command and ours run on two different sets of data, and the results are compared. Any correct form passes, and an answer typed in by hand does not. Row order counts only when the question asks for it.
+- **Staged**: the power cut. The lab stops between two commands. With a transaction it then sends ROLLBACK, which is what SQLite does by itself when it opens a file after a crash. In "Two at once" one engine runs the commands of both phones in the order shown.
+- **Simplified**: the index picture. Real index pages have hundreds of branches.
+- The plan checker looks for the tables, links and main columns that the client's text needs, by name. It accepts common other names, but a good plan with unusual names can still be questioned.
+- SQLite is in the public domain. sql.js is under the MIT licence, which is at the top of `cs-sqlite.js`.
+
 ## What is simulated, and how faithfully
 
 - **Inside the computer**: a 3D desktop computer of our own design with 11 parts. Order of assembly, what each part does and the fault symptoms follow normal ATX practice. Beep codes differ between makers, and the page says so. It does not model exact connectors, thermal behaviour or a real BIOS. A device that cannot draw 3D (some cheaper phones) gets a picture of the computer and of every part (`cs-hero.jpg`, `cs-parts.webp`), and every step and repair still works.
@@ -67,27 +78,27 @@ Rebuild after changing any source: `python3 cs-build.py`.
 
 Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The Progress page can download and restore it as a file. A certificate unlocks when every lesson in a course is complete and the course test is passed at 70% or more. Certificates state that they are a self-study record, not an accredited qualification.
 
-## Built so far (phase 1, Module F and the Lab Instructor)
+## Built so far
 
 - Dashboard, course library, lesson viewer, virtual lab, assessments, progress and certificates
-- Six courses with 37 lessons:
+- Seven courses with 44 lessons:
   - Introduction to Computer Science (7)
   - Python Programming (12)
   - Computer Architecture (2)
   - Computer Networking (2)
   - Cybersecurity (7): what security protects and the law, scams, passwords and hashing, encryption and https, networks, safe programs, incidents and backups
+  - Databases (7): what a database is, SELECT, grouping, joins, design and normal forms, transactions, indexes and safety
   - Operating Systems (7): processes and threads, scheduling, memory and paging, virtual memory, deadlocks, synchronization, file systems and the Linux command line
-- Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions)
+- Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions), four security labs, and three database labs (SQL editor with challenges, design, transactions and indexes)
 - Assessments:
   - quizzes with an explanation for every option
   - short-answer exercises, with hints first and the full working after a second try
   - 12 auto-marked programming challenges
-  - fourteen practical lab assessments (including scheduling, page replacement and Banker's drills with random questions, and a terminal task checked against the saved file system)
+  - seventeen practical lab assessments (including scheduling, page replacement and Banker's drills with random questions, and a terminal task checked against the saved file system)
   - course tests and certificates
 
 ## Planned next (shown on the dashboard as planned, with no empty pages)
 
-- Databases: SQL editor with sample data
 - AI and machine learning visualisations
 - Mathematics for computer science
 - More languages (C, C++, Java, JavaScript, HTML and CSS)
