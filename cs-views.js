@@ -1,6 +1,6 @@
 // NAZON CS Lab: views (dashboard, courses, lesson viewer, lab, assessments, progress, certificate) and router
 const COURSES=[{id:'intro',mod:'A',n:'Introduction to Computer Science',d:'History, hardware and software, number systems, data representation, logic gates, Boolean algebra and algorithms.',L:INTRO,prac:['conv','logic']},
-  {id:'python',mod:'B',n:'Python Programming',d:'From print() to classes, with a real Python interpreter and auto-marked programming challenges.',L:pythonCourse(),cert:'Wrote 12 programs that gave the right output'},
+  {id:'python',mod:'B',n:'Python Programming',d:'From the first print to classes, files and tests, in real Python. Your programs are checked with hidden tests. With a course project.',L:pythonCourse(),cert:'Wrote tested programs in all 12 lessons'},
   {id:'arch',mod:'C',n:'Computer Architecture and Organization',d:'Registers, the fetch–decode–execute cycle, assembly language and the memory hierarchy, with the NZ-8 CPU.',L:ARCH,prac:['cpu']},
   {id:'net',mod:'D',n:'Computer Networking',d:'Addresses, cables, switching and routing, Wi-Fi, TCP and UDP, NAT, IP cameras and finding faults, with five labs for real jobs.',L:[NETC[0],NETX[0],NETC[1],...NETX.slice(1)],prac:['subnet','netfix','cablecheck','wifiplan','cctv']},
   {id:'os',mod:'F',n:'Operating Systems',d:'Processes and threads, CPU scheduling, memory and paging, virtual memory, deadlocks, synchronization, file systems and the Linux command line.',L:OSC,prac:['sched','page','bank','term']},
