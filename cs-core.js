@@ -36,26 +36,28 @@ function answerQ(box,q,j){const ok=j===q.a;$$('[data-opt]',box).forEach(b=>{cons
 // ---- Python runtime (Pyodide in a Web Worker: no page access, can be stopped) ----
 const PY=(()=>{const URL_='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
   const SRC=`importScripts('${URL_}pyodide.js');let py=null;
-onmessage=async e=>{const {code,input}=e.data;try{if(!py){postMessage({s:'loading'});py=await loadPyodide({indexURL:'${URL_}'});postMessage({s:'ready'})}
+onmessage=async e=>{const {code,input,data}=e.data;try{if(!py){postMessage({s:'loading'});py=await loadPyodide({indexURL:'${URL_}'});postMessage({s:'ready'})}
 py.setStdout({batched:t=>postMessage({o:t+'\\n'})});py.setStderr({batched:t=>postMessage({o:t+'\\n',e:1})});
-const g=py.globals.get('dict')();g.set('__nz_input',py.toPy(input||[]));
+const g=py.globals.get('dict')();g.set('__nz_input',py.toPy(input||[]));if(data!=null)g.set('__nz_data',data);
 try{await py.runPythonAsync('import builtins\\n_q=list(__nz_input)\\ndef _inp(p=""):\\n    print(p,end="")\\n    if not _q: raise EOFError("The program asked for input but the input box is empty. Type values in the Input box, one per line.")\\n    v=_q.pop(0); print(v); return v\\nbuiltins.input=_inp',{globals:g});await py.runPythonAsync(code,{globals:g})}finally{g.destroy()}postMessage({done:1})}catch(err){postMessage({err:String(err&&err.message||err)})}}`;
   let w=null,ready=false,stopFn=null;const mk=()=>new Worker(URL.createObjectURL(new Blob([SRC],{type:'text/javascript'})));
   const clean=m=>{const L=m.split('\n'),i=L.findIndex(l=>/File "<exec>"/.test(l));return(i>=0?L.slice(i):L.slice(-3)).map(l=>l.replace('File "<exec>", ','').replace(/^\s*line (\d+), in <module>$/,'Error on line $1:').replace(/^\s*line (\d+), in (\w+)$/,'Error on line $1, inside $2():')).join('\n').trim()};
-  function run(code,{input=[],onOut,limit=10000}={}){return new Promise(res=>{let out='',done=false,timer;const fin=r=>{if(done)return;done=true;clearTimeout(timer);stopFn=null;res({out,...r})};
+  function run(code,{input=[],data=null,onOut,limit=10000}={}){return new Promise(res=>{let out='',json='',done=false,timer;const fin=r=>{if(done)return;done=true;clearTimeout(timer);stopFn=null;res({out,json,...r})};
     const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>{w.terminate();w=null;ready=false;fin({err:`Stopped after ${ms/1000} s. Check for a loop that never ends.`,stopped:1})},ms)};
     if(!w){w=mk();ready=false}w.onmessage=e=>{const m=e.data;if(m.s==='loading'){onOut&&onOut('Loading Python (about 6 MB the first time; the browser keeps it after that)…',1);arm(90000)}else if(m.s==='ready'){ready=true;onOut&&onOut('',1);arm(limit)}
-      else if(m.o!=null){if(out.length<50000){out+=m.o;onOut&&onOut(out)}}else if(m.done)fin({});else if(m.err!=null)fin({err:clean(m.err)})};
+      else if(m.o!=null){if(data!=null&&m.o[0]==='\x1e')json=m.o.slice(1);else if(out.length<50000){out+=m.o;onOut&&onOut(out)}}else if(m.done)fin({});else if(m.err!=null)fin({err:clean(m.err)})};
     w.onerror=e=>{e.preventDefault();w.terminate();w=null;fin({err:'Python could not load. Check the internet connection, then run again.'})};
-    arm(ready?limit:90000);w.postMessage({code,input});stopFn=()=>{w.terminate();w=null;ready=false;fin({err:'Stopped.',stopped:1})}})}
-  return{run,stop:()=>stopFn&&stopFn()}})();
+    arm(ready?limit:90000);w.postMessage({code,input,data});stopFn=()=>{w.terminate();w=null;ready=false;fin({err:'Stopped.',stopped:1})}})}
+  // sends a task to the harness of cs-engine-pytask.js: mark a program, run it, or record it line by line
+  async function ask(task,{onOut,limit=25000}={}){const r=await run(PYTASK.HARNESS+"\nprint('\\x1e' + serve(__nz_data))",{data:JSON.stringify(task),onOut,limit});if(r.err||!r.json)throw new Error(r.stopped&&r.err!=='Stopped.'?'Stopped, because the program takes too long. Look for a loop that never ends, or for a calculation with enormous numbers.':r.err||'Python gave no answer. Try again.');return JSON.parse(r.json)}
+  return{run,ask,stop:()=>stopFn&&stopFn()}})();
 // ---- code editor component (textarea with line numbers, tab/indent support, Ctrl+Enter to run) ----
 function ideHTML(id,code,{file='main.py',input=false,extra=''}={}){return`<div class="ide" data-ide="${id}"><div class="tb"><b>${esc(file)}</b><span class="row"><button class="run" data-run="${id}">▶ Run</button><button data-stop="${id}" hidden>■ Stop</button><button data-reset="${id}">Reset</button>${extra}</span></div>
 <div class="ed"><div class="gut" aria-hidden="true"></div><div class="cw"><pre class="hl" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code editor">${esc(code)}</textarea></div></div>
 ${input?`<details class="noprint" style="border-top:1px solid var(--line);padding:6px 10px"><summary class="note">Input for input() (one value per line)</summary><textarea class="inp" rows="3" style="width:100%;margin-top:6px"></textarea></details>`:''}<div class="con" aria-live="polite"></div></div>`}
-function ideWire(root,{onRun}={}){root.addEventListener('input',e=>{const ta=e.target;if(ta.tagName==='TEXTAREA'&&ta.closest('.ed'))gutter(ta)});
+function ideWire(root,{onRun,go}={}){root.addEventListener('input',e=>{const ta=e.target;if(ta.tagName==='TEXTAREA'&&ta.closest('.ed'))gutter(ta)});
   root.addEventListener('keydown',e=>{const a=e.target;if(a.tagName!=='TEXTAREA'||!a.closest('.ed'))return;const id=a.closest('[data-ide]').dataset.ide;
-    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();ideRun(root,id,onRun);return}
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();go?go(id):ideRun(root,id,onRun);return}
     if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();a.setRangeText('    ',a.selectionStart,a.selectionEnd,'end');gutter(a);return}
     if(e.key==='Enter'){const s=a.value.slice(0,a.selectionStart),line=s.slice(s.lastIndexOf('\n')+1),cur=line.match(/^\s*/)[0],more=/:\s*$/.test(line)?'    ':'';e.preventDefault();a.setRangeText('\n'+cur+more,a.selectionStart,a.selectionEnd,'end');gutter(a)}});
   root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.run)ideRun(root,b.dataset.run,onRun);if(b.dataset.stop)PY.stop()});
