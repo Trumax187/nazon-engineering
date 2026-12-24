@@ -44,7 +44,7 @@ eq(o('cat /etc/shadow'),'\u0001cat: /etc/shadow: Permission denied','perm denied
 eq(o('cd /root'),'\u0001cd: /root: Permission denied','cd root');eq(o('echo hi > /etc/x'),'\u0001bash: /etc/x: Permission denied','write etc');
 o('chmod 600 a.txt');eq(o('ls -l a.txt').slice(0,10),'-rw-------','chmod octal');o('chmod u+x a.txt');eq(o('ls -l a.txt').slice(0,10),'-rwx------','chmod u+x');o('chmod go+r a.txt');eq(o('ls -l a.txt').slice(0,10),'-rwxr--r--','chmod go+r');
 eq(o('mkdir -p x/y/z && ls x/y'),'z/','mkdir -p');eq(o('rmdir x'),'\u0001rmdir: x: Directory not empty','rmdir nonempty');eq(o('rm x'),'\u0001rm: cannot remove \'x\': Is a directory (use rm -r)','rm dir');o('rm -r x');eq(o('ls x'),"ls: cannot access 'x': No such file or directory",'rm -r');
-eq(o('ls *.txt'),'a.txt  notes.txt','glob');o('cp notes.txt n2.txt');eq(o('wc -l n2.txt'),'4','cp');o('mv n2.txt ../n3.txt');eq(o('ls ../n3.txt'),'../n3.txt','mv');
+eq(o('ls *.txt'),'a.txt  notes.txt','glob');o('cp notes.txt n2.txt');eq(o('wc -l n2.txt'),'4 n2.txt','cp');o('mv n2.txt ../n3.txt');eq(o('ls ../n3.txt'),'../n3.txt','mv');
 eq(o('echo $USER in $HOME'),'nazon in /home/nazon','vars');eq(o("echo '$USER'"),'$USER','single quotes no expand');
 eq(/\[1\] \d+/.test(o('sleep 30 &')),true,'bg job');eq(/sleep 30/.test(o('ps')),true,'ps shows sleep');const pid=o('jobs').match(/PID (\d+)/)[1];eq(/Terminated/.test(o('kill '+pid)),true,'kill');eq(/Operation not permitted/.test(o('kill 1')),true,'kill init denied');
 eq(o('foo'),'\u0001foo: command not found. Type help for the list.','not found');eq(o('find ~ -name "*.csv"'),'/home/nazon/projects/loads.csv','find');
