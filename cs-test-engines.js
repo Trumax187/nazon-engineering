@@ -1,4 +1,4 @@
-const NUM=require('../src/sims/numbers.js'),LOGIC=require('../src/sims/logic.js'),CPU=require('../src/sims/cpu.js'),NET=require('../src/sims/net.js');
+const NUM=require('./cs-engine-numbers.js'),LOGIC=require('./cs-engine-logic.js'),CPU=require('./cs-engine-cpu.js'),NET=require('./cs-engine-net.js');
 let pass=0,fail=0;const eq=(a,b,m)=>{const ok=JSON.stringify(a)===JSON.stringify(b);ok?pass++:fail++;if(!ok)console.log('FAIL',m,'got',JSON.stringify(a),'want',JSON.stringify(b))};
 const th=(f,m)=>{try{f();fail++;console.log('FAIL (no error)',m)}catch(e){pass++}};
 // numbers: known conversions

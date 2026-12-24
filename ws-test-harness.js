@@ -2,7 +2,7 @@
 // so the tests check the same code that people use.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 module.exports=function(file){
-  const html=fs.readFileSync(file||[['..','index.html'],['..','..','wiring-studio.html']].map(a=>path.join(__dirname,...a)).find(f=>fs.existsSync(f)),'utf8');
+  const html=fs.readFileSync(file||path.join(__dirname,'wiring-studio.html'),'utf8');
   const parts=html.split(/<script(?: [^>]*)?>/).slice(1).map(s=>s.split('</script>')[0]).filter(s=>s.includes('function circuits()'));
   let js=parts[0];if(!js)throw new Error('page script not found');
   const store={};

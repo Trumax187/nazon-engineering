@@ -1,0 +1,16 @@
+# Builds cs-lab.html, one self-contained page, from the cs-*.js files and cs-style.css in this folder. Run: python3 cs-build.py
+import pathlib
+S=pathlib.Path(__file__).parent
+order=['cs-code-lessons.js','cs-engine-numbers.js','cs-engine-logic.js','cs-engine-cpu.js','cs-engine-net.js','cs-engine-os.js','cs-engine-shell.js','cs-lessons-intro.js','cs-lessons-archnet.js','cs-lessons-python.js','cs-lessons-os.js','cs-core.js','cs-screen-numbers.js','cs-screen-logic.js','cs-screen-cpu.js','cs-screen-net.js','cs-screen-os.js','cs-views.js']
+js='\n'.join(f'// ===== {f} =====\n'+(S/f).read_text(encoding='utf8') for f in order)
+html=f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NAZON Computer Science Lab</title>
+<meta name="description" content="NAZON Computer Science Lab: university-level lessons with a real Python interpreter, number systems and logic gate labs, an educational CPU simulator and a network simulator, with quizzes, practical assessments, progress tracking and certificates.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+{(S/'cs-style.css').read_text(encoding='utf8')}</style></head><body>
+<script>
+{js}
+</script></body></html>'''
+(S/'cs-lab.html').write_text(html,encoding='utf8');print('built',len(html)//1024,'KB')

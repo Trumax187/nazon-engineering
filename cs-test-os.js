@@ -1,4 +1,4 @@
-const OS=require('../src/sims/os.js'),SHELL=require('../src/sims/shell.js');
+const OS=require('./cs-engine-os.js'),SHELL=require('./cs-engine-shell.js');
 let pass=0,fail=0;const eq=(a,b,m)=>{const ok=JSON.stringify(a)===JSON.stringify(b);ok?pass++:fail++;if(!ok)console.log('FAIL',m,'got',JSON.stringify(a),'want',JSON.stringify(b))};const r2=x=>Math.round(x*100)/100;
 // Silberschatz: FCFS P1 24, P2 3, P3 3 -> avg wait 17; RR q=4 -> avg wait 5.66
 const P=[{id:'P1',arr:0,burst:24},{id:'P2',arr:0,burst:3},{id:'P3',arr:0,burst:3}];

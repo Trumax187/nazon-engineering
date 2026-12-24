@@ -4,24 +4,24 @@ Part of the NAZON platform, next to the Engineering Lab (`lab.html`) and Wiring 
 
 ## How it is built
 
-The source is modular. `build.py` joins it into one self-contained page, `dist/cs-lab.html`, so it can be hosted on GitHub Pages or opened from a file.
+The source is modular. `cs-build.py` joins it into one self-contained page, `cs-lab.html`, so it can be hosted on GitHub Pages or opened from a file.
 
 | Layer | Files | Contents |
 |---|---|---|
-| Simulation engines (no UI) | `src/sims/numbers.js`, `logic.js`, `cpu.js`, `net.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model |
-| Course content (no logic) | `src/content/intro.js`, `archnet.js`, `python.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
-| Core services | `src/core.js` | Saved progress (browser storage), marking, quiz feedback, the Python runtime and code editor |
-| Lab interfaces | `src/labs/*.js` | One screen per lab, built on the engines |
-| Pages and router | `src/views.js` | Dashboard, course library, lesson viewer, lab, assessments, progress, certificates |
-| Shared | `../code/data.js` | The 11 Python lessons from the Engineering Lab's Code department, reused rather than copied |
+| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model |
+| Course content (no logic) | `cs-lessons-intro.js`, `cs-lessons-archnet.js`, `cs-lessons-python.js`, `cs-lessons-os.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
+| Core services | `cs-core.js` | Saved progress (browser storage), marking, quiz feedback, the Python runtime and code editor |
+| Lab interfaces | `cs-screen-*.js` | One screen per lab, built on the engines |
+| Pages and router | `cs-views.js` | Dashboard, course library, lesson viewer, lab, assessments, progress, certificates |
+| Shared | `cs-code-lessons.js` | The 11 Python lessons from the Engineering Lab's Code department, reused rather than copied |
 
-Rebuild after changing any source: `python3 build.py`.
+Rebuild after changing any source: `python3 cs-build.py`.
 
 ## Testing
 
-- `node test/engines.test.js`: 67 checks against known textbook answers. They cover number conversions, two's complement, binary addition flags, IEEE 754 encodings, logic simplification, De Morgan, half adder, every sample CPU program, assembler errors, subnet maths, routed ping, DNS, DHCP, a missing gateway, a wrong mask, duplicate IPs and an unplugged cable.
-- `node test/os.test.js`: 63 checks of the OS engines and the shell against textbook answers (Silberschatz scheduling averages, FIFO 15 / LRU 12 / OPT 9 faults, Belady's anomaly, the Banker's safe sequence P1 P3 P4 P0 P2, races losing updates without a lock and never with one, shell permissions, pipes and redirection).
-- `test/crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
+- `node cs-test-engines.js`: 67 checks against known textbook answers. They cover number conversions, two's complement, binary addition flags, IEEE 754 encodings, logic simplification, De Morgan, half adder, every sample CPU program, assembler errors, subnet maths, routed ping, DNS, DHCP, a missing gateway, a wrong mask, duplicate IPs and an unplugged cable.
+- `node cs-test-os.js`: 63 checks of the OS engines and the shell against textbook answers (Silberschatz scheduling averages, FIFO 15 / LRU 12 / OPT 9 faults, Belady's anomaly, the Banker's safe sequence P1 P3 P4 P0 P2, races losing updates without a lock and never with one, shell permissions, pipes and redirection).
+- `cs-test-crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
 - Every Python exercise answer was run with real Python and gives its expected output.
 - Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and all nine practical assessments.
 
@@ -34,8 +34,8 @@ Rebuild after changing any source: `python3 build.py`.
 
 - **NZ-8 CPU**: an educational 8-bit accumulator machine with 64 bytes of memory and 18 instructions, in the style of SAP-1 and the Little Man Computer. The fetch–decode–execute steps follow textbook register transfers. It does not model any real processor's timing, pipeline or cache. The page says this.
 - **Network**: models IPv4 addressing, masks, Ethernet switching across links, ARP, default gateways, connected and static routes (longest prefix wins), TTL, DHCP (DORA) and DNS lookups. It does not model VLANs, NAT, TCP or UDP behaviour, link speed, MAC table ageing or real latency. Ping times are not shown, and the ping result is labelled simulated.
-- **Terminal**: a simulated Linux shell (`src/sims/shell.js`) over an in-memory file system saved in the browser. It supports about 40 commands (ls, cd, cat, mkdir, cp, mv, rm, chmod, grep, wc, sort, head, tail, find, ps, kill, jobs, echo, pipes, `>`/`>>`, `&&`, `;`, `&`, `$VAR`, globbing, Tab completion and history). Permissions are checked against rwx bits for the user `nazon`; `/etc` and `/root` are read-only and `/etc/shadow` is refused. It is not bash: no scripting language (if/for/while), no real processes, no networking, no editor. Scripts can be made executable, but running one only explains what would happen. `reset-lab` restores the files.
-- **Operating systems** (`src/sims/os.js`): CPU scheduling (FCFS, SJF, SRTF, priority, preemptive priority, round robin) with Gantt charts and the usual averages; contiguous allocation (first, best, worst and next fit, compaction, fragmentation figures); paging address translation; FIFO, LRU and OPT page replacement with a Belady check; the Banker's safety and request algorithms; and a two-thread race-condition stepper with an optional mutex. These are exact textbook models. Context-switch cost, I/O bursts, multilevel queues, TLBs and multi-level page tables are not modelled, and the lessons say so.
+- **Terminal**: a simulated Linux shell (`cs-engine-shell.js`) over an in-memory file system saved in the browser. It supports about 40 commands (ls, cd, cat, mkdir, cp, mv, rm, chmod, grep, wc, sort, head, tail, find, ps, kill, jobs, echo, pipes, `>`/`>>`, `&&`, `;`, `&`, `$VAR`, globbing, Tab completion and history). Permissions are checked against rwx bits for the user `nazon`; `/etc` and `/root` are read-only and `/etc/shadow` is refused. It is not bash: no scripting language (if/for/while), no real processes, no networking, no editor. Scripts can be made executable, but running one only explains what would happen. `reset-lab` restores the files.
+- **Operating systems** (`cs-engine-os.js`): CPU scheduling (FCFS, SJF, SRTF, priority, preemptive priority, round robin) with Gantt charts and the usual averages; contiguous allocation (first, best, worst and next fit, compaction, fragmentation figures); paging address translation; FIFO, LRU and OPT page replacement with a Belady check; the Banker's safety and request algorithms; and a two-thread race-condition stepper with an optional mutex. These are exact textbook models. Context-switch cost, I/O bursts, multilevel queues, TLBs and multi-level page tables are not modelled, and the lessons say so.
 - **Logic**: combinational circuits only. Feedback loops (latches and flip-flops) are detected and refused with an explanation. Simplification uses Quine–McCluskey (all prime implicants, essential ones first, then a greedy cover). That cover is minimal in the tested cases but is not guaranteed minimal in every case.
 
 ## Progress and certificates

@@ -82,7 +82,7 @@ svg .d-t{fill:var(--ink);font:13px Inter,sans-serif}svg .d-h{fill:var(--cyan);fo
 .term .tin{flex:1;min-width:120px;background:transparent;border:0;outline:0;padding:0;min-height:auto;font:inherit;color:var(--ink);caret-color:var(--orange)}.term .to div{white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body>
 <script>
-// ===== ../../code/data.js =====
+// ===== cs-code-lessons.js =====
 // NAZON Code lessons: content. Each lesson: t title, b body (HTML), ex example code, task, start, expect (exact output), need (words the code must use), hint, sol
 const JM=(body)=>`public class Main {\n    public static void main(String[] args) {\n${body.split('\n').map(l=>'        '+l).join('\n')}\n    }\n}`;
 const CODE={
@@ -214,7 +214,7 @@ const CYBER=[
     ['Someone tries 10,000 receipt codes in one minute. Best defence?',['Rate limiting and lock-outs for repeated failures','A bigger server','Nothing can be done'],0,'Limiting attempts makes guessing impossible in practice.']],
  do:['Run the Security department\'s app audit before every launch.','Keep keys on the server and turn on row-level security.','Log failed attempts and check the logs every week.']}];
 
-// ===== sims/numbers.js =====
+// ===== cs-engine-numbers.js =====
 // NAZON CS Lab: number systems engine (pure functions, no UI)
 const NUM=(()=>{
 const DIG='0123456789ABCDEF',NAMES={2:'binary',8:'octal',10:'decimal',16:'hexadecimal'};
@@ -248,7 +248,7 @@ return{parse,fmt,divSteps,placeSteps,toTwos,fromTwos,add,float32,textCodes,range
 })();
 if(typeof module!=='undefined')module.exports=NUM;
 
-// ===== sims/logic.js =====
+// ===== cs-engine-logic.js =====
 // NAZON CS Lab: logic engine - gate circuits, Boolean expression parser, truth tables, Quine-McCluskey simplification
 const LOGIC=(()=>{
 const GATES={AND:{n:2,f:a=>a[0]&a[1]},OR:{n:2,f:a=>a[0]|a[1]},NOT:{n:1,f:a=>1-a[0]},NAND:{n:2,f:a=>1-(a[0]&a[1])},NOR:{n:2,f:a=>1-(a[0]|a[1])},XOR:{n:2,f:a=>a[0]^a[1]},XNOR:{n:2,f:a=>1-(a[0]^a[1])},IN:{n:0},OUT:{n:1,f:a=>a[0]}};
@@ -295,7 +295,7 @@ return{GATES,evaluate,circuitTable,parse,exprTable,simplify,sop,equivalent,vars}
 })();
 if(typeof module!=='undefined')module.exports=LOGIC;
 
-// ===== sims/cpu.js =====
+// ===== cs-engine-cpu.js =====
 // NAZON CS Lab: NZ-8, an educational 8-bit accumulator CPU with an assembler.
 // This is a teaching model, not an emulator of any real processor.
 const CPU=(()=>{
@@ -368,7 +368,7 @@ return{ISA,BYCODE,MEM,assemble,reset,plan,step,run,disasm,SAMPLES};
 })();
 if(typeof module!=='undefined')module.exports=CPU;
 
-// ===== sims/net.js =====
+// ===== cs-engine-net.js =====
 // NAZON CS Lab: network simulator engine. Models IPv4 addressing, subnet masks, Ethernet switching with MAC learning,
 // ARP, default gateways, static and connected routes, TTL, DHCP and DNS. It is a teaching model: no real packets are sent.
 const NET=(()=>{
@@ -461,7 +461,7 @@ return{ip2n,n2ip,maskN,sameNet,subnet,TYPES,device,connect,linkAt,other,l2,forwa
 })();
 if(typeof module!=='undefined')module.exports=NET;
 
-// ===== sims/os.js =====
+// ===== cs-engine-os.js =====
 // NAZON CS Lab: operating-system algorithms (pure functions). CPU scheduling, memory allocation, address translation,
 // page replacement, the Banker's algorithm and a race-condition interleaving model.
 const OS=(()=>{
@@ -532,7 +532,7 @@ return{schedule,memInit,alloc,free,compact,memStats,translate,pageReplace,banker
 })();
 if(typeof module!=='undefined')module.exports=OS;
 
-// ===== sims/shell.js =====
+// ===== cs-engine-shell.js =====
 // NAZON CS Lab: a simulated Linux shell. In-memory file system with owners and rwx permissions, a process table,
 // pipes (|), redirection (> >>), sequencing (; &&), quoting, $VARIABLES and * globbing. Nothing touches a real system.
 const SHELL=(()=>{
@@ -648,7 +648,7 @@ return{create};
 })();
 if(typeof module!=='undefined')module.exports=SHELL;
 
-// ===== content/intro.js =====
+// ===== cs-lessons-intro.js =====
 // NAZON CS Lab: course content - Introduction to Computer Science. Content only; no simulation logic here.
 // Lesson shape: {id,t,level,mins,obj[],intro,theory,diagram,examples,lab:{tool,preset,steps[]},ex:[{q,ans[]|num,tol,why,hint}],quiz:[{q,o[],a,why[]}],sum[],read:[[title,url]]}
 const SVG={
@@ -822,7 +822,7 @@ const INTRO=[
  read:[['Cormen, Leiserson, Rivest, Stein: Introduction to Algorithms (MIT Press)','https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/'],['Python docs: the bisect module (binary search)','https://docs.python.org/3/library/bisect.html']]}];
 if(typeof module!=='undefined')module.exports={INTRO,SVG};
 
-// ===== content/archnet.js =====
+// ===== cs-lessons-archnet.js =====
 // NAZON CS Lab: course content - Computer Architecture and Computer Networking (foundation lessons)
 const ARCH=[
 {id:'ar1',t:'Inside the CPU: registers and the fetch–decode–execute cycle',level:'Intermediate',mins:40,
@@ -907,7 +907,7 @@ const NETC=[
  read:[['RFC 826: Address Resolution Protocol','https://www.rfc-editor.org/rfc/rfc826'],['RFC 2131: Dynamic Host Configuration Protocol','https://www.rfc-editor.org/rfc/rfc2131'],['RFC 1034: Domain Names, concepts and facilities','https://www.rfc-editor.org/rfc/rfc1034']]}];
 if(typeof module!=='undefined')module.exports={ARCH,NETC};
 
-// ===== content/python.js =====
+// ===== cs-lessons-python.js =====
 // NAZON CS Lab: Python course. Reuses the 11 lessons from the Engineering Lab's Code department (CODE.py.L: body, example,
 // task, expected output, hint, answer) and adds the full lesson structure. Lesson 12 (classes) is new.
 const PYDOC='https://docs.python.org/3/tutorial/';
@@ -957,7 +957,7 @@ function pythonCourse(){return CODE.py.L.map((l,i)=>({id:'py'+(i+1),t:l.t,level:
   .concat([{id:'py12',t:PY12.t,level:PY12.level,mins:PY12.mins,obj:PY12.obj,intro:'<p>'+PY12.intro+'</p>',theory:PY12.b,code:PY12.ex,codeTask:{task:PY12.task,start:PY12.start,expect:PY12.expect,need:PY12.need,hint:PY12.hint,sol:PY12.sol},lab:{tool:'py',preset:PY12.ex,steps:['Open the Python lab with the Battery class loaded.','Make a second battery, Battery(25.6, 100, 0.9), and print its hours at 400 W.','Add a method that returns the energy in kWh including the full capacity (no depth of discharge).']},quiz:PY12.quiz,sum:PY12.sum,read:PY12.read}])}
 if(typeof module!=='undefined')module.exports={PYX,PY12,pythonCourse};
 
-// ===== content/os.js =====
+// ===== cs-lessons-os.js =====
 // NAZON CS Lab: course content - Operating Systems (Module F)
 SVG.states=`<svg viewBox="0 0 600 230" role="img" aria-label="Process state diagram: New to Ready (admitted), Ready to Running (scheduler dispatch), Running to Ready (interrupt), Running to Waiting (I/O or event wait), Waiting to Ready (I/O done), Running to Terminated (exit)"><g class="d-t" text-anchor="middle">
 <ellipse cx="70" cy="60" rx="55" ry="26" class="d-c"/><text x="70" y="65">New</text><ellipse cx="230" cy="60" rx="60" ry="26" class="d-o"/><text x="230" y="65">Ready</text><ellipse cx="420" cy="60" rx="62" ry="26" class="d-o"/><text x="420" y="65">Running</text>
@@ -1107,7 +1107,7 @@ const OSC=[
  read:[['The Linux Command Line, by William Shotts (free book)','https://linuxcommand.org/tlcl.php'],['GNU Coreutils manual','https://www.gnu.org/software/coreutils/manual/']]}];
 if(typeof module!=='undefined')module.exports={OSC};
 
-// ===== core.js =====
+// ===== cs-core.js =====
 // NAZON CS Lab: core services - storage, routing, UI helpers, marking, Python runtime and editor component
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1167,7 +1167,7 @@ async function ideRun(root,id,onRun){const box=$(`[data-ide="${id}"]`,root),ta=$
   rb.disabled=false;sb.hidden=true;con.innerHTML=esc(r.out||'')+(r.err?`<span class="e">${esc(r.err)}</span>`:'');if(!r.out&&!r.err)con.innerHTML='<span class="s">(The program ran but printed nothing.)</span>';onRun&&onRun(id,r,ta.value);return r}
 if(typeof module!=='undefined')module.exports={markText,norm};
 
-// ===== labs/numbers.js =====
+// ===== cs-screen-numbers.js =====
 // Lab UI: Python IDE and number-systems lab
 const LAB={};
 LAB.py={n:'Python IDE',d:'Write and run real Python 3 in your browser',render(el,preset){const L=STORE.d.labs,files=L.pyFiles=L.pyFiles||{'main.py':'# Write Python here and press Run (or Ctrl+Enter)\nname = "NAZON"\nfor i in range(3):\n    print(f"Hello {name} {i}")'};
@@ -1212,7 +1212,7 @@ LAB.numbers={n:'Number systems',d:'Convert bases, two\'s complement, binary arit
       const go=()=>{const c=NUM.textCodes($('#xv',el).value.slice(0,40));$('#xr',el).innerHTML=c.length?`<table class="t tt"><tr><th>Char</th><th>Code point</th><th>Hex</th><th>Binary</th><th>UTF-8 bytes</th></tr>${c.map(x=>`<tr><td>${esc(x.ch)}</td><td>${x.cp}</td><td>U+${x.hex}</td><td>${x.cp<256?x.bin:'—'}</td><td>${x.utf8}</td></tr>`).join('')}</table><p class="note">ASCII covers code points 0–127, stored as one byte. Characters beyond that take 2–4 bytes in UTF-8.</p>`:''};$('#xv',el).oninput=go;go()}};
   el.onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;preset=null;draw()}};draw()}};
 
-// ===== labs/logic.js =====
+// ===== cs-screen-logic.js =====
 // Lab UI: logic gate circuit editor and Boolean expression workbench
 LAB.logic={n:'Logic gates',d:'Build gate circuits, get truth tables, simplify Boolean expressions',render(el,preset){
   const L=STORE.d.labs,PRE={
@@ -1278,7 +1278,7 @@ LAB.logic={n:'Logic gates',d:'Build gate circuits, get truth tables, simplify Bo
   document.addEventListener('keydown',function k(e){if(!el.isConnected){document.removeEventListener('keydown',k);return}if((e.key==='Delete'||e.key==='Backspace')&&sel!=null&&e.target.tagName!=='INPUT'&&tab==='circ'){C.nodes=C.nodes.filter(n=>n.id!==sel);C.nodes.forEach(n=>n.ins=n.ins.map(x=>x===sel?null:x));sel=null;save();drawCirc()}});
   draw()}};
 
-// ===== labs/cpu.js =====
+// ===== cs-screen-cpu.js =====
 // Lab UI: NZ-8 educational CPU - assembler, animated datapath, memory, micro-step / step / run
 LAB.cpu={n:'CPU and assembly',d:'Watch instructions move through registers, the ALU and memory',render(el,preset){
   const L=STORE.d.labs;let src=preset&&CPU.SAMPLES[preset]?CPU.SAMPLES[preset].src:(L.cpu||CPU.SAMPLES.add.src),asm=null,s=null,queue=[],last=null,instrAt=0,micro=0,timer=null,speed=+(L.cpuSpeed||4);
@@ -1326,7 +1326,7 @@ LAB.cpu={n:'CPU and assembly',d:'Watch instructions move through registers, the 
   assemble();
   const obs=new MutationObserver(()=>{if(!el.isConnected||!$('#dp',el)){stop();obs.disconnect()}});obs.observe(document.body,{childList:true,subtree:true})}};
 
-// ===== labs/net.js =====
+// ===== cs-screen-net.js =====
 // Lab UI: network simulator - topology editor, device configuration, ping/DHCP with packet animation, subnet calculator
 LAB.net={n:'Network',d:'Build a network, set IP addresses, ping, DHCP, DNS and routing',render(el,preset){
   const L=STORE.d.labs;let T;const load=k=>{T=NET.SAMPLES[k].build()};
@@ -1395,7 +1395,7 @@ LAB.net={n:'Network',d:'Build a network, set IP addresses, ping, DHCP, DNS and r
   if(preset==='two')$('#pdst',el).value='192.168.2.10';if(preset==='dhcp')$('#pdst',el).value='10.0.0.1';
   redraw();const first=T.devs.find(d=>d.type==='pc');if(first){$('#psrc',el).value=first.id}}};
 
-// ===== labs/os.js =====
+// ===== cs-screen-os.js =====
 // Lab UI: simulated Linux terminal, and OS experiments (scheduling, memory, page replacement, Banker's, race condition)
 LAB.term={n:'Terminal',d:'A simulated Linux shell: files, permissions, pipes and processes',render(el,preset){const L=STORE.d.labs,sh=SHELL.create(L.sh);let hi=-1;
   el.innerHTML=`<div class="split"><div><div id="tw" class="term" role="log" aria-live="polite"></div><div class="row" style="margin-top:8px">${['help','ls -l','cd ..','pwd','ps','clear'].map(c=>`<button data-c="${esc(c)}" class="mono">${esc(c)}</button>`).join('')}<button id="ttab" class="mono" title="Complete the name">Tab</button></div>
@@ -1498,7 +1498,7 @@ LAB.os={n:'OS experiments',d:'CPU scheduling, memory allocation, paging, page re
     $('#rl',o).onchange=e=>{lock=e.target.checked;order=[];$('#rstats',o).innerHTML='';go()};$('#ri',o).oninput=e=>{n=Math.max(1,Math.min(20,+e.target.value||1));order=[];go()};go()}
   draw()}};
 
-// ===== views.js =====
+// ===== cs-views.js =====
 // NAZON CS Lab: views (dashboard, courses, lesson viewer, lab, assessments, progress, certificate) and router
 const COURSES=[{id:'intro',mod:'A',n:'Introduction to Computer Science',d:'History, hardware and software, number systems, data representation, logic gates, Boolean algebra and algorithms.',L:INTRO},
   {id:'python',mod:'B',n:'Python Programming',d:'From print() to classes, with a real Python interpreter and auto-marked programming challenges.',L:pythonCourse()},

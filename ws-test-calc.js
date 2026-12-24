@@ -1,6 +1,6 @@
-// Wiring Studio calculation tests. Run: node test/calc.test.js
+// Wiring Studio calculation tests. Run: node ws-test-calc.js
 // Expected values are typed here from the published tables or worked out by hand, not copied from the app.
-const load=require('./harness.js');let W=load(),pass=0,fail=0;const {S}=W;
+const load=require('./ws-test-harness.js');let W=load(),pass=0,fail=0;const {S}=W;
 const ok=(n,c,x)=>{c?pass++:(fail++,console.log('✗',n,x===undefined?'':x))},near=(n,a,b,t=.01)=>ok(n,Math.abs(a-b)<=t,`got ${a}, expected ${b}`);
 const reset=o=>{S.items=[];S.house=[];S.cabOv={};S.mcbOv={};S.supply='1ph';S.phOv={};S.site={rows:{}};S.cs=Object.assign({amb:30,grp:1,meth:'B',ze:.8,join:'loop',ra:0,per:8},o||{})};
 let id=1;const put=(t,x,y)=>{const i={id:id++,t,x,y};S.items.push(i);return i};

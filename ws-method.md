@@ -19,12 +19,12 @@ Not checked: conduit fill, selectivity, heating during a fault, socket floor are
 
 ## Tests: run all three after every change
 
-    node test/calc.test.js
-    node test/crosscheck.js
-    python3 test/crosscheck.py
+    node ws-test-calc.js
+    node ws-test-crosscheck.js
+    python3 ws-test-crosscheck.py
 
-- `calc.test.js`: 586 checks against published table values and hand-worked sums, and 48 complete house designs.
-- `crosscheck.js` and `crosscheck.py`: 1,500 random designs (10,374 circuits) worked out again by a separate Python program. No mismatches on 23 December 2026.
+- `ws-test-calc.js`: 586 checks against published table values and hand-worked sums, and 48 complete house designs.
+- `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,374 circuits) worked out again by a separate Python program. No mismatches on 23 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
 
