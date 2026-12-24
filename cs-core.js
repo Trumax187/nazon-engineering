@@ -14,7 +14,7 @@ async function saveFile(filename,data,type){if(DL){try{await DL.save({filename,d
 const view={}; // every page of the app, filled in by cs-instructor.js and cs-views.js
 // ---- storage ----
 const STORE=(()=>{const K='nazon-cs-v1';let d;try{d=JSON.parse(localStorage.getItem(K))||{}}catch(e){d={}}
-  const def={name:'',done:{},quiz:{},ex:{},code:{},tests:{},prac:{},last:null,labs:{},started:Date.now()};for(const k in def)if(d[k]==null)d[k]=def[k];
+  const def={name:'',done:{},quiz:{},ex:{},code:{},tests:{},prac:{},certs:{},last:null,labs:{},started:Date.now()};for(const k in def)if(d[k]==null)d[k]=def[k];
   let t=null;const save=()=>{clearTimeout(t);t=setTimeout(()=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){toast('Progress could not be saved: browser storage is full or blocked.')}},150)};
   return{d,save,reset(){for(const k of Object.keys(d))delete d[k];Object.assign(d,JSON.parse(JSON.stringify(def)),{started:Date.now()});save()},exportJSON:()=>JSON.stringify({app:'NAZON CS Lab',v:1,saved:new Date().toISOString(),data:d},null,1),
     importJSON(s){const j=JSON.parse(s);if(j.app!=='NAZON CS Lab'||!j.data)throw new Error('This is not a NAZON CS Lab progress file.');Object.assign(d,j.data);save()}}})();

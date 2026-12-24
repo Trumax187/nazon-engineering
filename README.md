@@ -10,7 +10,7 @@ By Amen Z. Nkhowani.
 | `cs-lab.html` | **NAZON Computer Science Lab**: fifteen labs. Computers: a 3D computer to open and repair, number systems, logic gates wired on real chips, an educational CPU. Programs and networks: real Python, a Linux terminal, a network simulator, operating system experiments. Cyber security (defence only): safe or scam, passwords and encryption, defending a server, securing a 3D office. Databases: real SQL on SQLite with 28 marked challenges, database design, transactions and indexes. Each lab has a Lab Instructor: a narrated video, a live demonstration, written steps and a printable lab sheet. Also lessons, quizzes, assessments and certificates. |
 | `index.html` | Home page linking all the tools. |
 
-Each tool is a single HTML file and needs no server. The Computer Science Lab also uses the video, picture and SQLite files beside it. Only `cs-lab.html` is built from smaller files, with `python3 cs-build.py`.
+Each tool is a single HTML file and needs no server. The Computer Science Lab also uses the video, picture, SQLite and certificate files beside it. Only `cs-lab.html` is built from smaller files, with `python3 cs-build.py`.
 
 ## Run it on your computer
 Open `index.html` in Chrome or Edge. An internet connection is needed the first time for fonts and the 3D library.
@@ -31,6 +31,7 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | `cs-core.js`, `cs-views.js`, `cs-style.css`, `cs-build.py` | Computer Science Lab: shared parts and the builder |
 | `cs-instructor.js`, `cs-guide-sec.js`, `cs-guide-db.js` | Computer Science Lab: the Lab Instructor (steps, questions, answers, demonstrations, lab sheets) |
 | `cs-content-sec.js`, `cs-words.js`, `cs-style-sec.css` | Security labs: training messages, the word list for passphrases, and their styles |
+| `cs-certificate.js`, `cs-certificate-qr.js`, `cs-certificate-fonts.js` | The certificate: its drawing and rules, the QR codes, and the letters it is written in. **Upload `cs-certificate-fonts.js` with the page**: it is loaded only when a certificate is opened |
 | `cs-sqlite.js` | Database labs: the SQLite engine. The page loads it only when a database lab is opened. **Upload it with the page** |
 | `cs-db-client.js`, `cs-style-db.css` | Database labs: starting and stopping SQLite, the SQL editor, the result tables, and the styles |
 | `cs-art.js`, `cs-model-pc.js`, `cs-model-office.js` | Computer Science Lab: drawings of the equipment, the 3D computer and the 3D office |

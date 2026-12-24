@@ -28,6 +28,7 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - `node cs-test-chips.js`: 1,218 checks. 400 random circuits are wired on chips and traced pin by pin; every output agrees with the logic engine for every input.
 - `node cs-test-sec.js`: about 3,700 checks of the security engine. SHA-1, SHA-256 and HMAC agree with Node's own library for 300 random inputs each, and with the published examples. One-time codes give the RFC 4226 and RFC 6238 test values. Web addresses agree with the browser's own parser. 400 random firewalls agree with a second, simpler version. Every login-record exercise contains the clues it needs, for 240 random mornings. Improving any office setting never makes the result worse.
 - `node cs-test-db.js`: 765 checks of the database labs against the real SQLite engine. Every challenge accepts its own solution and refuses nonsense, a wrong order and a typed-in copy of the result. The drawn joins agree with SQLite for 150 random pairs of tables. Every design that the lab calls good joins back to the original sheet without loss. Every SQL example in the lessons runs, and the number exercises give the stated answers.
+- `node cs-test-cert.js`: 294 checks of the certificates. For every course, leaving out any single step keeps the certificate locked. The number stays the same, names are written safely, and every practical test belongs to exactly one course.
 - `cs-test-crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
 - Every Python exercise answer was run with real Python and gives its expected output.
 - Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and the practical assessments.
@@ -76,7 +77,12 @@ Rebuild after changing any source: `python3 cs-build.py`.
 
 ## Progress and certificates
 
-Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The Progress page can download and restore it as a file. A certificate unlocks when every lesson in a course is complete and the course test is passed at 70% or more. Certificates state that they are a self-study record, not an accredited qualification.
+Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The Progress page can download and restore it as a file. A certificate unlocks when every lesson in a course is complete, the course test is passed at 70% or more, and all practical tests of that course are passed. For Python the 12 programming exercises take the place of practical tests.
+
+- The certificate is one drawing (`cs-certificate.js`), A4 landscape. It can be printed, saved as a PDF, or saved as a picture. Its letters come from `cs-certificate-fonts.js`, so it looks the same on every device.
+- It shows the name, course, certificate number, date, test score, practical tests, and study time (the sum of the lesson times, to the nearest half hour). It states that it is a self-study record, not an accredited qualification.
+- The number is made once, when the certificate is earned, and kept with the student's progress. **It cannot be checked by anyone else**, because nothing is stored on a server. The QR code therefore opens the course page and does not claim to verify the certificate. Real verification needs accounts and an online database.
+- The signature line is left empty, to be signed by hand on paper.
 
 ## Built so far
 
