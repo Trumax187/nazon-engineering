@@ -7,7 +7,7 @@ html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NAZON Computer Science Lab</title>
 <meta name="description" content="NAZON Computer Science Lab: university-level lessons with a real Python interpreter, number systems and logic gate labs, an educational CPU simulator and a network simulator, with quizzes, practical assessments, progress tracking and certificates.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
 {(S/'cs-style.css').read_text(encoding='utf8')}{(S/'cs-style-sec.css').read_text(encoding='utf8')}{(S/'cs-style-db.css').read_text(encoding='utf8')}{(S/'cs-style-link.css').read_text(encoding='utf8')}{(S/'cs-style-lesson.css').read_text(encoding='utf8')}</style></head><body>
 <script>

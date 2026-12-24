@@ -9,16 +9,16 @@ LAB.hw={n:'Inside the computer',d:'Take a desktop computer apart, build it again
   const cv=$('#hwc',el),box=$('#hwv',el);
   // ---------- 3D view ----------
   function start3D(T){
-    const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
+    const r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
     const s=new T.Scene(),cam=new T.PerspectiveCamera(30,1.6,1,600);
     // studio lighting: soft boxes that the metal and glass reflect
     const e=new T.Scene(),B=(w,h,d,x,y,z,c,i)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i)}));m.position.set(x,y,z);e.add(m)};
-    e.add(new T.Mesh(new T.SphereGeometry(60,24,16),new T.MeshBasicMaterial({color:0x39435a,side:T.BackSide})));B(34,1,22,0,34,14,'#ffffff',11);B(1,26,24,-42,10,16,'#dfe9ff',8);B(1,22,18,42,6,14,'#ffe2c4',6);B(34,14,1,4,16,48,'#eef3ff',3.6);B(90,1,90,0,-34,0,'#2a3346',1.2);
+    e.add(new T.Mesh(new T.SphereGeometry(60,24,16),new T.MeshBasicMaterial({color:0x7a8597,side:T.BackSide})));B(34,1,22,0,34,14,'#ffffff',9);B(1,26,24,-42,10,16,'#eaf1ff',7);B(1,22,18,42,6,14,'#fff1e2',5);B(34,14,1,4,16,48,'#f4f7ff',3.2);B(90,1,90,0,-34,0,'#dfe5ee',1.1);
     const pg=new T.PMREMGenerator(r);s.environment=pg.fromScene(e,.03).texture;pg.dispose();
-    const key=new T.DirectionalLight(0xfff4e6,1.7);key.position.set(26,50,80);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-55,right:55,top:48,bottom:-45,near:10,far:190});key.shadow.bias=-.0006;key.shadow.normalBias=.07;s.add(key);
-    // bench mat that fades into the page
-    const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),gr=g.createRadialGradient(256,256,20,256,256,256);gr.addColorStop(0,'rgba(66,84,120,1)');gr.addColorStop(.45,'rgba(44,58,90,1)');gr.addColorStop(1,'rgba(20,29,54,0)');g.fillStyle=gr;g.fillRect(0,0,512,512);
-    const ft=new T.CanvasTexture(c);ft.encoding=T.sRGBEncoding;const fl=new T.Mesh(new T.PlaneGeometry(230,190),new T.MeshStandardMaterial({map:ft,transparent:true,roughness:.75}));fl.rotation.x=-Math.PI/2;fl.position.set(0,-24.4,6);fl.receiveShadow=true;s.add(fl);
+    const key=new T.DirectionalLight(0xffffff,1.65);key.position.set(-26,58,74);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-55,right:55,top:48,bottom:-45,near:10,far:190});key.shadow.bias=-.0006;key.shadow.normalBias=.07;s.add(key);
+    // white bench: a soft dark patch where the case stands, and the shadow it casts
+    const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),gr=g.createRadialGradient(128,128,8,128,128,128);gr.addColorStop(0,'rgba(20,30,52,.5)');gr.addColorStop(.55,'rgba(20,30,52,.3)');gr.addColorStop(1,'rgba(20,30,52,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);
+    const ft=new T.CanvasTexture(c),fl=new T.Group(),lie=(m,y)=>{m.rotation.x=-Math.PI/2;m.position.y=y;fl.add(m);return m};lie(new T.Mesh(new T.PlaneGeometry(74,46),new T.MeshBasicMaterial({map:ft,transparent:true,depthWrite:false,toneMapped:false})),-24.35);lie(new T.Mesh(new T.PlaneGeometry(260,200),new T.ShadowMaterial({opacity:.2,color:0x14203a})),-24.4).receiveShadow=true;s.add(fl);
     const m=PCMODEL(T);s.add(m.root);
     const v={T,r,s,cam,m,yaw:-.36,pitch:.16,dist:118,tx:0,ty:-1,tz:0,explode:0,anim:[],raf:0,spinning:false,tgt:null,last:0};
     const HOME={yaw:-.36,pitch:.16,dist:118,tx:0,ty:-1,tz:0};v.HOME=HOME;
