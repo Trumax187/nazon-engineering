@@ -1,12 +1,15 @@
 // NAZON CS Lab: core services - storage, routing, UI helpers, marking, Python runtime and editor component
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// pointer position in an SVG's own units, whatever its size on the screen
+function svgPoint(sv,e){const m=sv.getScreenCTM().inverse();return{x:e.clientX*m.a+m.e,y:e.clientY*m.d+m.f}}
 function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms)}
 // ---- file saving: the Claude app's downloads capability when available, otherwise a normal browser download (GitHub Pages) ----
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 async function saveFile(filename,data,type){if(DL){try{await DL.save({filename,data});return}catch(e){toast('The file was not saved.');return}}
   if(window.claude&&window.claude.use){toast('Saving files is not available in this view.');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;document.body.append(a);a.click();a.remove()}
+const view={}; // every page of the app, filled in by cs-instructor.js and cs-views.js
 // ---- storage ----
 const STORE=(()=>{const K='nazon-cs-v1';let d;try{d=JSON.parse(localStorage.getItem(K))||{}}catch(e){d={}}
   const def={name:'',done:{},quiz:{},ex:{},code:{},tests:{},prac:{},last:null,labs:{},started:Date.now()};for(const k in def)if(d[k]==null)d[k]=def[k];
@@ -41,7 +44,7 @@ try{await py.runPythonAsync('import builtins\\n_q=list(__nz_input)\\ndef _inp(p=
   return{run,stop:()=>stopFn&&stopFn()}})();
 // ---- code editor component (textarea with line numbers, tab/indent support, Ctrl+Enter to run) ----
 function ideHTML(id,code,{file='main.py',input=false,extra=''}={}){return`<div class="ide" data-ide="${id}"><div class="tb"><b>${esc(file)}</b><span class="row"><button class="run" data-run="${id}">▶ Run</button><button data-stop="${id}" hidden>■ Stop</button><button data-reset="${id}">Reset</button>${extra}</span></div>
-<div class="ed"><div class="gut" aria-hidden="true"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code editor">${esc(code)}</textarea></div>
+<div class="ed"><div class="gut" aria-hidden="true"></div><div class="cw"><pre class="hl" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python code editor">${esc(code)}</textarea></div></div>
 ${input?`<details class="noprint" style="border-top:1px solid var(--line);padding:6px 10px"><summary class="note">Input for input() (one value per line)</summary><textarea class="inp" rows="3" style="width:100%;margin-top:6px"></textarea></details>`:''}<div class="con" aria-live="polite"></div></div>`}
 function ideWire(root,{onRun}={}){root.addEventListener('input',e=>{const ta=e.target;if(ta.tagName==='TEXTAREA'&&ta.closest('.ed'))gutter(ta)});
   root.addEventListener('keydown',e=>{const a=e.target;if(a.tagName!=='TEXTAREA'||!a.closest('.ed'))return;const id=a.closest('[data-ide]').dataset.ide;
@@ -50,7 +53,10 @@ function ideWire(root,{onRun}={}){root.addEventListener('input',e=>{const ta=e.t
     if(e.key==='Enter'){const s=a.value.slice(0,a.selectionStart),line=s.slice(s.lastIndexOf('\n')+1),cur=line.match(/^\s*/)[0],more=/:\s*$/.test(line)?'    ':'';e.preventDefault();a.setRangeText('\n'+cur+more,a.selectionStart,a.selectionEnd,'end');gutter(a)}});
   root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.run)ideRun(root,b.dataset.run,onRun);if(b.dataset.stop)PY.stop()});
   $$('.ed textarea',root).forEach(gutter)}
-function gutter(ta){const n=ta.value.split('\n').length;ta.rows=Math.max(8,n+1);ta.previousElementSibling.textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}
+// colours for keywords, text, numbers, comments and names, drawn behind the transparent text box
+const KW=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case'.split(' ')),BI=new Set('print input len range int float str list dict set tuple sum min max sorted open type enumerate zip map filter abs round bool any all isinstance super reversed repr ord chr bin hex'.split(' '));
+function paint(src){return src.replace(/(#[^\n]*)|([rbfRBF]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(@\w+)|\b(\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?|0[xb][\da-fA-F]+)\b|([A-Za-z_]\w*)|([<>&])/g,(m,c,s,d,n,w,x)=>c?`<span class="c">${esc(c)}</span>`:s?`<span class="s">${esc(s)}</span>`:d?`<span class="d">${d}</span>`:n?`<span class="n">${n}</span>`:w?(KW.has(w)?`<span class="k">${w}</span>`:BI.has(w)?`<span class="f">${w}</span>`:w):esc(x))}
+function gutter(ta){const n=ta.value.split('\n').length;ta.rows=Math.max(8,n+1);const cw=ta.parentElement;$('.hl',cw).innerHTML=paint(ta.value)+'\n';cw.previousElementSibling.textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}
 async function ideRun(root,id,onRun){const box=$(`[data-ide="${id}"]`,root),ta=$('.ed textarea',box),con=$('.con',box),rb=$(`[data-run="${id}"]`,box),sb=$(`[data-stop="${id}"]`,box),inp=$('.inp',box);
   rb.disabled=true;sb.hidden=false;con.innerHTML='<span class="s">Running…</span>';
   const r=await PY.run(ta.value,{input:inp?inp.value.split('\n').filter(x=>x!==''):[],onOut:(t,sys)=>{con.innerHTML=sys?`<span class="s">${esc(t)}</span>`:esc(t)}});

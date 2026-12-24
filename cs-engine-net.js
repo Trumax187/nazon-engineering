@@ -80,7 +80,7 @@ function check(T){const w=[];T.devs.forEach(d=>{d.ports.forEach(p=>{if(p.ip&&ip2
 const SAMPLES={
 lan:{n:'One office LAN',build(){seq=1;const T={devs:[],links:[]},sw=device('switch',300,200),a=device('pc',100,80),b=device('pc',100,320),s=device('server',500,80),c=device('pc',500,320);T.devs.push(sw,a,b,s,c);
   [[a,'192.168.1.10'],[b,'192.168.1.11'],[s,'192.168.1.5'],[c,'192.168.1.12']].forEach(([d,ip])=>{d.ports[0].ip=ip});[a,b,s,c].forEach(d=>connect(T,d.id,sw.id));return T}},
-two:{n:'Two networks and a router',build(){seq=1;const T={devs:[],links:[]},r=device('router',340,210),s1=device('switch',160,210),s2=device('switch',520,210),a=device('pc',60,80),b=device('pc',60,340),c=device('pc',620,80),srv=device('server',620,340);
+two:{n:'Two networks and a router',build(){seq=1;const T={devs:[],links:[]},r=device('router',350,215),s1=device('switch',150,215),s2=device('switch',550,215),a=device('pc',70,70),b=device('pc',70,370),c=device('pc',630,70),srv=device('server',630,370);
   T.devs.push(r,s1,s2,a,b,c,srv);r.ports[0].ip='192.168.1.1';r.ports[1].ip='192.168.2.1';a.ports[0].ip='192.168.1.10';a.gw='192.168.1.1';b.ports[0].ip='192.168.1.11';b.gw='192.168.1.1';
   c.ports[0].ip='192.168.2.10';c.gw='192.168.2.1';srv.ports[0].ip='192.168.2.5';srv.gw='192.168.2.1';srv.dnsRec={'www.nazon.zm':'192.168.2.5'};a.dns='192.168.2.5';
   connect(T,a.id,s1.id);connect(T,b.id,s1.id);connect(T,r.id,s1.id);connect(T,r.id,s2.id);connect(T,c.id,s2.id);connect(T,srv.id,s2.id);return T}},

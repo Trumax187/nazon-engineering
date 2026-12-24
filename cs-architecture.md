@@ -8,10 +8,12 @@ The source is modular. `cs-build.py` joins it into one self-contained page, `cs-
 
 | Layer | Files | Contents |
 |---|---|---|
-| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model |
+| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js`, `cs-engine-hw.js`, `cs-engine-chips.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model, computer parts and faults, and how a logic circuit is wired on 74HC chips |
 | Course content (no logic) | `cs-lessons-intro.js`, `cs-lessons-archnet.js`, `cs-lessons-python.js`, `cs-lessons-os.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
 | Core services | `cs-core.js` | Saved progress (browser storage), marking, quiz feedback, the Python runtime and code editor |
 | Lab interfaces | `cs-screen-*.js` | One screen per lab, built on the engines |
+| Pictures | `cs-art.js`, `cs-model-pc.js` | Drawn equipment (computers, switches, routers, breadboard, displays) and the 3D computer. Everything is drawn in code and carries the NAZON name; no maker's product or logo is copied |
+| Lab Instructor | `cs-instructor.js`, `cs-video-list.js` | For each lab: goal, equipment, steps, common mistakes, questions, instructor's notes and answers, the live demonstration, the video panel and the printable lab sheet |
 | Pages and router | `cs-views.js` | Dashboard, course library, lesson viewer, lab, assessments, progress, certificates |
 | Shared | `cs-code-lessons.js` | The 11 Python lessons from the Engineering Lab's Code department, reused rather than copied |
 
@@ -21,6 +23,8 @@ Rebuild after changing any source: `python3 cs-build.py`.
 
 - `node cs-test-engines.js`: 67 checks against known textbook answers. They cover number conversions, two's complement, binary addition flags, IEEE 754 encodings, logic simplification, De Morgan, half adder, every sample CPU program, assembler errors, subnet maths, routed ping, DNS, DHCP, a missing gateway, a wrong mask, duplicate IPs and an unplugged cable.
 - `node cs-test-os.js`: 63 checks of the OS engines and the shell against textbook answers (Silberschatz scheduling averages, FIFO 15 / LRU 12 / OPT 9 faults, Belady's anomaly, the Banker's safe sequence P1 P3 P4 P0 P2, races losing updates without a lock and never with one, shell permissions, pipes and redirection).
+- `node cs-test-hw.js`: 782 checks of the computer lab. Every order of removing and refitting parts is allowed or refused correctly, no state is a dead end, and each fault shows the right symptom and is cured only by the right part.
+- `node cs-test-chips.js`: 1,218 checks. 400 random circuits are wired on chips and traced pin by pin; every output agrees with the logic engine for every input.
 - `cs-test-crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
 - Every Python exercise answer was run with real Python and gives its expected output.
 - Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and all nine practical assessments.
@@ -30,7 +34,17 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - **Python** is real CPython 3.12 (Pyodide 0.26.4) compiled to WebAssembly and loaded from jsDelivr on first use (about 6 MB, then cached). It runs in a Web Worker, so it cannot touch the page, cookies or storage. It is stopped after 10 seconds, and the Stop button kills it at once. `input()` reads from an Input box. Each run gets a fresh namespace.
 - Nothing in the lab sends packets or touches real networks or hardware.
 
+## Lab Instructor and videos
+
+- One script per lab in `cs-instructor.js` drives both the **Show me here** demonstration, which works the real page with a moving pointer, and the narrated video, so the two always agree. The student's own work is put back when a demonstration ends.
+- Videos are `cs-video-<lab>.mp4` (1280×720, 34 to 60 seconds, 1 to 3 MB each) with a matching `cs-poster-<lab>.jpg`. They play only when the student presses play, to save mobile data; the size is shown first. If a video file is missing, the page says so and offers the live demonstration.
+- Captions are part of the picture. The voice is computer-generated (Kokoro, Apache 2.0 licence).
+- Lab sheets print from `#/sheet/<lab>` for students and `#/sheet/<lab>-t` for the instructor, with answers and marks.
+
 ## What is simulated, and how faithfully
+
+- **Inside the computer**: a 3D desktop computer of our own design with 11 parts. Order of assembly, what each part does and the fault symptoms follow normal ATX practice. Beep codes differ between makers, and the page says so. It does not model exact connectors, thermal behaviour or a real BIOS.
+- **Logic on chips**: pinouts are the standard 74HC04, 08, 32, 86, 00, 02 and 7266. It shows wiring, not propagation delay, fan-out or noise.
 
 - **NZ-8 CPU**: an educational 8-bit accumulator machine with 64 bytes of memory and 18 instructions, in the style of SAP-1 and the Little Man Computer. The fetch–decode–execute steps follow textbook register transfers. It does not model any real processor's timing, pipeline or cache. The page says this.
 - **Network**: models IPv4 addressing, masks, Ethernet switching across links, ARP, default gateways, connected and static routes (longest prefix wins), TTL, DHCP (DORA) and DNS lookups. It does not model VLANs, NAT, TCP or UDP behaviour, link speed, MAC table ageing or real latency. Ping times are not shown, and the ping result is labelled simulated.
@@ -42,7 +56,7 @@ Rebuild after changing any source: `python3 cs-build.py`.
 
 Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The Progress page can download and restore it as a file. A certificate unlocks when every lesson in a course is complete and the course test is passed at 70% or more. Certificates state that they are a self-study record, not an accredited qualification.
 
-## Built so far (phase 1 plus Module F)
+## Built so far (phase 1, Module F and the Lab Instructor)
 
 - Dashboard, course library, lesson viewer, virtual lab, assessments, progress and certificates
 - Five courses with 30 lessons:
@@ -51,7 +65,7 @@ Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The P
   - Computer Architecture (2)
   - Computer Networking (2)
   - Operating Systems (7): processes and threads, scheduling, memory and paging, virtual memory, deadlocks, synchronization, file systems and the Linux command line
-- Labs: Python IDE, number systems, logic gates, CPU and assembly, network simulator with subnet calculator, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions)
+- Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions)
 - Assessments:
   - quizzes with an explanation for every option
   - short-answer exercises, with hints first and the full working after a second try

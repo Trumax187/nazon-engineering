@@ -1,7 +1,7 @@
 # Builds cs-lab.html, one self-contained page, from the cs-*.js files and cs-style.css in this folder. Run: python3 cs-build.py
 import pathlib
 S=pathlib.Path(__file__).parent
-order=['cs-code-lessons.js','cs-engine-numbers.js','cs-engine-logic.js','cs-engine-cpu.js','cs-engine-net.js','cs-engine-os.js','cs-engine-shell.js','cs-lessons-intro.js','cs-lessons-archnet.js','cs-lessons-python.js','cs-lessons-os.js','cs-core.js','cs-screen-numbers.js','cs-screen-logic.js','cs-screen-cpu.js','cs-screen-net.js','cs-screen-os.js','cs-views.js']
+order=['cs-code-lessons.js','cs-engine-numbers.js','cs-engine-logic.js','cs-engine-chips.js','cs-engine-hw.js','cs-engine-cpu.js','cs-engine-net.js','cs-engine-os.js','cs-engine-shell.js','cs-lessons-intro.js','cs-lessons-archnet.js','cs-lessons-python.js','cs-lessons-os.js','cs-core.js','cs-art.js','cs-screen-numbers.js','cs-model-pc.js','cs-screen-hw.js','cs-screen-logic.js','cs-screen-cpu.js','cs-screen-net.js','cs-screen-os.js','cs-video-list.js','cs-instructor.js','cs-views.js']
 js='\n'.join(f'// ===== {f} =====\n'+(S/f).read_text(encoding='utf8') for f in order)
 html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
