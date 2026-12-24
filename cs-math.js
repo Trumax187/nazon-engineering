@@ -1,0 +1,18 @@
+// NAZON CS Lab: mathematical notation. A small part of TeX is turned into MathML, which every current browser draws by itself. In lesson text: $...$ inside a sentence, $$...$$ on its own line.
+const MATH=(()=>{const SY={to:'→',rightarrow:'→',Rightarrow:'⇒',Leftrightarrow:'⇔',not:'¬',land:'∧',lor:'∨',subseteq:'⊆',subset:'⊂',supseteq:'⊇',in:'∈',notin:'∉',cup:'∪',cap:'∩',setminus:'∖',emptyset:'∅',bowtie:'⋈',times:'×',cdot:'·',div:'÷',le:'≤',ge:'≥',ne:'≠',approx:'≈',equiv:'≡',pm:'±',forall:'∀',exists:'∃',sum:'∑',prod:'∏',infty:'∞',ldots:'…',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉',leftarrow:'←',oplus:'⊕',mid:'|','{':'{','}':'}','%':'%','|':'‖'},
+   GR={alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',theta:'θ',lambda:'λ',mu:'μ',pi:'π',rho:'ρ',sigma:'σ',tau:'τ',phi:'φ',omega:'ω',Delta:'Δ',Omega:'Ω',Pi:'Π',Sigma:'Σ'},FN=new Set(['log','ln','min','max','mod','sin','cos','gcd']),SP={',':'0.17em',':':'0.22em',';':'0.28em',quad:'1em',qquad:'2em',' ':'0.28em'};
+  const X=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),op=(s,a='')=>`<mo${a}>${X(s)}</mo>`,row=a=>a.length===1?a[0]:`<mrow>${a.join('')}</mrow>`;
+  function parse(src){let i=0;const err=m=>{throw new Error(`Maths "${src}": ${m} at ${i}`)};
+    const raw=()=>{if(src[i]!=='{')err('expected {');let d=1,s=++i;while(i<src.length&&d){if(src[i]==='{')d++;if(src[i]==='}')d--;i++}if(d)err('missing }');return src.slice(s,i-1)};
+    const arg=()=>{while(src[i]===' ')i++;if(src[i]==='{'){i++;const r=list('}');if(src[i]!=='}')err('missing }');i++;return row(r.length?r:['<mrow></mrow>'])}return atom()};
+    function atom(){const c=src[i];if(c==null)err('unexpected end');if(c==='{'){i++;const r=list('}');if(src[i]!=='}')err('missing }');i++;return row(r.length?r:['<mrow></mrow>'])}
+      if(c==='\\'){i++;const m=/^[A-Za-z]+/.exec(src.slice(i)),w=m?m[0]:src[i];i+=w.length;if(w==='frac'){const a=arg(),b=arg();return`<mfrac>${a}${b}</mfrac>`}if(w==='sqrt')return`<msqrt>${arg()}</msqrt>`;if(w==='text')return`<mtext>${X(raw())}</mtext>`;if(w==='a')return`<mtext class="att">${X(raw())}</mtext>`;if(w==='overline')return`<mover>${arg()}<mo stretchy="true">¯</mo></mover>`;
+        if(FN.has(w))return`<mi>${w}</mi>`;if(GR[w])return`<mi>${GR[w]}</mi>`;if(w in SP)return`<mspace width="${SP[w]}"></mspace>`;if(SY[w])return op(SY[w],w==='{'||w==='}'?' stretchy="false"':w==='sum'||w==='prod'?' movablelimits="true"':'');err('unknown command \\'+w)}
+      const n=/^\d+(?:,\d{3})*(?:\.\d+)?/.exec(src.slice(i));if(n){i+=n[0].length;return`<mn>${n[0]}</mn>`}i++;if(/[A-Za-z]/.test(c))return`<mi>${c}</mi>`;if(c==='-')return op('−');if(c==="'")return op('′');if(c==='('||c===')'||c==='['||c===']')return op(c,' stretchy="false"');return op(c)}
+    function list(end){const o=[];while(i<src.length&&src[i]!==end){if(src[i]===' '){i++;continue}if(src[i]==='}')err('extra }');let a=atom(),sub,sup;for(;;){while(src[i]===' ')i++;if(src[i]==='_'&&!sub){i++;sub=arg()}else if(src[i]==='^'&&!sup){i++;sup=arg()}else break}
+        const big=/movablelimits/.test(a);o.push(sub&&sup?big?`<munderover>${a}${sub}${sup}</munderover>`:`<msubsup>${a}${sub}${sup}</msubsup>`:sub?big?`<munder>${a}${sub}</munder>`:`<msub>${a}${sub}</msub>`:sup?`<msup>${a}${sup}</msup>`:a)}return o}
+    const r=list(null);return r.join('')}
+  const un=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  const tex=(s,block)=>`<math${block?' display="block"':''}><mrow>${parse(un(s))}</mrow></math>`,html=h=>String(h).replace(/\$\$([^$]+)\$\$/g,(_,s)=>`<div class="eq">${tex(s,true)}</div>`).replace(/\$([^$\n]+)\$/g,(_,s)=>tex(s));
+  return{tex,html,parse}})();
+if(typeof module!=='undefined')module.exports={MATH};

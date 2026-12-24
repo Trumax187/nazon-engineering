@@ -22,13 +22,16 @@ const STORE=(()=>{const K='nazon-cs-v1';let d;try{d=JSON.parse(localStorage.getI
 const norm=s=>String(s).toLowerCase().replace(/[\s_]/g,'').replace(/[’`]/g,"'").replace(/×/g,'*');
 // a number as people write it: 1,200 or 1 200 or 43.2 or 43,2 or −58 dBm
 const numIn=v=>{const s=String(v||'').replace(/[−–]/g,'-').replace(/(\d) (?=\d{3}(\D|$))/g,'$1').trim();return parseFloat(/^-?\d{1,3}(,\d{3})+(\D|$)/.test(s)?s.replace(/,/g,''):s.replace(',','.'))};
+// a program must do the work itself: the required words count only outside comments and plain text, and the answer may not be typed in as a number
+function codeFault(code,{need=[],ban=[]}){const bare=code.replace(/#[^\n]*|([fF][rR]?|[rR][fF])?("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,(m,f,s)=>m[0]==='#'?'':m),code2=bare.replace(/(^|[^\w])("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,(m,a)=>a+'""'),q=x=>x.replace(/'/g,'"');
+  const miss=need.filter(w=>/["']/.test(w)?!q(bare).includes(q(w)):!code2.includes(w)),typed=ban.find(n=>new RegExp('(^|[^\\w.])'+n.replace('.','\\.')+'(?![\\w.]|\\.\\d)').test(bare));return{miss,typed}}
 // tries: how many wrong attempts so far. The worked solution is only shown after the second wrong attempt.
 function markText(ex,input,tries=0){const v=String(input||'').trim();if(!v)return{ok:false,msg:'Type an answer first.',blank:true};let ok;
   if(ex.num!=null){const n=numIn(v);if(isNaN(n))return{ok:false,msg:'This answer should be a number.',blank:true};ok=Math.abs(n-ex.num)<=(ex.tol||0)+1e-9}else ok=ex.ans.some(a=>norm(a)===norm(v));
   if(ok)return{ok,msg:'Correct. '+ex.why};return{ok,msg:tries>=1?`Not quite. Here is the working: ${ex.why}`:`Not quite. Hint: ${ex.hint} Check your method and try again.`}}
-function quizHTML(qs,prefix){return qs.map((q,i)=>`<div class="q" data-q="${prefix}:${i}"><p><b>${i+1}.</b> ${esc(q.q)}</p><div class="opts">${q.o.map((o,j)=>`<button data-opt="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('')}
+function quizHTML(qs,prefix){return qs.map((q,i)=>`<div class="q" data-q="${prefix}:${i}"><p><b>${i+1}.</b> ${esc(q.q)}</p><div class="opts">${shuffle(q.o.map((_,j)=>j)).map(j=>`<button data-opt="${j}">${esc(q.o[j])}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('')}
 // answer a quiz question: show why the chosen option is right or wrong; returns true if correct
-function answerQ(box,q,j){const ok=j===q.a;$$('button',box).forEach((b,k)=>{b.classList.toggle('right',ok&&k===j);b.classList.toggle('wrong',!ok&&k===j)});
+function answerQ(box,q,j){const ok=j===q.a;$$('[data-opt]',box).forEach(b=>{const k=+b.dataset.opt;b.classList.toggle('right',ok&&k===j);b.classList.toggle('wrong',!ok&&k===j)});
   $('.fb',box).innerHTML=(ok?'<b class="ok">✓ Correct.</b> ':'<b class="bad">✗ Not this one.</b> ')+esc(q.why[j])+(ok?'':' Try again: think about why the other options might fit.');box.dataset.ok=ok?'1':'';box.dataset.tried=(+box.dataset.tried||0)+1;return ok}
 // ---- Python runtime (Pyodide in a Web Worker: no page access, can be stopped) ----
 const PY=(()=>{const URL_='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
@@ -65,4 +68,4 @@ async function ideRun(root,id,onRun){const box=$(`[data-ide="${id}"]`,root),ta=$
   rb.disabled=true;sb.hidden=false;con.innerHTML='<span class="s">Running…</span>';
   const r=await PY.run(ta.value,{input:inp?inp.value.split('\n').filter(x=>x!==''):[],onOut:(t,sys)=>{con.innerHTML=sys?`<span class="s">${esc(t)}</span>`:esc(t)}});
   rb.disabled=false;sb.hidden=true;con.innerHTML=esc(r.out||'')+(r.err?`<span class="e">${esc(r.err)}</span>`:'');if(!r.out&&!r.err)con.innerHTML='<span class="s">(The program ran but printed nothing.)</span>';onRun&&onRun(id,r,ta.value);return r}
-if(typeof module!=='undefined')module.exports={markText,norm};
+if(typeof module!=='undefined')module.exports={markText,norm,codeFault,numIn};

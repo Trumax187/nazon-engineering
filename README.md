@@ -26,6 +26,7 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | Files | What they are |
 |---|---|
 | `cs-lessons-*.js`, `cs-code-lessons.js` | Computer Science Lab: lessons |
+| `cs-lesson-page.js`, `cs-figure-*.js`, `cs-math.js`, `cs-style-lesson.css` | Computer Science Lab: the page for lessons with the full academic standard, their figures, the mathematical notation, and the styles |
 | `cs-engine-*.js` | Computer Science Lab: the sums behind each lab |
 | `cs-screen-*.js` | Computer Science Lab: what each lab shows |
 | `cs-core.js`, `cs-views.js`, `cs-style.css`, `cs-build.py` | Computer Science Lab: shared parts and the builder |
