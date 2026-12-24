@@ -31,5 +31,5 @@ const PYPAD=(()=>{const st=(S,i)=>S[i]=S[i]||{};
   // does the program print something itself, outside of functions?
   const r1=c=>/^(?:print\(|for |while |if |with )/m.test(c)&&/print\(/.test(c);
   return{html,wire,sum,what}})();
-// the two kinds of tasks share the desk functions of the lesson page and of the projects
-const ENGINE=k=>k==='py'?PYTASK:SQLTASK,PADOF=k=>k==='py'?PYPAD:TASKPAD;
+// the kinds of tasks share the desk functions of the lesson page and of the projects
+const ENGINE=k=>k==='py'?PYTASK:k==='mix'?MIXTASK:SQLTASK,PADOF=k=>k==='py'?PYPAD:k==='mix'?MIXPAD:TASKPAD;
