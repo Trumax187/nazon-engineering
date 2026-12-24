@@ -31,7 +31,7 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | `cs-core.js`, `cs-views.js`, `cs-style.css`, `cs-build.py` | Computer Science Lab: shared parts and the builder |
 | `cs-instructor.js` | Computer Science Lab: the Lab Instructor (steps, questions, answers, demonstrations, lab sheets) |
 | `cs-art.js`, `cs-model-pc.js` | Computer Science Lab: drawings of the equipment, and the 3D computer |
-| `cs-video-*.mp4`, `cs-poster-*.jpg`, `cs-hero.jpg` | Computer Science Lab: the videos and pictures. **Upload these with the page**, or the video buttons will say the video is missing |
+| `cs-video-*.mp4`, `cs-poster-*.jpg`, `cs-hero.jpg`, `cs-parts.webp` | Computer Science Lab: the videos and pictures. **Upload these with the page**, or the video buttons will say the video is missing |
 | `cs-video-list.js` | Computer Science Lab: length and size of each video |
 | `cs-test-*.js`, `cs-architecture.md` | Computer Science Lab: tests and notes |
 | `ws-test-*`, `ws-method.md` | Wiring Studio: tests, and how the numbers are worked out |

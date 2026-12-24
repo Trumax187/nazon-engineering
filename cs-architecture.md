@@ -43,7 +43,7 @@ Rebuild after changing any source: `python3 cs-build.py`.
 
 ## What is simulated, and how faithfully
 
-- **Inside the computer**: a 3D desktop computer of our own design with 11 parts. Order of assembly, what each part does and the fault symptoms follow normal ATX practice. Beep codes differ between makers, and the page says so. It does not model exact connectors, thermal behaviour or a real BIOS.
+- **Inside the computer**: a 3D desktop computer of our own design with 11 parts. Order of assembly, what each part does and the fault symptoms follow normal ATX practice. Beep codes differ between makers, and the page says so. It does not model exact connectors, thermal behaviour or a real BIOS. A device that cannot draw 3D (some cheaper phones) gets a picture of the computer and of every part (`cs-hero.jpg`, `cs-parts.webp`), and every step and repair still works.
 - **Logic on chips**: pinouts are the standard 74HC04, 08, 32, 86, 00, 02 and 7266. It shows wiring, not propagation delay, fan-out or noise.
 
 - **NZ-8 CPU**: an educational 8-bit accumulator machine with 64 bytes of memory and 18 instructions, in the style of SAP-1 and the Little Man Computer. The fetch–decode–execute steps follow textbook register transfers. It does not model any real processor's timing, pipeline or cache. The page says this.
