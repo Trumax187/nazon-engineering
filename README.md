@@ -7,7 +7,7 @@ By Amen Z. Nkhowani.
 |---|---|
 | `lab.html` | **NAZON Engineering Lab**: the base for all technical work. Parts library (solar, batteries, inverters, cables, protection, electronics, telecom) with a test bench for each part, circuit simulator (multimeter, oscilloscope, AC analysis) and telecom link bench (link budget and Fresnel clearance). |
 | `wiring-studio.html` | **NAZON Wiring Studio**: house and estate electrical design. 2D plan, realistic 3D with walk-inside, installation procedure, BS 7671 cable sizing, materials list, quote, solar sizing and 24-hour day model, three-phase balancing, security, client jobs, tracing a photo of a plan. |
-| `cs-lab.html` | **NAZON Computer Science Lab**: nineteen labs. Computers: a 3D computer to open and repair, number systems, logic gates wired on real chips, an educational CPU. Programs: real Python, a Linux terminal, operating system experiments. Networks: network cables, a network simulator, a Wi-Fi planner, TCP, UDP and NAT packet by packet, IP cameras. Cyber security (defence only): safe or scam, passwords and encryption, defending a server, securing a 3D office. Databases: real SQL on SQLite with 28 marked challenges, database design, transactions and indexes. Each lab has a Lab Instructor: a narrated video, a live demonstration, written steps and a printable lab sheet. Also lessons, quizzes, assessments and certificates. |
+| `cs-lab.html` | **NAZON Computer Science Lab**: nineteen labs. Computers: a 3D computer to open and repair, number systems, logic gates wired on real chips, an educational CPU. Programs: real Python, a Linux terminal, operating system experiments. Networks: network cables, a network simulator, a Wi-Fi planner, TCP, UDP and NAT packet by packet, IP cameras. Cyber security (defence only): safe or scam, passwords and encryption, defending a server, securing a 3D office. Databases: real SQL on SQLite with 28 marked challenges, database design, transactions and indexes. Each lab has a Lab Instructor: a narrated video, a live demonstration, written steps and a printable lab sheet. Also lessons, quizzes, assessments and certificates. The course **Databases** has the full academic standard: seven long lessons with experiments and assignments that are marked on hidden data, and a course project. |
 | `index.html` | Home page linking all the tools. |
 
 Each tool is a single HTML file and needs no server. The Computer Science Lab also uses the video, picture, SQLite and certificate files beside it. Only `cs-lab.html` is built from smaller files, with `python3 cs-build.py`.
@@ -26,7 +26,8 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | Files | What they are |
 |---|---|
 | `cs-lessons-*.js`, `cs-code-lessons.js` | Computer Science Lab: lessons |
-| `cs-lesson-page.js`, `cs-figure-*.js`, `cs-math.js`, `cs-style-lesson.css` | Computer Science Lab: the page for lessons with the full academic standard, their figures, the mathematical notation, and the styles |
+| `cs-lesson-*.js`, `cs-figure-*.js`, `cs-math.js`, `cs-style-lesson.css` | Computer Science Lab: lessons with the full academic standard (`cs-lesson-db1.js` and so on), the page that shows them, their figures, the mathematical notation, and the styles |
+| `cs-project-*.js` | Computer Science Lab: course projects. The first one is the notebook of a farmers' cooperative |
 | `cs-engine-*.js` | Computer Science Lab: the sums behind each lab |
 | `cs-screen-*.js` | Computer Science Lab: what each lab shows |
 | `cs-core.js`, `cs-views.js`, `cs-style.css`, `cs-build.py` | Computer Science Lab: shared parts and the builder |

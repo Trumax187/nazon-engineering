@@ -13,6 +13,6 @@ const MATH=(()=>{const SY={to:'→',rightarrow:'→',Rightarrow:'⇒',Leftrighta
         const big=/movablelimits/.test(a);o.push(sub&&sup?big?`<munderover>${a}${sub}${sup}</munderover>`:`<msubsup>${a}${sub}${sup}</msubsup>`:sub?big?`<munder>${a}${sub}</munder>`:`<msub>${a}${sub}</msub>`:sup?`<msup>${a}${sup}</msup>`:a)}return o}
     const r=list(null);return r.join('')}
   const un=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
-  const tex=(s,block)=>`<math${block?' display="block"':''}><mrow>${parse(un(s))}</mrow></math>`,html=h=>String(h).replace(/\$\$([^$]+)\$\$/g,(_,s)=>`<div class="eq">${tex(s,true)}</div>`).replace(/\$([^$\n]+)\$/g,(_,s)=>tex(s));
+  const tex=(s,block)=>`<math${block?' display="block"':''}><mrow>${parse(un(s))}</mrow></math>`,html=h=>String(h).replace(/\$\$([^$]+)\$\$/g,(_,s)=>`<div class="eq">${tex(s,true)}</div>`).replace(/\$([^$\n]+)\$([.,;:?!)]*)/g,(_,s,p)=>p?`<span class="nb">${tex(s)}${p}</span>`:tex(s));
   return{tex,html,parse}})();
 if(typeof module!=='undefined')module.exports={MATH};
