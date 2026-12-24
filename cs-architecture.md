@@ -8,12 +8,12 @@ The source is modular. `cs-build.py` joins it into one self-contained page, `cs-
 
 | Layer | Files | Contents |
 |---|---|---|
-| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js`, `cs-engine-hw.js`, `cs-engine-chips.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model, computer parts and faults, and how a logic circuit is wired on 74HC chips |
-| Course content (no logic) | `cs-lessons-intro.js`, `cs-lessons-archnet.js`, `cs-lessons-python.js`, `cs-lessons-os.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
+| Simulation engines (no UI) | `cs-engine-numbers.js`, `cs-engine-logic.js`, `cs-engine-cpu.js`, `cs-engine-net.js`, `cs-engine-os.js`, `cs-engine-shell.js`, `cs-engine-hw.js`, `cs-engine-chips.js`, `cs-engine-sec.js` | Pure functions: number conversion and arithmetic, Boolean parsing and Quine–McCluskey, the NZ-8 CPU and assembler, the IPv4 network model, computer parts and faults, how a logic circuit is wired on 74HC chips, and security (hashing, one-time codes, web addresses, password strength, firewall, login records, safe queries, office check) |
+| Course content (no logic) | `cs-lessons-intro.js`, `cs-lessons-archnet.js`, `cs-lessons-python.js`, `cs-lessons-os.js`, `cs-lessons-sec.js`, `cs-content-sec.js` | Lessons in a fixed 10-part shape: objectives, introduction, theory, diagram, worked examples, guided experiment, exercises, quiz, summary, further reading |
 | Core services | `cs-core.js` | Saved progress (browser storage), marking, quiz feedback, the Python runtime and code editor |
 | Lab interfaces | `cs-screen-*.js` | One screen per lab, built on the engines |
-| Pictures | `cs-art.js`, `cs-model-pc.js` | Drawn equipment (computers, switches, routers, breadboard, displays) and the 3D computer. Everything is drawn in code and carries the NAZON name; no maker's product or logo is copied |
-| Lab Instructor | `cs-instructor.js`, `cs-video-list.js` | For each lab: goal, equipment, steps, common mistakes, questions, instructor's notes and answers, the live demonstration, the video panel and the printable lab sheet |
+| Pictures | `cs-art.js`, `cs-model-pc.js`, `cs-model-office.js` | Drawn equipment (computers, switches, routers, firewall, breadboard, displays), the 3D computer and the 3D office. Everything is drawn in code and carries the NAZON name; no maker's product or logo is copied |
+| Lab Instructor | `cs-instructor.js`, `cs-guide-sec.js`, `cs-video-list.js` | For each lab: goal, equipment, steps, common mistakes, questions, instructor's notes and answers, the live demonstration, the video panel and the printable lab sheet |
 | Pages and router | `cs-views.js` | Dashboard, course library, lesson viewer, lab, assessments, progress, certificates |
 | Shared | `cs-code-lessons.js` | The 11 Python lessons from the Engineering Lab's Code department, reused rather than copied |
 
@@ -25,6 +25,7 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - `node cs-test-os.js`: 63 checks of the OS engines and the shell against textbook answers (Silberschatz scheduling averages, FIFO 15 / LRU 12 / OPT 9 faults, Belady's anomaly, the Banker's safe sequence P1 P3 P4 P0 P2, races losing updates without a lock and never with one, shell permissions, pipes and redirection).
 - `node cs-test-hw.js`: 782 checks of the computer lab. Every order of removing and refitting parts is allowed or refused correctly, no state is a dead end, and each fault shows the right symptom and is cured only by the right part.
 - `node cs-test-chips.js`: 1,218 checks. 400 random circuits are wired on chips and traced pin by pin; every output agrees with the logic engine for every input.
+- `node cs-test-sec.js`: about 3,700 checks of the security engine. SHA-1, SHA-256 and HMAC agree with Node's own library for 300 random inputs each, and with the published examples. One-time codes give the RFC 4226 and RFC 6238 test values. Web addresses agree with the browser's own parser. 400 random firewalls agree with a second, simpler version. Every login-record exercise contains the clues it needs, for 240 random mornings. Improving any office setting never makes the result worse.
 - `cs-test-crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
 - Every Python exercise answer was run with real Python and gives its expected output.
 - Browser tests (Playwright) cover every lab and page on desktop and on a 390 px phone screen. They include Python running in the worker, stopping an endless loop, quizzes, exercises, the course test, the certificate and all nine practical assessments.
@@ -37,9 +38,19 @@ Rebuild after changing any source: `python3 cs-build.py`.
 ## Lab Instructor and videos
 
 - One script per lab in `cs-instructor.js` drives both the **Show me here** demonstration, which works the real page with a moving pointer, and the narrated video, so the two always agree. The student's own work is put back when a demonstration ends.
-- Videos are `cs-video-<lab>.mp4` (1280×720, 34 to 60 seconds, 1 to 3 MB each) with a matching `cs-poster-<lab>.jpg`. They play only when the student presses play, to save mobile data; the size is shown first. If a video file is missing, the page says so and offers the live demonstration.
+- Videos are `cs-video-<lab>.mp4` (1280×720, about a minute, 1 to 5 MB each) with a matching `cs-poster-<lab>.jpg`. They play only when the student presses play, to save mobile data; the size is shown first. If a video file is missing, the page says so and offers the live demonstration.
 - Captions are part of the picture. The voice is computer-generated (Kokoro, Apache 2.0 licence).
 - Lab sheets print from `#/sheet/<lab>` for students and `#/sheet/<lab>-t` for the instructor, with answers and marks.
+
+## Security labs: defence only
+
+- Nothing in these labs contacts another computer, and nothing teaches how to break in. Messages, companies, people and phone numbers are invented. Training web addresses end in `.example` or `.test`, which can never be real sites, and network addresses come from the ranges reserved for documentation.
+- **Real**: SHA-256, SHA-1 and HMAC (our own code, tested), AES-256-GCM with PBKDF2 and 600,000 rounds, and ECDSA P-256 signatures (the browser's own cryptography), and time-based one-time codes that match any authenticator app.
+- **Estimated**: password guessing times. They use a simplified pattern search and three round speeds (100 tries an hour, 10 thousand and 10 billion a second). The ratio matters, not the exact figure.
+- **Simulated**: the firewall, the login records, the database and the office. The safe-query exercise shows how typed text breaks a command by accident; if the command changes it stops with an error and never shows what a changed command could do.
+- **Our own judgement**: the points in the office lab. They are not an official standard.
+- Passwords typed in the labs stay in memory and are never saved or sent.
+- The printed office checklist (`#/sheet/office-c`) uses the same list as the lab and starts by asking for permission.
 
 ## What is simulated, and how faithfully
 
@@ -59,24 +70,24 @@ Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The P
 ## Built so far (phase 1, Module F and the Lab Instructor)
 
 - Dashboard, course library, lesson viewer, virtual lab, assessments, progress and certificates
-- Five courses with 30 lessons:
+- Six courses with 37 lessons:
   - Introduction to Computer Science (7)
   - Python Programming (12)
   - Computer Architecture (2)
   - Computer Networking (2)
+  - Cybersecurity (7): what security protects and the law, scams, passwords and hashing, encryption and https, networks, safe programs, incidents and backups
   - Operating Systems (7): processes and threads, scheduling, memory and paging, virtual memory, deadlocks, synchronization, file systems and the Linux command line
 - Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions)
 - Assessments:
   - quizzes with an explanation for every option
   - short-answer exercises, with hints first and the full working after a second try
   - 12 auto-marked programming challenges
-  - nine practical lab assessments (including scheduling, page replacement and Banker's drills with random questions, and a terminal task checked against the saved file system)
+  - fourteen practical lab assessments (including scheduling, page replacement and Banker's drills with random questions, and a terminal task checked against the saved file system)
   - course tests and certificates
 
 ## Planned next (shown on the dashboard as planned, with no empty pages)
 
 - Databases: SQL editor with sample data
-- Cybersecurity laboratory
 - AI and machine learning visualisations
 - Mathematics for computer science
 - More languages (C, C++, Java, JavaScript, HTML and CSS)

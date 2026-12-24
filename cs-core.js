@@ -3,6 +3,8 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // pointer position in an SVG's own units, whatever its size on the screen
 function svgPoint(sv,e){const m=sv.getScreenCTM().inverse();return{x:e.clientX*m.a+m.e,y:e.clientY*m.d+m.f}}
+// on a phone, bring a moving picture back on screen when its button is lower down the page
+function showTop(e){if(!e||DEMO.on())return;const r=e.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight)scrollTo({top:scrollY+r.top-100,behavior:'smooth'})}
 function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms)}
 // ---- file saving: the Claude app's downloads capability when available, otherwise a normal browser download (GitHub Pages) ----
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
