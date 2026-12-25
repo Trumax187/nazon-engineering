@@ -168,6 +168,8 @@ Without an account progress is stored in the browser only (`localStorage` key `n
 
 ## Accounts and classes
 
+**Where it lives.** Supabase project `ufgbalbawzvbpmzhsddx` (Ireland), which also holds the game Tap to Win and the match predictor. The Lab has its own schema `cslab`, the functions `public.cs_*` and the edge function `account`, and touches nothing else there. Installed on 25 December 2026 as the migration `cs_lab_accounts`.
+
 **Switching on.** The page finds the server through `CFG` in `cs-client-account.js` (address and publishable key). As long as both are empty there is no button and no connection, and the Lab works as it always did. The same is true inside the Claude app.
 
 **Saving.** The store is cut into small parts (`core`, `ls/<lesson>`, `ch/<challenge>`, `proj/<project>`, `labs/<lab>`, `pf`, `ph/<photo>`). Only a part that has changed travels, four seconds after the last change. Every part has a number on the server. If another device has changed the same part, the server does not write over it but sends it back, and `cs-engine-sync.js` puts both together: what is done stays done, the best result stays whole with its answer, tries and hints count up, a certificate keeps its first number, and a text comes from the later device. Without a connection work goes on, and is sent later. On a shared computer everything is kept only until the tab is closed.
@@ -223,7 +225,7 @@ Without an account progress is stored in the browser only (`localStorage` key `n
 - Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, network cables, Wi-Fi planner, TCP, UDP and NAT, IP cameras, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions), four security labs, and three database labs (SQL editor with challenges, design, transactions and indexes)
 - Challenge Centre: 57 problems with hidden cases, filters by course, topic, level, skill, time and tool
 - Portfolio with a file that others can check, and feedback by message
-- Accounts: work on every device, classes with a code, homework with a date, a register, feedback on each piece of work (built and tested, switched on when the server is set up)
+- Accounts: work on every device, classes with a code, homework with a date, a register, feedback on each piece of work
 - Assessments:
   - quizzes with an explanation for every option
   - short-answer exercises, with hints first and the full working after a second try

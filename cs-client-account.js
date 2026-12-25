@@ -1,7 +1,7 @@
 // NAZON CS Lab: the account on this device - signing in, talking to the server, and saving the work in the background. No user interface: the pages are in cs-screen-account.js and cs-screen-class.js.
 // The key below is made for web pages and is no secret. What somebody may see is decided on the server (cs-account-schema.sql).
 // Without an address here, or inside the Claude app, there are no accounts, and the Lab works as before: everything stays on this device.
-const ACC=(()=>{const CFG={url:'',key:''},MAIL=u=>u.trim().toLowerCase()+'@cs-lab.invalid',SK='nazon-cs-user',can=!!CFG.url&&!(window.claude&&window.claude.use);
+const ACC=(()=>{const CFG={url:'https://ufgbalbawzvbpmzhsddx.supabase.co',key:'sb_publishable_vtuCADW7iQ0JTWheExOZKA_S4nXo9Kf'},MAIL=u=>u.trim().toLowerCase()+'@cs-lab.invalid',SK='nazon-cs-user',can=!!CFG.url&&!(window.claude&&window.claude.use);
   let ses=null,dev=null,meta=null,timer=null,busy=null,wait=0,state='',last=0,fails=0;const ears=[],tell=()=>ears.forEach(f=>f()),set=s=>{if(s!==state){state=s;tell()}};
   const boxOf=s=>s?sessionStorage:localStorage,keep=()=>{try{boxOf(ses.shared).setItem(SK,JSON.stringify(ses))}catch(e){}},load=()=>{for(const b of[()=>sessionStorage,()=>localStorage])try{const x=JSON.parse(b().getItem(SK));if(x&&x.uid&&x.r)return x}catch(e){}return null},place=s=>'nazon-cs-v1:'+s.uid;
   // an error with a sentence for the student. kind: 'net' no connection, 'in' sign in again, '' everything else

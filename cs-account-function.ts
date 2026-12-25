@@ -109,7 +109,7 @@ const ACT: Record<string, (b: any, q: Request) => Promise<unknown>> = {
   async delete(_b, q) { const me = await caller(q, true), r = await admin('DELETE', '/' + me.id); if (!r.ok) throw new Say(502, 'The account could not be deleted. Try again in a minute.'); return { ok: true } },
 };
 
-Deno.serve({ port: +(env('PORT') || 8000) }, async (q: Request) => {
+async function handle(q: Request) {
   if (q.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (q.method !== 'POST') return answer(405, { error: 'Not known.' });
   try {
@@ -121,4 +121,6 @@ Deno.serve({ port: +(env('PORT') || 8000) }, async (q: Request) => {
     if (e instanceof Say) return answer(e.status, { error: e.message });
     console.error(e); return answer(500, { error: 'The account server has a problem. Try again in a minute.' });
   }
-});
+}
+// at Supabase the runtime chooses the port. PORT is only set by cs-dev-server.js
+if (env('PORT')) Deno.serve({ port: +env('PORT') }, handle); else Deno.serve(handle);
