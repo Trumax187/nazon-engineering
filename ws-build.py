@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""Puts ws-connections.css and ws-connections.js into wiring-studio.html, between their markers.
+Everything else of the Wiring Studio is written directly in wiring-studio.html."""
+import re, os
+D = os.path.dirname(os.path.abspath(__file__)) + '/'
+rd = lambda n: open(D + n, encoding='utf8').read().strip('\n')
+p = D + 'wiring-studio.html'
+s = open(p, encoding='utf8').read()
+for name, a, b in (('ws-connections.css', '/*WSCSS*/', '/*/WSCSS*/'), ('ws-connections.js', '/*WSCON*/', '/*/WSCON*/')):
+    code = rd(name)
+    assert '</script' not in code.lower() and '</style' not in code.lower(), name
+    assert s.count(a) == 1 and s.count(b) == 1, 'marker ' + a
+    i, j = s.index(a) + len(a), s.index(b)
+    s = s[:i] + '\n' + code + '\n' + s[j:]
+open(p, 'w', encoding='utf8').write(s)
+print('wiring-studio.html', round(len(s.encode()) / 1024), 'KB')

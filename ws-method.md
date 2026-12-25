@@ -15,16 +15,36 @@ A sizing aid. It does not replace a registered engineer. No engineer has checked
 | Supply cable, RCD, changeover | Sized from the main switch | BS 7671 Table 4D1A |
 | Sockets on each circuit | Tries 8 down to 3, with thicker cable only where needed. Keeps the fewest circuits with cable cost within 15% of the cheapest | App rule |
 
-Not checked: conduit fill, selectivity, heating during a fault, socket floor area, motor starting dip, solar string voltage, lightning protection beyond the surge arrester.
+Not checked: conduit fill, selectivity, heating during a fault, socket floor area, motor starting dip, lightning protection beyond the surge arrester.
 
-## Tests: run all three after every change
+## Connections: the moving diagrams
+
+Every wire of a diagram has a current in amperes, worked out from the state of the system. The dots follow it: their direction is the direction of the current, and their speed grows with the logarithm of the current. A wire without current has no dots. In 230 V wires the dots show the way of the energy: out on the live, back on the neutral.
+
+| Part | Rule | Source |
+|---|---|---|
+| Sun | 80% of the panel rating at noon, a sine between 06:30 and 17:30, a quarter of that under cloud | App model |
+| Order of the inverter | Loads take the sun first, then ZESCO. The battery waits for power cuts, charges from extra sun and with up to 1 kW from ZESCO. It stops at 20%. Losses are left out of the picture | App model, same as the 24-hour model |
+| Longest string | Open-circuit voltage at 0 °C must stay under the highest voltage of the inverter. Lusaka has had nights near 0 °C | Panel data in the Lab |
+| Shortest string | Working voltage with cells at 70 °C must stay above the lowest MPPT voltage | Panel data in the Lab |
+| Battery breaker and cable | Inverter power ÷ 0.92 ÷ battery voltage, next breaker up, copper cable clipped direct | BS 7671 Table 4D1A, method C |
+| Inverter supply breaker | 1.25 × output current, next size up. The label of the inverter has the last word | Common practice |
+| Current in the board | Load of the circuit × diversity ÷ 230 V. With three phases the neutral carries the vector sum | App model |
+| Short circuit in the picture | 0.95 × 230 ÷ (Ze + 0.6 Ω) | Rough figure for learning |
+
+Faults, heating, cooling, pumping and the day run faster or slower than in reality. The texts beside them give the real times.
+
+## Tests: run all four after every change
 
     node ws-test-calc.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
+    node ws-test-connections.js
 
 - `ws-test-calc.js`: 586 checks against published table values and hand-worked sums, and 48 complete house designs.
 - `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,374 circuits) worked out again by a separate Python program. No mismatches on 23 December 2026.
+
+- `ws-test-connections.js`: 399,443 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. No mismatches on 26 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
 
