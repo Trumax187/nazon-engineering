@@ -1,0 +1,30 @@
+{
+  "id": "./cs-lab.html",
+  "name": "NAZON Computer Science Lab",
+  "short_name": "NAZON CS Lab",
+  "description": "Computer science from the first bit to networks, security and databases: 56 lessons, nineteen laboratories, 57 challenges and real Python, also without internet.",
+  "start_url": "./cs-lab.html",
+  "scope": "./cs-lab.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education"],
+  "icons": [
+    { "src": "cs-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "cs-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "cs-icon-full.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Courses", "url": "./cs-lab.html#/courses", "icons": [{ "src": "cs-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Laboratories", "short_name": "Labs", "url": "./cs-lab.html#/lab", "icons": [{ "src": "cs-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Challenges", "url": "./cs-lab.html#/challenges", "icons": [{ "src": "cs-icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "cs-app-shot-1.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Courses and the 3D computer" },
+    { "src": "cs-app-shot-2.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Lessons with real programs" },
+    { "src": "cs-app-shot-3.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Challenges from all courses" },
+    { "src": "cs-app-shot-4.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "Networks that are really tested" }
+  ]
+}

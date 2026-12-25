@@ -19,6 +19,7 @@ The source is modular. `cs-build.py` joins it into one self-contained page, `cs-
 | Course projects | `cs-screen-project.js`, `cs-project-*.js` | The page with the stages, the rubric and the project report. Content and page are separate, so a new project needs only a content file |
 | Challenge Centre | `cs-challenge-*.js`, `cs-engine-chal.js`, `cs-screen-chal.js`, `cs-style-chal.css` | One file of problems for each course, the list with filters and the state of the student, and the pages |
 | Accounts and classes | `cs-client-account.js`, `cs-engine-sync.js`, `cs-screen-account.js`, `cs-screen-class.js`, `cs-style-account.css` | Signing in and saving in the background, the rules by which the work of two devices is put together, the pages of a student and those of an instructor |
+| The app | `cs-app-manifest.webmanifest`, `cs-app-worker.js`, `cs-screen-app.js`, `cs-style-app.css` | Name, icon and window of the installed app; the service worker that keeps the files; the page with the install button, the packages and the versions |
 | Account server | `cs-account-schema.sql`, `cs-account-function.ts`, `cs-dev-server.js` | The database with its access rules and the edge function, both for Supabase; a copy of the server for tests |
 | Pages and router | `cs-views.js` | Dashboard, course library, lesson viewer, lab, assessments, progress, certificates |
 | Not in the page | `cs-code-lessons.js`, `cs-trace-make.js`, `cs-test-*.js` | The old short Python lessons, kept for reference; the program that records the runs for the figures; the tests |
@@ -62,6 +63,7 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - `node cs-test-port.js`: about 3,000 checks of the portfolio. Every one of the 56 assignments, 57 challenges, 56 reports and 7 projects is put in, saved, read and marked again, with the real SQLite. Changed files are caught: a worse answer with old marks, another text than the one that was marked, a missing cable, table or rule. 1,500 damaged files and files full of tags and scripts never break the page and never become a part of it. Feedback goes there and back, also through a messenger that breaks lines, and 200 damaged codes are refused.
 - `node cs-test-sync.js`: about 1,200 checks of the saving on several devices. 300 random days with three devices, on which work is done and sent in any order: at the end all devices are the same and nothing is lost.
 - `node cs-test-account.js`: about 260 checks of the account server, on the real schema in PostgreSQL with the real roles. Most of them are attacks: foreign work, foreign classes, changed passes, guessed codes, closed functions and tables. Start the copy of the server first (`cs-dev-server.js`). With `NZ_URL`, `NZ_KEY` and `NZ_WORD` the same tests run against the real project, with accounts of their own that they delete at the end.
+- `node cs-test-app.js`: the app. Every file in the list of the worker has the right fingerprint and size, no file that the page uses is missing in it, and the manifest names pictures that exist in the size that it says.
 - `node cs-test-link.js`: about 38,800 checks of the networking labs. Every possible swap, short and broken wire is judged correctly, and 2,000 random colour orders show that split pairs are always found. Wi-Fi levels follow the free-space formula, are the same in both directions, and more routers never make them worse. The planning tasks can be solved. Camera sums are worked out a second time in another way for 800 random systems. An independent receiver replays 600 random TCP messages with every possible lost piece. NAT always brings the answer back to the right device.
 - `node cs-test-cert.js`: 325 checks of the certificates. For every course, leaving out any single step keeps the certificate locked. The number stays the same, names are written safely, and every practical test belongs to exactly one course.
 - `cs-test-crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
@@ -166,6 +168,16 @@ Without an account progress is stored in the browser only (`localStorage` key `n
 - The number is made once, when the certificate is earned, and kept with the student's progress. **It cannot be checked by anyone else**, because nothing is stored on a server. The QR code therefore opens the course page and does not claim to verify the certificate. Real verification needs accounts and an online database.
 - The signature line is left empty, to be signed by hand on paper.
 
+## The Lab as an app
+
+The Lab can be installed from the browser (Chrome, Edge, Safari). There is no second version of it: the app is the same page, in its own window, with the files kept on the device by a service worker (`cs-app-worker.js`). Its scope is `cs-lab.html` alone, so the Engineering Lab and the Wiring Studio are not touched.
+
+- **Packages.** `core` (the page, one picture, the icon) is kept after the first visit. `lab` (SQL, 3D, certificate letters, pictures, the fonts) is loaded when somebody installs the app. Python and the videos are loaded only when somebody asks for them, on the page `#/app`, with their size on the button, because data costs money.
+- **Versions.** `cs-build.py` writes a fingerprint (SHA-256) for every file into the worker. The browser compares the worker each time the Lab opens. If it has changed, only files with a new fingerprint are fetched, all of them are checked, and then a bar offers the new version. Nobody is interrupted, and progress is not touched. If only `cs-lab.html` was uploaded and the worker forgotten, the page notices that too.
+- **From other addresses** the letters (Google Fonts), the 3D engine (cdnjs) and Python (jsdelivr) are kept once they were loaded. Their addresses carry a version. Calls to the account server are never kept.
+- **iPhone:** an app from the home screen has its own store there, apart from Safari. Whoever wants the same work in both signs in.
+- Inside the Claude app, and when the page is opened from a folder, all of this is switched off.
+
 ## Accounts and classes
 
 **Where it lives.** Supabase project `ufgbalbawzvbpmzhsddx` (Ireland), which also holds the game Tap to Win and the match predictor. The Lab has its own schema `cslab`, the functions `public.cs_*` and the edge function `account`, and touches nothing else there. Installed on 25 December 2026 as the migration `cs_lab_accounts`.
@@ -225,6 +237,7 @@ Without an account progress is stored in the browser only (`localStorage` key `n
 - Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, network cables, Wi-Fi planner, TCP, UDP and NAT, IP cameras, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions), four security labs, and three database labs (SQL editor with challenges, design, transactions and indexes)
 - Challenge Centre: 57 problems with hidden cases, filters by course, topic, level, skill, time and tool
 - Portfolio with a file that others can check, and feedback by message
+- An app that can be installed on phones and computers and works without internet
 - Accounts: work on every device, classes with a code, homework with a date, a register, feedback on each piece of work
 - Assessments:
   - quizzes with an explanation for every option
