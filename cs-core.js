@@ -13,11 +13,14 @@ async function saveFile(filename,data,type){if(DL){try{await DL.save({filename,d
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;document.body.append(a);a.click();a.remove()}
 const view={}; // every page of the app, filled in by cs-instructor.js and cs-views.js
 // ---- storage ----
-const STORE=(()=>{const K='nazon-cs-v1';let d;try{d=JSON.parse(localStorage.getItem(K))||{}}catch(e){d={}}
-  const def={name:'',done:{},quiz:{},ex:{},code:{},tests:{},prac:{},certs:{},last:null,labs:{},started:Date.now()};for(const k in def)if(d[k]==null)d[k]=def[k];
-  let t=null;const now=()=>{t=null;try{localStorage.setItem(K,JSON.stringify(d))}catch(e){toast('Progress could not be saved: browser storage is full or blocked.')}},save=()=>{clearTimeout(t);t=setTimeout(now,150)};
-  if(typeof addEventListener==='function')addEventListener('pagehide',()=>{if(t){clearTimeout(t);now()}}); // nothing is lost if the page is closed at once
-  return{d,save,reset(){for(const k of Object.keys(d))delete d[k];Object.assign(d,JSON.parse(JSON.stringify(def)),{started:Date.now()});save()},exportJSON:()=>JSON.stringify({app:'NAZON CS Lab',v:1,saved:new Date().toISOString(),data:d},null,1),
+// d: the work of whoever is here. A guest has the place 'nazon-cs-v1', and an account has a place of its own (use), with what the device knows about the account beside it (meta). On a shared computer the place is gone when the tab is closed.
+const STORE=(()=>{const K='nazon-cs-v1',def=()=>({name:'',done:{},quiz:{},ex:{},code:{},tests:{},prac:{},certs:{},last:null,labs:{},started:Date.now()}),fill=d=>{const x=def();for(const k in x)if(d[k]==null)d[k]=x[k];return d},read=(k,box)=>{try{return JSON.parse(box.getItem(k))||null}catch(e){return null}};
+  let key=K,box=null,meta=null,t=null,hear=null;try{box=localStorage}catch(e){}const d=fill(read(K,box)||{});
+  const write=()=>{clearTimeout(t);t=null;box.setItem(key,JSON.stringify(meta?{d,m:meta}:d))},now=()=>{try{write()}catch(e){toast('Progress could not be saved: browser storage is full or blocked.')}},save=(quiet)=>{clearTimeout(t);t=setTimeout(now,150);if(quiet!==true&&hear)hear()},flush=()=>{if(t)now()},become=x=>{for(const k of Object.keys(d))delete d[k];Object.assign(d,fill(x||{}))};
+  if(typeof addEventListener==='function')addEventListener('pagehide',flush); // nothing is lost if the page is closed at once
+  // k: the place, or null for the guest. Returns what the device knows about the account
+  function use(k,where){flush();box=where||localStorage;if(k){key=k;const x=read(k,box)||{};meta=x.m||{};become(x.d)}else{key=K;box=localStorage;meta=null;become(read(K,box))}return meta}
+  return{d,save,now,write,use,guest:()=>read(K,localStorage),forget:(k,where)=>{if(k===key||!k&&key===K)clearTimeout(t),t=null;(where||localStorage).removeItem(k||K)},on:f=>hear=f,reset(){become(def());save()},exportJSON:()=>JSON.stringify({app:'NAZON CS Lab',v:1,saved:new Date().toISOString(),data:d},null,1),
     importJSON(s){const j=JSON.parse(s);if(j.app!=='NAZON CS Lab'||!j.data)throw new Error('This is not a NAZON CS Lab progress file.');Object.assign(d,j.data);save()}}})();
 // ---- marking ----
 const norm=s=>String(s).toLowerCase().replace(/[\s_]/g,'').replace(/[’`]/g,"'").replace(/×/g,'*');

@@ -18,6 +18,8 @@ The source is modular. `cs-build.py` joins it into one self-contained page, `cs-
 | Full lessons | `cs-lesson-page.js`, `cs-screen-tasks.js`, `cs-screen-pytask.js`, `cs-screen-mixed.js`, `cs-screen-osmix.js`, `cs-screen-netmix.js`, `cs-screen-secmix.js`, `cs-screen-archmix.js`, `cs-lesson-tools.js`, `cs-figure-normal.js`, `cs-figure-db.js`, `cs-figure-py.js`, `cs-figure-intro.js`, `cs-figure-os.js`, `cs-figure-net.js`, `cs-figure-sec.js`, `cs-figure-arch.js`, `cs-math.js` | The page, question types, laboratory report and mastery rules for lessons with `std:2`; the desks on which SQL tasks, Python tasks and the tasks of the Introduction, of Operating Systems, of Networking, of Cybersecurity and of Computer Architecture are solved; small tools for authors; figures that can be changed; a small part of TeX turned into MathML |
 | Course projects | `cs-screen-project.js`, `cs-project-*.js` | The page with the stages, the rubric and the project report. Content and page are separate, so a new project needs only a content file |
 | Challenge Centre | `cs-challenge-*.js`, `cs-engine-chal.js`, `cs-screen-chal.js`, `cs-style-chal.css` | One file of problems for each course, the list with filters and the state of the student, and the pages |
+| Accounts and classes | `cs-client-account.js`, `cs-engine-sync.js`, `cs-screen-account.js`, `cs-screen-class.js`, `cs-style-account.css` | Signing in and saving in the background, the rules by which the work of two devices is put together, the pages of a student and those of an instructor |
+| Account server | `cs-account-schema.sql`, `cs-account-function.ts`, `cs-dev-server.js` | The database with its access rules and the edge function, both for Supabase; a copy of the server for tests |
 | Pages and router | `cs-views.js` | Dashboard, course library, lesson viewer, lab, assessments, progress, certificates |
 | Not in the page | `cs-code-lessons.js`, `cs-trace-make.js`, `cs-test-*.js` | The old short Python lessons, kept for reference; the program that records the runs for the figures; the tests |
 
@@ -58,6 +60,8 @@ Rebuild after changing any source: `python3 cs-build.py`.
 - `node cs-test-pump.js`: about 11,700 checks of the project of Computer Architecture: the reported litres follow from the dial by the two mistakes in the controller, model answers get full marks, nearly right ones do not, the decision program is right for all 256 inputs, and the protection circuit follows its description for 3,000 random steps.
 - `node cs-test-chal.js`: about 85,000 checks of the Challenge Centre. Every model answer gets full marks. 103 nearly right answers (`cs-test-chalnear.js`) do not count as solved, 4 that are right but clumsy count as solved without full marks, and 12 other right ways get full marks. The answers on the sheets are worked out again from what the student reads, the algorithms are compared with a second way of calculating on random input, and no problem repeats a task of a lesson.
 - `node cs-test-port.js`: about 3,000 checks of the portfolio. Every one of the 56 assignments, 57 challenges, 56 reports and 7 projects is put in, saved, read and marked again, with the real SQLite. Changed files are caught: a worse answer with old marks, another text than the one that was marked, a missing cable, table or rule. 1,500 damaged files and files full of tags and scripts never break the page and never become a part of it. Feedback goes there and back, also through a messenger that breaks lines, and 200 damaged codes are refused.
+- `node cs-test-sync.js`: about 1,200 checks of the saving on several devices. 300 random days with three devices, on which work is done and sent in any order: at the end all devices are the same and nothing is lost.
+- `node cs-test-account.js`: about 260 checks of the account server, on the real schema in PostgreSQL with the real roles. Most of them are attacks: foreign work, foreign classes, changed passes, guessed codes, closed functions and tables. Start the copy of the server first (`cs-dev-server.js`). With `NZ_URL`, `NZ_KEY` and `NZ_WORD` the same tests run against the real project, with accounts of their own that they delete at the end.
 - `node cs-test-link.js`: about 38,800 checks of the networking labs. Every possible swap, short and broken wire is judged correctly, and 2,000 random colour orders show that split pairs are always found. Wi-Fi levels follow the free-space formula, are the same in both directions, and more routers never make them worse. The planning tasks can be solved. Camera sums are worked out a second time in another way for 800 random systems. An independent receiver replays 600 random TCP messages with every possible lost piece. NAT always brings the answer back to the right device.
 - `node cs-test-cert.js`: 325 checks of the certificates. For every course, leaving out any single step keeps the certificate locked. The number stays the same, names are written safely, and every practical test belongs to exactly one course.
 - `cs-test-crosscheck.js` plus Python: 899 random cases compared with Python's `ipaddress` and `struct` libraries and two's complement. There were no mismatches.
@@ -155,12 +159,28 @@ A lesson with `std:2` is drawn by `cs-lesson-page.js`. The lesson file holds onl
 
 ## Progress and certificates
 
-Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The Progress page can download and restore it as a file. A certificate unlocks when every lesson in a course is complete, the course test is passed at 70% or more, and all practical tests of that course are passed. For Python the 12 programming assignments take the place of practical tests. An exercise that was solved in the old version of a lesson still counts.
+Without an account progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). With an account see the next section. The Progress page can download and restore it as a file. A certificate unlocks when every lesson in a course is complete, the course test is passed at 70% or more, and all practical tests of that course are passed. For Python the 12 programming assignments take the place of practical tests. An exercise that was solved in the old version of a lesson still counts.
 
 - The certificate is one drawing (`cs-certificate.js`), A4 landscape. It can be printed, saved as a PDF, or saved as a picture. Its letters come from `cs-certificate-fonts.js`, so it looks the same on every device.
 - It shows the name, course, certificate number, date, test score, practical tests, and study time (the sum of the lesson times, to the nearest half hour; a lesson that was finished in its old, short version counts with the old time). It states that it is a self-study record, not an accredited qualification.
 - The number is made once, when the certificate is earned, and kept with the student's progress. **It cannot be checked by anyone else**, because nothing is stored on a server. The QR code therefore opens the course page and does not claim to verify the certificate. Real verification needs accounts and an online database.
 - The signature line is left empty, to be signed by hand on paper.
+
+## Accounts and classes
+
+**Switching on.** The page finds the server through `CFG` in `cs-client-account.js` (address and publishable key). As long as both are empty there is no button and no connection, and the Lab works as it always did. The same is true inside the Claude app.
+
+**Saving.** The store is cut into small parts (`core`, `ls/<lesson>`, `ch/<challenge>`, `proj/<project>`, `labs/<lab>`, `pf`, `ph/<photo>`). Only a part that has changed travels, four seconds after the last change. Every part has a number on the server. If another device has changed the same part, the server does not write over it but sends it back, and `cs-engine-sync.js` puts both together: what is done stays done, the best result stays whole with its answer, tries and hints count up, a certificate keeps its first number, and a text comes from the later device. Without a connection work goes on, and is sent later. On a shared computer everything is kept only until the tab is closed.
+
+**Signing in** needs a username and a password, no email address. For Supabase the address is `<username>@cs-lab.invalid`, which can never receive a message. So there is no "send me a link": a recovery code is shown once when the account is made and works once. A student can allow an instructor to make a new code; the student then finds a note about it.
+
+**Who may see what** is decided on the server alone. All tables stand in the schema `cslab`, which is closed to everybody, with row security on top. The only way in are the functions `cs_*`, and each asks first who is calling. An instructor sees name, results, and assignments, reports, challenges and projects of students in the own class, nothing else. Everything that comes from a student is cleaned before it is drawn (`WORK.clean`, `PORT.clean`), and an instructor can let the Lab mark the work again.
+
+**New accounts** need an invitation word or the code of an open class. The word stands in `cslab.setting`. `update cslab.setting set v = 'open' where k = 'signup';` opens the Lab to everybody.
+
+**The law.** Zambia's Data Protection Act (No. 3 of 2021) asks whoever stores personal data to register with the Data Protection Commissioner, asks for the consent of a parent before the data of a child are stored, and for a message within 24 hours after a leak. So accounts are for adults who agree on the form, and under 18 the Lab is used without an account. This is not legal advice.
+
+**Limits.** 6 MB for one account, 200 students in a class, 20 classes for one instructor, 60 pieces of homework in a class. The free plan of Supabase pauses a project that nobody uses for a week; then the Lab says that the server does not answer, and work stays on the device.
 
 ## The Challenge Centre
 
@@ -203,6 +223,7 @@ Progress is stored in the browser only (`localStorage` key `nazon-cs-v1`). The P
 - Labs: inside the computer (3D), Python IDE, number systems with a bit board, logic gates with a chip breadboard, CPU and assembly, network simulator with subnet calculator, network cables, Wi-Fi planner, TCP, UDP and NAT, IP cameras, Linux terminal, OS experiments (scheduling, memory, page replacement, Banker's, race conditions), four security labs, and three database labs (SQL editor with challenges, design, transactions and indexes)
 - Challenge Centre: 57 problems with hidden cases, filters by course, topic, level, skill, time and tool
 - Portfolio with a file that others can check, and feedback by message
+- Accounts: work on every device, classes with a code, homework with a date, a register, feedback on each piece of work (built and tested, switched on when the server is set up)
 - Assessments:
   - quizzes with an explanation for every option
   - short-answer exercises, with hints first and the full working after a second try
