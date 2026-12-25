@@ -45,7 +45,7 @@ function lessonPage(l,c,i){const prev=c.L[i-1],next=c.L[i+1],s=LS(l.id),old=done
   ${S('kc','Knowledge check',`<p>${l.kc.n} questions about the whole lesson. Answer all of them, then have them marked. You need ${l.kc.pass}%. Each attempt has new questions.</p><div id="kcb"><button class="pri" id="kcs">${s.kc.n?'Start a new attempt':'Start'}</button>${s.kc.best!=null?` <span class="note">Best result so far: ${s.kc.best}%</span>`:''}</div>`)}
   ${S('sum','Summary','<ul>'+l.sum.map(x=>`<li>${mh(x)}</li>`).join('')+'</ul>')}
   ${S('ref','References and further reading','<ol class="refs">'+l.read.map(([t,u])=>`<li>${esc(t)}. <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a></li>`).join('')+'</ol>')}
-  ${S('mas','Mastery checkpoint','<div id="mst"></div>','mast')}
+  ${S('mas','Mastery checkpoint','<div id="mst"></div>'+CHLES(l),'mast')}
   <div class="row sp noprint">${prev?`<a class="btn" href="#/lesson/${prev.id}">‹ ${esc(prev.t)}</a>`:'<span></span>'}${next?`<a class="btn pri" href="#/lesson/${next.id}">Next: ${esc(next.t)} ›</a>`:`<a class="btn pri" href="#/test/${c.id}">Course test ›</a>`}</div></div></div>`}
 // ---------- experiment and assignment ----------
 function labHTML(l,s,T){const x=l.exp;return`<h4 style="margin-top:0">${esc(x.t)}</h4><dl class="labd"><div><dt>Objective</dt><dd>${esc(x.aim)}</dd></div><div><dt>Tools</dt><dd>${x.tools.map(esc).join('. ')}.</dd></div><div><dt>Background</dt><dd>${esc(x.theory)}</dd></div><div><dt>Setup</dt><dd>${esc(x.setup)}</dd></div></dl>
