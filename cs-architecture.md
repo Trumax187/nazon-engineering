@@ -29,8 +29,9 @@ Rebuild after changing any source: `python3 cs-build.py`.
 ## Design rules
 
 - **White is for reading, dark is for a running instrument.** Pages are white (#FFFFFF), tasks and controls stand on light grey (#F5F7FA). Only the code editors, the terminal, the consoles, the camera picture and the drawn hardware (bit board, trainer, processor board) are dark.
-- **Navy (#0B132B)** is for text, headings and navigation. **Cyan (#00F2FE)** marks what is selected or finished. **Orange (#FF6B00)** marks the one main action on a screen and the NAZON mark.
-- Bright cyan and orange cannot be read as small letters on white (1.4 : 1 and 2.9 : 1). Words therefore use a dark cyan (#00606C) and a dark orange (#B34700), and orange buttons have navy letters. Every text on every page was measured: at least 4.5 : 1, or 3 : 1 for large text.
+- **Navy (#0B132B)** is for text, headings and navigation. **Cyan (#00F2FE)** marks what is selected or finished. The one main action on a screen is a navy button with white words; inside a dark instrument it is a cyan one. The NAZON mark is a navy tile with a white NZ and a cyan line under it.
+- **There is no orange.** The owner does not want it (25 December 2026). Where a figure needs a second colour beside cyan, it is violet (#6B3FC0, on dark #C9B0FF); a warning is yellow, an error is red. Only real things keep their own colour: the orange pair of a network cable, wood, skin, bricks, gold contacts.
+- Bright cyan cannot be read as small letters on white (1.4 : 1). Words therefore use a dark cyan (#00606C). Every text on every page was measured: at least 4.5 : 1, or 3 : 1 for large text.
 - All colours are variables at the top of `cs-style.css`. The second block there gives the instruments their dark values, so the same rules work inside and outside them.
 - Reading text in lessons is set in Source Serif 4, which matches the mathematics. Everything a student operates is set in Inter, headings in Archivo, code in JetBrains Mono (without joined signs, so `>=` looks like what you type).
 - Diagrams that a student can change are drawn on white squared paper; equipment in them keeps its real colours.
