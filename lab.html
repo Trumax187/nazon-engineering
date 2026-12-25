@@ -8,16 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef2f5,#0b1622);--paper:light-dark(#ffffff,#122233);--ink:light-dark(#14202b,#e6eef5);--mute:light-dark(#5b6b7a,#94a7b8);--line:light-dark(#d5dee7,#26384b);--navy:light-dark(#0f2b46,#081a2b);--volt:#ffc400;--chA:#ffd400;--chB:#33d6ff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* The colours of the NAZON CS Lab: white to read on, light grey for tasks, navy for words and main buttons, cyan for what is chosen. No orange. Dark only for instruments. */
+:root{color-scheme:light;--bg:#FFFFFF;--bg2:#F5F7FA;--paper:#FFFFFF;--ink:#0B132B;--soft:#33405A;--mute:#55627A;--line:#DCE2EA;--line2:#B8C3D2;--navy:#0B132B;--volt:#00A5B2;--tline:#00A5B2;--tint:#DBFAFD;--chA:#FFE14A;--chB:#33D6FF}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
-button,select{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
-input{font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+button,select{font:inherit;font-size:14px;font-weight:500;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}button:hover{border-color:var(--ink)}
+input{font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);background:var(--paper);color:var(--ink);width:100%}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
-button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.note{font-size:13px;color:var(--mute)}
+button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--tline);font-weight:600}
+.note{font-size:14px;color:var(--mute)}a{color:#00606C}input[type=range],input[type=checkbox]{accent-color:#007B87}textarea{border:1px solid var(--line2);border-radius:8px}textarea:focus-visible,a:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -26,10 +26,11 @@ button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:
 <body>
 
 <style>
-header{background:var(--navy);color:#fff;padding:16px 16px 14px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px 0}
 header .in{max-width:1240px;margin:auto}
-header h1{font-size:clamp(28px,6vw,44px)}header h1 b{color:var(--volt)}
-header p{margin:6px 0 0;color:#b9cadb;font-size:15px;max-width:72ch}
+.brand{display:flex;align-items:center;gap:10px}.brand h1{font:800 19px/1.1 Archivo,Inter,sans-serif;letter-spacing:.2px;color:var(--ink)}.brand h1 span{font-weight:600;color:var(--soft)}
+.logo{width:34px;height:34px;border-radius:7px;background:#0B132B;display:grid;place-items:center;font:800 15px Archivo,Arial,sans-serif;color:#fff;position:relative;padding-bottom:4px}.logo::after{content:"";position:absolute;left:19.1%;right:19.1%;bottom:21%;height:2.6px;background:#00F2FE}
+.foot{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;font-size:14px;color:var(--mute)}.foot p{margin:0 0 6px;max-width:80ch}.foot a{color:#00606C;margin-right:16px;display:inline-block;padding:6px 0}
 main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .tools{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}.tools button{flex:none;display:flex;gap:6px;align-items:center}
@@ -39,15 +40,13 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
 </style>
 <header><div class="in">
-<h1>NAZON <b>Engineering</b> Lab</h1>
-<p style="color:var(--volt);font-weight:600;margin:4px 0 0">Solving everyday problems through engineering</p>
-<p>The base for all NAZON technical work: a parts library with test benches, circuit simulation and telecom planning. Electrical, electronics and telecom first; more departments follow.</p>
+<div class="brand"><span class="logo" aria-hidden="true">NZ</span><h1>NAZON <span>Engineering Lab</span></h1></div>
 </div></header>
 <main>
 <div id="pgCircuit">
 
 <style>
-#sch{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:64vh;background:#fbfcf8;border:1px solid var(--line);border-radius:14px;touch-action:none;user-select:none;color:#14202b}
+#sch{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:64vh;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:none;user-select:none;color:#0B132B}
 #stat{font-size:14px;color:var(--mute);margin:6px 2px;min-height:21px}#stat b{color:var(--ink)}
 </style>
 <div class="bar"><select id="exSel" aria-label="Example circuit"></select><button id="bRun" aria-pressed="true">Running</button><button id="bRot">Rotate</button><button id="bDel">Delete</button><button id="bClear">Clear</button><button id="bFit">Fit</button><button id="bVal" aria-pressed="true">Readings</button></div>
@@ -59,19 +58,19 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 </div>
 <div>
 <style>
-.dmm{background:#f2c200;border-radius:18px;padding:12px;color:#14202b;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.dmm{background:#0B132B;border-radius:14px;padding:12px;color:#fff}
 .dmm .lcd{background:#c9d6b8;border-radius:8px;padding:8px 10px;font:600 15px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#1a2a12;min-height:120px}
 .dmm .big{font:700 30px/1.1 ui-monospace,Menlo,Consolas,monospace}
 .dmm h3{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between}
 #props{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-#props label{font-size:13px;display:grid;gap:2px;color:#3a3000}
+#props label{font-size:13px;display:grid;gap:2px;color:#C6D3EE}
 </style>
 <div class="dmm"><h3><span>MULTIMETER</span><span id="dmmName">—</span></h3><div class="lcd" id="dmm">Tap a component on the circuit to measure it.</div><div id="props"></div></div>
 <style>
-.scope{background:#1b2027;border-radius:16px;padding:10px;margin-top:12px;color:#cfd8e3}
+.scope{background:#0B132B;border-radius:14px;padding:10px;margin-top:12px;color:#cfd8e3}
 .scope canvas{display:block;width:100%;height:auto;aspect-ratio:5/3;background:#05130b;border-radius:8px}
 .scope .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}
-.scope button{min-height:36px;padding:4px 10px;background:#2b333d;color:#e6eef5;border-color:#3a4552}
+.scope button{min-height:36px;padding:4px 10px;background:#1B294F;color:#E8F1FF;border-color:#46568A}
 .scope .ch{flex:1 1 150px;font:600 13px/1.4 ui-monospace,Menlo,monospace}
 </style>
 <div class="scope"><div class="row" style="margin:0 0 6px;justify-content:space-between"><b style="font-family:Archivo">OSCILLOSCOPE</b><span id="tdivT"></span></div>
@@ -93,22 +92,22 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;b
 </div>
 <style>
 [hidden]{display:none!important}
-.dept{display:flex;gap:6px;overflow-x:auto;padding:10px 0 8px;margin-bottom:6px}.dept button{flex:none}
-.dept button small{display:block;font-size:11px;opacity:.7;line-height:1}
+.dept{display:flex;gap:2px;overflow-x:auto;margin-top:6px}.dept button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--soft);padding:6px 12px 8px;font-size:15px;text-align:left}.dept button:hover{border-color:var(--line2)}.dept button[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;border-color:#00F2FE}
+.dept button small{display:block;font-size:12px;font-weight:400;color:var(--mute);line-height:1.2}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.chips button{min-height:34px;font-size:13px;padding:4px 10px;border-radius:99px}
 .libg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:12px;align-items:start}
 @media(max-width:900px){.libg{grid-template-columns:minmax(0,1fr)}}
 .plist{display:grid;gap:6px;max-height:70vh;overflow:auto;padding-right:2px}
 .prow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;text-align:left;white-space:normal;padding:8px 10px;min-height:56px}
-.prow code{font:600 12px ui-monospace,Menlo,monospace;background:var(--navy);color:var(--volt);padding:3px 6px;border-radius:6px}
+.prow code{font:600 12px ui-monospace,Menlo,monospace;background:var(--navy);color:#7FF6FF;padding:3px 6px;border-radius:6px}
 .prow span{font-size:14px;line-height:1.25}.prow em{font-style:normal;font-size:12px;color:var(--mute)}
-.prow[aria-pressed=true] code{background:var(--volt);color:var(--navy)}
+.prow[aria-pressed=true] code{background:#00F2FE;color:var(--navy)}
 .plabel{background:var(--navy);color:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
-.plabel b{font:800 22px Archivo,sans-serif;color:var(--volt)}.plabel h3{font-size:19px;margin-top:4px}.plabel small{color:#b9cadb;font-size:12px}
+.plabel b{font:800 22px Archivo,sans-serif;color:#7FF6FF}.plabel h3{font-size:19px;margin-top:4px}.plabel small{color:#C6D3EE;font-size:12px}
 .bench canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-top:8px}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}.ctl label{font-size:13px;color:var(--mute);display:grid;gap:2px}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
-.res div{background:var(--bg);border-radius:10px;padding:8px 10px}.res b{display:block;font:800 20px Archivo,sans-serif}.res span{font-size:12px;color:var(--mute)}
+.res div{background:var(--bg2);border-radius:10px;padding:8px 10px}.res b{display:block;font:800 20px Archivo,sans-serif}.res span{font-size:12px;color:var(--mute)}
 .soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .bad{color:#c0392b;font-weight:600}
 </style>
@@ -132,7 +131,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;b
 <p class="note" style="margin:4px 0 0">Plan a point-to-point radio link with parts from the library: transmit power, antennas, feeder loss, free-space loss, fade margin and the Fresnel clearance a surveyor needs to check on the path.</p>
 <div class="ctl" id="kCtl"></div>
 <div class="res" id="kRes"></div>
-<div class="bench"><canvas id="kC" width="960" height="540"></canvas></div>
+<div class="bench"><canvas id="kC"></canvas></div>
 <table class="stack" id="kTab" style="margin-top:10px"></table>
 <p class="note" id="kNote"></p>
 </div>
@@ -251,7 +250,7 @@ const fdrLoss=(L,f)=>{const[[f1,l1],[f2,l2]]=L,det=Math.sqrt(f1)*f2-Math.sqrt(f2
 
 function nav(){const h=$('header .in');if($('#deptNav'))return;const n=document.createElement('div');n.className='dept';n.id='deptNav';
   n.innerHTML=DEPTS.map(([k,t,s])=>`<button data-d="${k}" aria-pressed="${k==='circuit'}">${t}<small>${s}</small></button>`).join('');
-  $('main').prepend(n);
+  h.append(n);
   n.onclick=e=>{const b=e.target.closest('button');if(!b)return;go(b.dataset.d)}}
 function go(d){for(const b of document.querySelectorAll('#deptNav button'))b.setAttribute('aria-pressed',b.dataset.d===d);
   $('#pgCircuit').hidden=d!=='circuit';$('#pgLib').hidden=d!=='lib';$('#pgLink').hidden=d!=='link';$('#pgSoon').hidden=d!=='soon';
@@ -262,7 +261,7 @@ function drawLib(){
   $('#lCats').innerHTML=`<button data-c="all" aria-pressed="${cat==='all'}">All ${P.length}</button>`+groups.map(g=>Object.entries(CATS).filter(([,c])=>c[0]===g).map(([k,c])=>`<button data-c="${k}" aria-pressed="${cat===k}">${c[1]}</button>`).join('')).join('');
   const ql=q.toLowerCase();
   const list=P.filter(p=>(cat==='all'||p[1]===cat)&&(!ql||(p[0]+' '+p[2]+' '+(U[p[0]]?.mk||'')).toLowerCase().includes(ql)));
-  $('#lList').innerHTML=list.map(p=>{const u=U[p[0]]||{};return `<button class="prow" data-p="${p[0]}" aria-pressed="${p[0]===sel}"><code>${p[0]}</code><span>${p[2]}<br><em>${CATS[p[1]][0]} · ${CATS[p[1]][1]}${u.mk?' · '+esc(u.mk):''}</em></span><em>${u.pr?'K '+fmt(u.pr,u.pr<100?1:0):NZG[p[0]]?`<span style="opacity:.6" title="Lusaka guide price">≈K ${fmt(NZG[p[0]].k,NZG[p[0]].k<100?1:0)}${NZG[p[0]].u?'/m':''}</span>`:''}</em></button>`}).join('')||'<p class="note">No parts match.</p>';
+  $('#lList').innerHTML=list.map(p=>{const u=U[p[0]]||{};return `<button class="prow" data-p="${p[0]}" aria-pressed="${p[0]===sel}"><code>${p[0]}</code><span>${p[2]}<br><em>${CATS[p[1]][0]} · ${CATS[p[1]][1]}${u.mk?' · '+esc(u.mk):''}</em></span><em>${u.pr?'K '+fmt(u.pr,u.pr<100?1:0):NZG[p[0]]?`<span title="Lusaka guide price">≈K ${fmt(NZG[p[0]].k,NZG[p[0]].k<100?1:0)}${NZG[p[0]].u?'/m':''}</span>`:''}</em></button>`}).join('')||'<p class="note">No parts match.</p>';
   detail();
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -270,12 +269,14 @@ function detail(){const p=byCode(sel);if(!p){$('#lDet').innerHTML='';return}cons
   const rows=Object.entries(s).filter(([key])=>key!=='L').map(([key,v])=>{const l=LBL[key]||[key,''];return `<tr><td>${l[0]}</td><td><b>${v}</b> ${l[1]}</td></tr>`}).join('')+(s.L?s.L.map(([f,l])=>`<tr><td>Loss at ${f} MHz</td><td><b>${l}</b> dB/100 m</td></tr>`).join(''):'');
   $('#lDet').innerHTML=`<div class="plabel"><div><small>NAZON ENGINEERING LAB · ${CATS[k][0].toUpperCase()}</small><h3>${name}</h3>${u.mk?`<small>Make and model: ${esc(u.mk)}</small>`:''}</div><b>${c}</b></div>
   <div class="ctl"><label>Make and model you buy<input data-u="mk" value="${esc(u.mk||'')}" placeholder="e.g. brand and model"></label><label>Your price (K${/^NZ-(SC|CAB)-/.test(c)?' per metre':''})<input data-u="pr" type="number" inputmode="decimal" value="${u.pr||''}"></label><label>Supplier<input data-u="sup" value="${esc(u.sup||'')}" placeholder="shop in Lusaka"></label></div>
-  ${NZG[c]?(g=>`<div class="note" style="margin:6px 0 0;padding:8px 10px;border-radius:10px;background:light-dark(#fff8db,#2a2410)"><b>Lusaka guide price: K ${fmt(g.k,g.k<100?1:0)}${g.u?' per metre':''}</b>${u.pr?` · your price K ${fmt(u.pr,u.pr<100?1:0)}`:''}<br>${esc(g.mk)}, ${esc(g.shop)}, ${esc(g.when)}.${g.alt?' Also: '+esc(g.alt)+'.':''}${g.est?' Note: '+esc(g.est)+'.':''} Prices change: confirm with the shop before you quote. <button id="lGuide" style="min-height:32px;margin-top:4px">Use guide price</button></div>`)(NZG[c]):`<p class="note" style="margin:6px 0 0">No Lusaka guide price yet for this part: enter the price you are quoted${/cab|prot|acc/.test(k)&&/CAB|SC/.test(c)?' (per metre for cable)':''}.</p>`}
+  ${NZG[c]?(g=>`<div class="note" style="margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#FFF9D9"><b>Lusaka guide price: K ${fmt(g.k,g.k<100?1:0)}${g.u?' per metre':''}</b>${u.pr?` · your price K ${fmt(u.pr,u.pr<100?1:0)}`:''}<br>${esc(g.mk)}, ${esc(g.shop)}, ${esc(g.when)}.${g.alt?' Also: '+esc(g.alt)+'.':''}${g.est?' Note: '+esc(g.est)+'.':''} Prices change: confirm with the shop before you quote. <button id="lGuide" style="min-height:32px;margin-top:4px">Use guide price</button></div>`)(NZG[c]):`<p class="note" style="margin:6px 0 0">No Lusaka guide price yet for this part: enter the price you are quoted${/cab|prot|acc/.test(k)&&/CAB|SC/.test(c)?' (per metre for cable)':''}.</p>`}
   <table style="margin-top:10px"><tbody>${rows}</tbody></table>
   <div class="bench" id="bench"></div>`;
   bench(p)}
 // ---------- test benches ----------
-function cv(){const b=$('#bench');b.insertAdjacentHTML('beforeend','<canvas width="960" height="540"></canvas>');return b.querySelector('canvas')}
+function cv(){const b=$('#bench');b.insertAdjacentHTML('beforeend','<canvas></canvas>');const c=b.querySelector('canvas');size(c);return c}
+// a phone gets a smaller sheet, so the letters stay readable; both are drawn at twice the size to stay sharp
+function size(c){const sm=c.clientWidth<520;c.W=sm?560:960;c.H=sm?420:540;c.style.aspectRatio=c.W+'/'+c.H;c.width=c.W*2;c.height=c.H*2;c.getContext('2d').scale(2,2)}
 function axes(g,W,H,xr,yr,xl,yl,y2){const css=getComputedStyle(document.body),ink=css.color,line='rgba(127,140,155,.35)';g.clearRect(0,0,W,H);g.font='22px Inter,sans-serif';g.fillStyle=ink;g.strokeStyle=line;g.lineWidth=1;
   const L=86,R=y2?86:24,T=20,B=64,X=v=>L+(v-xr[0])/(xr[1]-xr[0])*(W-L-R),Y=v=>H-B-(v-yr[0])/(yr[1]-yr[0])*(H-T-B);
   for(let i=0;i<=5;i++){const yv=yr[0]+i*(yr[1]-yr[0])/5,y=Y(yv);g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.textAlign='right';g.fillText(fmt(yv,yr[1]<5?2:0),L-8,y+7)}
@@ -292,16 +293,16 @@ function bench(p){const[c,k,,s]=p;
       // single-diode shape calibrated so the knee sits at Vmp/Voc of the datasheet
       const m=Math.max(.02,(1-s.Vmp/s.Voc)/Math.log(1+ (s.Isc/(s.Isc-s.Imp)) ))*Voc;
       const I=v=>Math.max(0,Isc*(1-Math.exp((v-Voc)/m)));let best=[0,0];const pts=[];for(let i=0;i<=200;i++){const v=Voc*i/200,i_=I(v);pts.push([v,i_]);if(v*i_>best[0]*best[1]||!best[0])best=[v,i_]}
-      const Pt=s.Pmax*N*G/1000*(1+s.cP/100*dT),kk=Pt/(best[0]*best[1]);for(const q of pts)q[1]*=kk;best[1]*=kk;const Pm=best[0]*best[1],Pmax=s.Pmax*N*1.1;const top=Math.max(s.Isc,...pts.map(q=>q[1]))*1.15;const A=axes(g,960,540,[0,Voc*1.05],[0,top],'Voltage (V)','Current (A)',true);
-      line(g,pts.map(([v,i])=>[A.X(v),A.Y(i)]),'#1f6feb',4);line(g,pts.map(([v,i])=>[A.X(v),A.Y(v*i/Pmax*top)]),'#e0a800',3);
-      g.fillStyle='#e0a800';g.beginPath();g.arc(A.X(best[0]),A.Y(best[1]),9,0,7);g.fill();g.textAlign='left';g.fillStyle=getComputedStyle(document.body).color;g.fillText('Blue: current   Yellow: power',A.L+12,A.T+26);
+      const Pt=s.Pmax*N*G/1000*(1+s.cP/100*dT),kk=Pt/(best[0]*best[1]);for(const q of pts)q[1]*=kk;best[1]*=kk;const Pm=best[0]*best[1],Pmax=s.Pmax*N*1.1;const top=Math.max(s.Isc,...pts.map(q=>q[1]))*1.15;const A=axes(g,can.W,can.H,[0,Voc*1.05],[0,top],'Voltage (V)','Current (A)',true);
+      line(g,pts.map(([v,i])=>[A.X(v),A.Y(i)]),'#1f6feb',4);line(g,pts.map(([v,i])=>[A.X(v),A.Y(v*i/Pmax*top)]),'#6B3FC0',3);
+      g.fillStyle='#6B3FC0';g.beginPath();g.arc(A.X(best[0]),A.Y(best[1]),9,0,7);g.fill();g.textAlign='left';g.fillStyle=getComputedStyle(document.body).color;g.fillText('Blue: current   Violet: power',A.L+12,A.T+26);
       $('#bRes').innerHTML=[[`${fmt(Pm,0)} W`,'output at max power point'],[`${fmt(best[0],1)} V`,'voltage at max power'],[`${fmt(Voc,1)} V`,'open-circuit voltage'],[`${fmt(Tc,0)} °C`,'cell temperature'],[`${fmt(s.Voc*N*(1+s.cVoc/100*(10-25)),0)} V`,'coldest morning Voc (10 °C), check inverter limit']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')};
     $('#bench').oninput=run;run();return}
   if(k==='bat'){ctl(`<label>Load (W)<input id="bL" type="number" value="${Math.round(s.V*s.Ah*.2)}"></label><label>Start charge (%)<input id="bS" type="range" min="20" max="100" value="100"></label>`);
     const can=cv(),g=can.getContext('2d');
     const curve=soc=>s.chem==='LFP'?s.Vmin+(s.Vmax-s.Vmin)*(.08+.84*(soc<10?soc/10*.5: soc>95?.5+.5*((soc-10)/85*.9)+ (soc-95)/5*.1 :.5+.5*((soc-10)/85*.9))*.95):s.Vmin+(s.Vmax*0.92-s.Vmin)*(soc/100)**.8;
     const run=()=>{const Pw=Math.max(1,val('bL')),S0=val('bS'),floor=100-s.DoD,E=s.V*s.Ah,usable=E*Math.max(0,S0-floor)/100,h=usable/Pw*0.95,I=Pw/s.V;
-      const A=axes(g,960,540,[0,100],[s.Vmin*.97,s.Vmax*1.01],'State of charge (%)','Battery voltage (V)');
+      const A=axes(g,can.W,can.H,[0,100],[s.Vmin*.97,s.Vmax*1.01],'State of charge (%)','Battery voltage (V)');
       const pts=[];for(let x=0;x<=100;x++)pts.push([A.X(x),A.Y(curve(x))]);line(g,pts,'#1a7f37',4);
       g.fillStyle='rgba(192,57,43,.15)';g.fillRect(A.X(0),A.T,A.X(floor)-A.X(0),540-A.B-A.T);g.fillStyle='#c0392b';g.textAlign='left';g.fillText('Do not use',A.X(0)+8,A.T+28);
       $('#bRes').innerHTML=[[`${fmt(E/1000,2)} kWh`,'stored energy'],[`${fmt(usable/1000,2)} kWh`,`usable from ${S0}% to ${floor}%`],[`${fmt(h,1)} h`,`runtime at ${fmt(Pw,0)} W`],[`${fmt(I,1)} A`,'battery current'+(I>s.Imax?' <span class="bad">over the limit</span>':'')],[`${fmt(s.cyc*s.DoD/100*E/1000,0)} kWh`,'lifetime energy']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')};
@@ -314,7 +315,7 @@ function bench(p){const[c,k,,s]=p;
   if(k==='cab'){ctl(`<label>Load current (A)<input id="bI" type="number" value="${Math.round(s.Iz*.7)}"></label><label>Length (m)<input id="bLn" type="number" value="25"></label><label>Supply (V)<input id="bV" type="number" value="230"></label>`);
     const can=cv(),g=can.getContext('2d');
     const run=()=>{const I=val('bI'),Ln=val('bLn'),V=val('bV')||230,vd=v=>s.mV*I*v/1000,lim=V*(V<100?.03:.05),maxL=lim/(s.mV*I/1000||1);
-      const A=axes(g,960,540,[0,Math.max(50,Ln*1.5)],[0,Math.max(lim*1.6,vd(Ln)*1.2)],'Length (m)','Voltage drop (V)');
+      const A=axes(g,can.W,can.H,[0,Math.max(50,Ln*1.5)],[0,Math.max(lim*1.6,vd(Ln)*1.2)],'Length (m)','Voltage drop (V)');
       line(g,[[A.X(0),A.Y(0)],[A.X(Math.max(50,Ln*1.5)),A.Y(vd(Math.max(50,Ln*1.5)))]],'#1f6feb',4);g.setLineDash([10,8]);line(g,[[A.X(0),A.Y(lim)],[A.X(Math.max(50,Ln*1.5)),A.Y(lim)]],'#c0392b',2);g.setLineDash([]);
       g.fillStyle='#c0392b';g.textAlign='left';g.fillText(`Limit ${V<100?'3':'5'}% = ${fmt(lim,1)} V`,A.L+12,A.Y(lim)-10);
       const ok=I<=s.Iz;$('#bRes').innerHTML=[[`${fmt(vd(Ln),2)} V`,`drop over ${Ln} m (${fmt(vd(Ln)/V*100,1)}%)`],[`${fmt(maxL,0)} m`,'longest run within the limit'],[`${s.Iz} A`,'cable rating '+(ok?'<span class="ok">✓ carries it</span>':'<span class="bad">✗ too small</span>')],[`${fmt(I*I*(s.mV/2/1000)*Ln*2,0)} W`,'heat lost in the cable']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')};
@@ -322,15 +323,15 @@ function bench(p){const[c,k,,s]=p;
   if(k==='prot'&&s.curve){ctl(`<label>Fault or overload current (A)<input id="bI" type="number" value="${s.In*(s.curve==='B'?5:10)}"></label>`);
     const can=cv(),g=can.getContext('2d');const mag=s.curve==='B'?[3,5]:[5,10];
     const t=m=>m<=1.13?Infinity:m>=mag[1]?0.01:m>=mag[0]?0.01+(mag[1]-m)/(mag[1]-mag[0])*20:Math.min(7200,400/((m-1)**2));
-    const run=()=>{const I=val('bI'),m=I/s.In,lx=v=>Math.log10(v),A=axes(g,960,540,[0,2],[-2,4],'Multiples of rated current (log, 1× to 100×)','Trip time (log seconds)');
+    const run=()=>{const I=val('bI'),m=I/s.In,lx=v=>Math.log10(v),A=axes(g,can.W,can.H,[0,2],[-2,4],'Multiples of rated current (log, 1× to 100×)','Trip time (log seconds)');
       const pts=[];for(let i=0;i<=200;i++){const mm=10**(i/100);const tt=t(mm);if(isFinite(tt))pts.push([A.X(lx(mm)),A.Y(lx(Math.max(.01,tt)))])}line(g,pts,'#1f6feb',4);
       if(m>0){g.fillStyle='#c0392b';g.beginPath();g.arc(A.X(Math.min(2,Math.max(0,lx(m)))),A.Y(lx(Math.max(.01,Math.min(1e4,t(m))))),10,0,7);g.fill()}
       const tt=t(m);$('#bRes').innerHTML=[[`${fmt(m,1)} ×`,'of rated current'],[isFinite(tt)?(tt<0.1?'instant':tt<120?fmt(tt,1)+' s':fmt(tt/60,0)+' min'):'never','trip time'],[`${mag[0]*s.In}–${mag[1]*s.In} A`,'magnetic (instant) trip band']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')+`<p class="note" style="grid-column:1/-1;margin:0">Axis labels are powers of ten: 0 = 1×, 1 = 10×, 2 = 100× rated current; time −2 = 0.01 s, 4 = 10 000 s. For a fault to clear instantly the earth-loop current must reach ${mag[1]}× In.</p>`};
     $('#bench').oninput=run;run();return}
   if(k==='fdr'&&s.L){ctl(`<label>Frequency (MHz)<input id="bF" type="number" value="${s.L[1][0]}"></label><label>Length (m)<input id="bLn" type="number" value="15"></label>`);
     const can=cv(),g=can.getContext('2d');
-    const run=()=>{const f=val('bF'),Ln=val('bLn'),A=axes(g,960,540,[0,6000],[0,Math.max(10,fdrLoss(s.L,6000)*1.1)],'Frequency (MHz)','Loss (dB per 100 m)');
-      const pts=[];for(let x=50;x<=6000;x+=50)pts.push([A.X(x),A.Y(fdrLoss(s.L,x))]);line(g,pts,'#8e44ad',4);
+    const run=()=>{const f=val('bF'),Ln=val('bLn'),A=axes(g,can.W,can.H,[0,6000],[0,Math.max(10,fdrLoss(s.L,6000)*1.1)],'Frequency (MHz)','Loss (dB per 100 m)');
+      const pts=[];for(let x=50;x<=6000;x+=50)pts.push([A.X(x),A.Y(fdrLoss(s.L,x))]);line(g,pts,'#6B3FC0',4);
       const l=fdrLoss(s.L,f)*Ln/100;$('#bRes').innerHTML=[[`${fmt(fdrLoss(s.L,f),1)} dB`,`per 100 m at ${f} MHz`],[`${fmt(l,1)} dB`,`loss over ${Ln} m`],[`${fmt(100*10**(-l/10),0)}%`,'of the power gets through']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')};
     $('#bench').oninput=run;run();return}
   if(k==='fdr'&&s.att1310){ctl(`<label>Route length (km)<input id="bK" type="number" value="5"></label><label>Splices<input id="bSp" type="number" value="4"></label><label>Connectors<input id="bCn" type="number" value="2"></label><label>Transmitter (dBm)<input id="bTx" type="number" value="-3"></label><label>Receiver sensitivity (dBm)<input id="bRx" type="number" value="-24"></label>`);
@@ -339,7 +340,7 @@ function bench(p){const[c,k,,s]=p;
     $('#bench').oninput=run;run();return}
   if(k==='ant'){ctl(`<label>Distance (km)<input id="bD" type="number" value="2"></label>`);const can=cv(),g=can.getContext('2d');
     const bw=parseFloat(s.bw)||360,n=bw>=360?0:Math.log(.5)/Math.log(Math.cos(bw/2*Math.PI/180));
-    const run=()=>{const W=960,H=540,cx=W/2,cy=H/2+10,R=220,css=getComputedStyle(document.body);g.clearRect(0,0,W,H);g.strokeStyle='rgba(127,140,155,.35)';g.lineWidth=1;
+    const run=()=>{const W=can.W,H=can.H,cx=W/2,cy=H/2-12,R=H/2-54,css=getComputedStyle(document.body);g.clearRect(0,0,W,H);g.strokeStyle='rgba(127,140,155,.35)';g.lineWidth=1;
       for(const r of [.25,.5,.75,1]){g.beginPath();g.arc(cx,cy,R*r,0,7);g.stroke()}
       g.fillStyle='rgba(31,111,235,.25)';g.strokeStyle='#1f6feb';g.lineWidth=3;g.beginPath();for(let a=0;a<=360;a+=2){const th=a*Math.PI/180,gain=n?Math.max(0.02,Math.cos(Math.min(Math.PI/2,Math.abs(((th+Math.PI)%(2*Math.PI))-Math.PI)))**n):1;const x=cx+Math.sin(th)*R*gain,y=cy-Math.cos(th)*R*gain;a?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.fill();g.stroke();
       g.fillStyle=css.color;g.font='22px Inter,sans-serif';g.textAlign='center';g.fillText('Horizontal pattern (top view), pointing up',cx,H-12);
@@ -385,18 +386,19 @@ function linkRun(){const r=byCode(K.rad)[3],a=byCode(K.ant)[3],fd=K.fdr?byCode(K
   $('#kTab').innerHTML=`<thead><tr><th>Step</th><th>Value</th></tr></thead><tbody>${[['Transmit power',r.Ptx+' dBm'],['Feeder and connector loss',`−${fmt(fl,1)} dB`],['Antenna gain',`+${a.G} dBi`],['Free-space loss',`−${fmt(fspl,1)} dB`],['Antenna gain',`+${a.G} dBi`],['Feeder and connector loss',`−${fmt(fl,1)} dB`],['Received',fmt(rx,1)+' dBm'],['Radio sensitivity',r.sens+' dBm'],['Earth bulge at obstacle',fmt(bulge,1)+' m'],['Fresnel radius at obstacle',fmt(F1,1)+' m'],['Clearance above obstacle',fmt(clear,1)+' m']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody>`;
   $('#kNote').innerHTML=(fmismatch?'<span class="bad">The antenna is made for '+a.f+' MHz but the radio works at '+f+' MHz. Pick a matching antenna.</span> ':'')+'Free-space loss = 20 log d(km) + 20 log f(MHz) + 32.44. Earth bulge uses the 4/3 Earth radius. Survey the real path before installing.';
   // profile drawing
-  const g=$('#kC').getContext('2d'),W=960,H=540,css=getComputedStyle(document.body),top=Math.max(K.h1,K.h2,K.obs+bulge)+Math.sqrt(lam*d*1000/4)+4,Y=h=>H-60-h/top*(H-110),X=t=>60+t*(W-120);
-  g.clearRect(0,0,W,H);g.fillStyle='#7aa35a';g.beginPath();g.moveTo(X(0),H);for(let i=0;i<=50;i++){const t=i/50,b=t*(1-t)*d*1000*d*1000/(2*8.5e6);g.lineTo(X(t),Y(b))}g.lineTo(X(1),H);g.fill();
+  const kc=$('#kC');size(kc);const g=kc.getContext('2d'),W=kc.W,H=kc.H,css=getComputedStyle(document.body),top=Math.max(K.h1,K.h2,K.obs+bulge)+Math.sqrt(lam*d*1000/4)+4,Y=h=>H-60-h/top*(H-110),X=t=>60+t*(W-120);
+  g.clearRect(0,0,W,H);g.fillStyle='#A9CC90';g.beginPath();g.moveTo(X(0),H);for(let i=0;i<=50;i++){const t=i/50,b=t*(1-t)*d*1000*d*1000/(2*8.5e6);g.lineTo(X(t),Y(b))}g.lineTo(X(1),H);g.fill();
   g.fillStyle='rgba(31,111,235,.15)';g.beginPath();for(let i=0;i<=50;i++){const t=i/50,F=Math.sqrt(lam*t*(1-t)*d*1000),h=K.h1+(K.h2-K.h1)*t;g.lineTo(X(t),Y(h+F))}for(let i=50;i>=0;i--){const t=i/50,F=Math.sqrt(lam*t*(1-t)*d*1000),h=K.h1+(K.h2-K.h1)*t;g.lineTo(X(t),Y(h-F))}g.fill();
-  line(g,[[X(0),Y(K.h1)],[X(1),Y(K.h2)]],'#1f6feb',3);g.fillStyle=pct>=60?'#5b6b7a':'#c0392b';g.fillRect(X(x)-14,Y(K.obs+bulge),28,Y(bulge)-Y(K.obs+bulge));
+  line(g,[[X(0),Y(K.h1)],[X(1),Y(K.h2)]],'#1f6feb',3);g.fillStyle=pct>=60?'#55627A':'#c0392b';g.fillRect(X(x)-14,Y(K.obs+bulge),28,Y(bulge)-Y(K.obs+bulge));
   g.strokeStyle=css.color;g.lineWidth=5;for(const[t,h] of [[0,K.h1],[1,K.h2]]){g.beginPath();g.moveTo(X(t),Y(t*(1-t)));g.lineTo(X(t),Y(h));g.stroke()}
-  g.fillStyle=css.color;g.font='22px Inter,sans-serif';g.textAlign='left';g.fillText('A',X(0)+10,Y(K.h1)-8);g.textAlign='right';g.fillText('B',X(1)-10,Y(K.h2)-8);g.textAlign='center';g.fillText(`Path profile, ${fmt(d,1)} km. Blue band: first Fresnel zone. Block: obstacle.`,W/2,30)}
+  g.fillStyle=css.color;g.font='22px Inter,sans-serif';g.textAlign='left';g.fillText('A',X(0)+10,Y(K.h1)-8);g.textAlign='right';g.fillText('B',X(1)-10,Y(K.h2)-8);g.textAlign='center';if(W<700){g.fillText(`Path profile, ${fmt(d,1)} km`,W/2,26);g.font='19px Inter,sans-serif';g.fillText('Blue band: first Fresnel zone. Block: obstacle.',W/2,H-14)}else g.fillText(`Path profile, ${fmt(d,1)} km. Blue band: first Fresnel zone. Block: obstacle.`,W/2,30)}
 
 nav();let d0='circuit';try{d0=localStorage.getItem('nazon-lab-dept')||'circuit'}catch(e){}go(d0);
 })();
 </script>
+<footer class="foot"><p>The base for all NAZON technical work: a parts library with test benches, circuit simulation and telecom planning. Electrical, electronics and telecom first; more departments follow.</p><p>NAZON Engineering &amp; Technical Services. Solving everyday problems through engineering.</p><a href="https://trumax187.github.io/nazon-engineering/">Home</a><a href="https://trumax187.github.io/nazon-engineering/cs-lab.html">Computer Science Lab</a><a href="https://trumax187.github.io/nazon-engineering/wiring-studio.html">Wiring Studio</a></footer>
 </main>
-<div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9"></div>
+<div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0B132B;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9"></div>
 
 <script>
 {
@@ -587,7 +589,7 @@ function meas(p){const r=sim&&sim.rec.get(p.id),s=sim&&sim.st.get(p.id);if(!r||!
   const avg=a=>a.reduce((s,x)=>s+x,0)/a.length,rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);const o={v:s.cv,i:s.ci,vavg:avg(v),iavg:avg(i),vrms:rms(v),irms:rms(i),pavg:avg(v.map((x,k)=>x*i[k])),vpp:Math.max(...v)-Math.min(...v)};
   if(p.t==='XF'&&r.v2&&r.v2.length){const v2=r.v2.slice(-N),i2=r.i2.slice(-N);o.v2rms=rms(v2);o.i2rms=rms(i2);o.v2=s.v2;o.i2=s.i2;o.pin=o.pavg;o.pout=avg(v2.map((x,k)=>x*i2[k]));o.pavg=o.pin-o.pout}return o}
 // ---------- drawing ----------
-function sym(p,sel){const[a,b]=term(p),X=a[0]*G,Y=a[1]*G,rot=p.r*90,ink='#14202b',ms=sim&&sim.st.get(p.id);let s='';
+function sym(p,sel){const[a,b]=term(p),X=a[0]*G,Y=a[1]*G,rot=p.r*90,ink='#0B132B',ms=sim&&sim.st.get(p.id);let s='';
   switch(p.t){
   case'R':s=`<path d="M0 0H20L23.3 -9L30 9L36.7 -9L43.3 9L50 -9L56.7 9L60 0H80" fill="none" stroke="${ink}" stroke-width="2.4"/>`;break;
   case'C':s=`<path d="M0 0H36M44 0H80M36 -15V15M44 -15V15" fill="none" stroke="${ink}" stroke-width="2.6"/>`;break;
@@ -596,37 +598,49 @@ function sym(p,sel){const[a,b]=term(p),X=a[0]*G,Y=a[1]*G,rot=p.r*90,ink='#14202b
   case'AC':s=`<path d="M0 0H24M56 0H80" stroke="${ink}" stroke-width="2.4"/><circle cx="40" cy="0" r="16" fill="#fff" stroke="${ink}" stroke-width="2.4"/><path d="M30 0q5 -12 10 0t10 0" fill="none" stroke="#d1242f" stroke-width="2"/><text x="14" y="-10" font-size="13" font-weight="700" fill="#d1242f" transform="rotate(${-rot} 14 -14)">+</text>`;break;
   case'I':s=`<path d="M0 0H24M56 0H80" stroke="${ink}" stroke-width="2.4"/><circle cx="40" cy="0" r="16" fill="#fff" stroke="${ink}" stroke-width="2.4"/><path d="M30 0H50M44 -6L50 0L44 6" fill="none" stroke="${ink}" stroke-width="2"/>`;break;
   case'SW':s=`<path d="M0 0H24M56 0H80" stroke="${ink}" stroke-width="2.4"/><circle cx="24" cy="0" r="3.5" fill="${ink}"/><circle cx="56" cy="0" r="3.5" fill="${ink}"/><path d="${p.v.on?'M24 0L56 0':'M24 0L52 -18'}" stroke="${p.v.on?'#1a7f37':'#b42318'}" stroke-width="3.4" stroke-linecap="round"/>`;break;
-  case'LAMP':{let br=ms&&ms.ci!=null?Math.min(1,Math.abs(ms.cv*ms.ci)/p.v.P):0;if(net&&net.freq){const mm=meas(p);br=mm?Math.min(1,Math.abs(mm.pavg)/p.v.P):0}s=`<path d="M0 0H24M56 0H80" stroke="${ink}" stroke-width="2.4"/>${br>.02?`<circle cx="40" cy="0" r="28" fill="#ffd400" opacity="${(.15+.6*br).toFixed(2)}"/>`:''}<circle cx="40" cy="0" r="16" fill="${br>.02?'#fff6b0':'#fff'}" stroke="${ink}" stroke-width="2.4"/><path d="M28.7 -11.3L51.3 11.3M51.3 -11.3L28.7 11.3" stroke="${ink}" stroke-width="2"/>`;break}
+  case'LAMP':{let br=ms&&ms.ci!=null?Math.min(1,Math.abs(ms.cv*ms.ci)/p.v.P):0;if(net&&net.freq){const mm=meas(p);br=mm?Math.min(1,Math.abs(mm.pavg)/p.v.P):0}s=`<path d="M0 0H24M56 0H80" stroke="${ink}" stroke-width="2.4"/>${br>.02?`<circle cx="40" cy="0" r="28" fill="#FFE94A" opacity="${(.15+.6*br).toFixed(2)}"/>`:''}<circle cx="40" cy="0" r="16" fill="${br>.02?'#fff6b0':'#fff'}" stroke="${ink}" stroke-width="2.4"/><path d="M28.7 -11.3L51.3 11.3M51.3 -11.3L28.7 11.3" stroke="${ink}" stroke-width="2"/>`;break}
   case'D':s=`<path d="M0 0H30M50 0H80M50 -13V13" fill="none" stroke="${ink}" stroke-width="2.6"/><path d="M30 -13L30 13L50 0Z" fill="${ink}"/>`;break;
   case'LED':{const I=ms&&ms.ci!=null?ms.ci:0,br=Math.max(0,Math.min(1,I/.02)),burnt=I>p.v.Imax*1.5,c=p.v.Vf<2.05?'#e5262b':p.v.Vf<2.6?'#2fbf4a':'#2f7cf6';
     s=`${br>.03&&!burnt?`<circle cx="40" cy="0" r="26" fill="${c}" opacity="${(.12+.55*br).toFixed(2)}"/>`:''}<path d="M0 0H30M50 0H80M50 -13V13" fill="none" stroke="${ink}" stroke-width="2.6"/><path d="M30 -13L30 13L50 0Z" fill="${burnt?'#333':c}" stroke="${ink}" stroke-width="1.5"/><path d="M44 -16l8 -10M50 -14l8 -10" stroke="${c}" stroke-width="2"/><path d="M52 -26l0 5l-4 -2zM58 -24l0 5l-4 -2z" fill="${c}"/>${burnt?'<path d="M30 -12L50 12M50 -12L30 12" stroke="#b42318" stroke-width="3"/>':''}`;break}
   case'FUSE':{const bl=ms&&ms.blown;s=`<path d="M0 0H22M58 0H80" stroke="${ink}" stroke-width="2.4"/><rect x="22" y="-9" width="36" height="18" rx="4" fill="#fff" stroke="${ink}" stroke-width="2.2"/><path d="${bl?'M24 0H35M45 0H56':'M24 0H56'}" stroke="${bl?'#b42318':ink}" stroke-width="2"/>`;break}
   case'NPN':s=`<circle cx="54" cy="0" r="34" fill="#fff" stroke="${ink}" stroke-width="2"/><path d="M0 0H38M38 -22V22M38 -9L80 -42V-80M38 9L80 42V80" fill="none" stroke="${ink}" stroke-width="2.6"/><path d="M72 36L62 22L56 33Z" fill="${ink}" transform="rotate(0)"/>`;break;
   case'RLY':{const on=ms&&ms.on;s=`<path d="M0 0H24M56 0H80" stroke="${ink}" stroke-width="2.4"/><rect x="24" y="-11" width="32" height="22" fill="${on?'#fff3c4':'#fff'}" stroke="${ink}" stroke-width="2.2"/><path d="M24 11L56 -11" stroke="${ink}" stroke-width="1.6"/><path d="M0 80H24M56 80H80" stroke="${ink}" stroke-width="2.4"/><circle cx="24" cy="80" r="3.5" fill="${ink}"/><circle cx="56" cy="80" r="3.5" fill="${ink}"/><path d="${on?'M24 80L56 80':'M24 80L52 62'}" stroke="${on?'#1a7f37':'#b42318'}" stroke-width="3.4" stroke-linecap="round"/><path d="M40 11V68" stroke="${ink}" stroke-width="1.6" stroke-dasharray="4 4"/>`;break}
-  case'SW2':s=`<path d="M0 0H24M56 -40H80M56 40H80" stroke="${ink}" stroke-width="2.4"/><circle cx="24" cy="0" r="3.5" fill="${ink}"/><circle cx="56" cy="-40" r="3.5" fill="${ink}"/><circle cx="56" cy="40" r="3.5" fill="${ink}"/><path d="${p.v.up?'M24 0L56 -40':'M24 0L56 40'}" stroke="#1a7f37" stroke-width="3.4" stroke-linecap="round"/><text x="62" y="-46" font-size="11" fill="#3d4f61" transform="rotate(${-rot} 62 -50)">L1</text><text x="62" y="58" font-size="11" fill="#3d4f61" transform="rotate(${-rot} 62 54)">L2</text>`;break;
+  case'SW2':s=`<path d="M0 0H24M56 -40H80M56 40H80" stroke="${ink}" stroke-width="2.4"/><circle cx="24" cy="0" r="3.5" fill="${ink}"/><circle cx="56" cy="-40" r="3.5" fill="${ink}"/><circle cx="56" cy="40" r="3.5" fill="${ink}"/><path d="${p.v.up?'M24 0L56 -40':'M24 0L56 40'}" stroke="#1a7f37" stroke-width="3.4" stroke-linecap="round"/><text x="62" y="-46" font-size="11" fill="#33405A" transform="rotate(${-rot} 62 -50)">L1</text><text x="62" y="58" font-size="11" fill="#33405A" transform="rotate(${-rot} 62 54)">L2</text>`;break;
   case'AM':s=`<path d="M0 0H24M56 0H80" stroke="${ink}" stroke-width="2.4"/><circle cx="40" cy="0" r="16" fill="#fff8d6" stroke="${ink}" stroke-width="2.4"/><text x="40" y="6" font-size="16" font-weight="800" text-anchor="middle" fill="${ink}" transform="rotate(${-rot} 40 0)">A</text>`;break;
   case'XF':{const bump=(x,sw)=>{let d=`M${x} 10`;for(let k=0;k<4;k++)d+=`a7.5 7.5 0 0 ${sw} 0 15`;return d};
     s=`<path d="M0 0H40V10M0 80H40V70M120 0H80V10M120 80H80V70" fill="none" stroke="${ink}" stroke-width="2.4"/><path d="${bump(40,1)}${bump(80,0)}" fill="none" stroke="${ink}" stroke-width="2.4"/><path d="M56 4V76M64 4V76" stroke="${ink}" stroke-width="2.4"/>`;
-    const tp=term(p),cx=(tp[0][0]+tp[3][0])/2*G,cy=(tp[0][1]+tp[3][1])/2*G,top=Math.min(...tp.map(q=>q[1]))*G;let tx=`<text x="${cx}" y="${top-24}" font-size="13" font-weight="700" fill="${ink}" text-anchor="middle">${p.nm}</text><text x="${cx}" y="${top-9}" font-size="12" fill="#3d4f61" text-anchor="middle">${p.v.hid?'?':eng(p.v.Vp,'V')+' : '+eng(p.v.Vs,'V')}</text>`;
+    const tp=term(p),cx=(tp[0][0]+tp[3][0])/2*G,cy=(tp[0][1]+tp[3][1])/2*G,top=Math.min(...tp.map(q=>q[1]))*G;let tx=`<text x="${cx}" y="${top-24}" font-size="13" font-weight="700" fill="${ink}" text-anchor="middle">${p.nm}</text><text x="${cx}" y="${top-9}" font-size="12" fill="#33405A" text-anchor="middle">${p.v.hid?'?':eng(p.v.Vp,'V')+' : '+eng(p.v.Vs,'V')}</text>`;
     if(S.vals&&ms&&ms.ci!=null){const m=meas(p);if(m&&m.v2rms!=null)tx+=`<text x="${cx}" y="${Math.max(...tp.map(q=>q[1]))*G+22}" font-size="12" font-weight="700" fill="#0a6b8f" text-anchor="middle">${net.freq?eng(m.v2rms,'V')+' out':''}</text>`}
-    return`<g>${sel?`<rect x="${Math.min(...tp.map(q=>q[0]))*G-10}" y="${top-34}" width="${(Math.max(...tp.map(q=>q[0]))-Math.min(...tp.map(q=>q[0])))*G+20}" height="${(Math.max(...tp.map(q=>q[1]))-Math.min(...tp.map(q=>q[1])))*G+60}" rx="10" fill="#ffc400" opacity=".3"/>`:''}<g transform="translate(${X} ${Y}) rotate(${rot})">${s}</g>${tx}</g>`}
-  case'GND':return`<g>${sel?`<circle cx="${X}" cy="${Y+12}" r="20" fill="#ffc400" opacity=".35"/>`:''}<path d="M${X} ${Y}V${Y+12}M${X-14} ${Y+12}H${X+14}M${X-9} ${Y+18}H${X+9}M${X-4} ${Y+24}H${X+4}" stroke="${ink}" stroke-width="2.4"/></g>`;
+    return`<g>${sel?`<rect x="${Math.min(...tp.map(q=>q[0]))*G-10}" y="${top-34}" width="${(Math.max(...tp.map(q=>q[0]))-Math.min(...tp.map(q=>q[0])))*G+20}" height="${(Math.max(...tp.map(q=>q[1]))-Math.min(...tp.map(q=>q[1])))*G+60}" rx="10" fill="#00F2FE" opacity=".3"/>`:''}<g transform="translate(${X} ${Y}) rotate(${rot})">${s}</g>${tx}</g>`}
+  case'GND':return`<g>${sel?`<circle cx="${X}" cy="${Y+12}" r="20" fill="#00F2FE" opacity=".35"/>`:''}<path d="M${X} ${Y}V${Y+12}M${X-14} ${Y+12}H${X+14}M${X-9} ${Y+18}H${X+9}M${X-4} ${Y+24}H${X+4}" stroke="${ink}" stroke-width="2.4"/></g>`;
   }
   const mx=(a[0]+b[0])/2*G,my=(a[1]+b[1])/2*G,hz=p.r%2===0,lab=p.v.hid?'?':PT[p.t].f.length?PT[p.t].f.slice(0,p.t==='AC'?2:1).map(f=>eng(p.v[f[0]],f[2])).join(' '):'';
-  let t=`<text x="${hz?mx:mx+24}" y="${hz?my-22:my-4}" font-size="13" font-weight="700" fill="${ink}" text-anchor="${hz?'middle':'start'}">${p.nm}</text>`+(lab?`<text x="${hz?mx:mx+24}" y="${hz?my-8:my+12}" font-size="12" fill="#3d4f61" text-anchor="${hz?'middle':'start'}">${lab}</text>`:'');
-  if(S.vals&&ms&&ms.ci!=null){const r=readShort(p);if(r)t+=`<text x="${hz?mx:mx-24}" y="${hz?my+30:my+4}" font-size="12" font-weight="700" fill="#0a6b8f" text-anchor="${hz?'middle':'end'}">${r}</text>`}
-  return`<g>${sel?`<rect x="${Math.min(a[0],b[0])*G-10}" y="${Math.min(a[1],b[1])*G-22}" width="${Math.abs(a[0]-b[0])*G+20}" height="${Math.abs(a[1]-b[1])*G+44}" rx="10" fill="#ffc400" opacity=".3" ${!hz?`transform="rotate(0)"`:''}/>`:''}<g transform="translate(${X} ${Y}) rotate(${rot})">${s}</g>${t}</g>`}
+  const dx=p.t==='LED'?32:24,up={R:15,L:12,C:20,V:21,AC:21,I:21,LAMP:21,D:18,LED:30,FUSE:14,RLY:16,AM:21,SW:22}[p.t]||8; // label height above the symbol
+  let t=`<text x="${hz?mx:mx+dx}" y="${hz?my-up-14:my-4}" font-size="13" font-weight="700" fill="${ink}" text-anchor="${hz?'middle':'start'}">${p.nm}</text>`+(lab?`<text x="${hz?mx:mx+dx}" y="${hz?my-up:my+12}" font-size="12" fill="#33405A" text-anchor="${hz?'middle':'start'}">${lab}</text>`:'');
+  if(S.vals&&ms&&ms.ci!=null){const r=readShort(p);if(r){const[x,y,an,q]=place(p,r,mx,my,hz,up,lab,dx);t+=`<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="#0a6b8f" text-anchor="${an}" stroke="#fff" stroke-width="3" paint-order="stroke">${q}</text>`}}
+  return`<g>${sel?`<rect x="${Math.min(a[0],b[0])*G-10}" y="${Math.min(a[1],b[1])*G-22}" width="${Math.abs(a[0]-b[0])*G+20}" height="${Math.abs(a[1]-b[1])*G+44}" rx="10" fill="#00F2FE" opacity=".3" ${!hz?`transform="rotate(0)"`:''}/>`:''}<g transform="translate(${X} ${Y}) rotate(${rot})">${s}</g>${t}</g>`}
+// where a reading fits: beside or under the part, away from the other parts, names and wires
+const tw=q=>q.length*6.9,rw=q=>(/rms/.test(q)?78:52)+(/^[A-Z]+\d+:/.test(q)?24:0);let placed=[]; // fixed widths, so a reading does not jump while its number changes
+function solid(p){const T=term(p),X=T.map(q=>q[0]*G),Y=T.map(q=>q[1]*G),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),R=[];
+  if(p.t==='GND')return[[x0-16,y0,x0+16,y0+26]];if(T.length>2)return[[x0,y0-34,x1,y1]];
+  const hz=y0===y1,mx=(x0+x1)/2,my=(y0+y1)/2;R.push(hz?[x0,my-17,x1,my+17]:[mx-17,y0,mx+17,y1]);
+  const lab=PT[p.t].f.length&&!p.v.hid?PT[p.t].f.slice(0,p.t==='AC'?2:1).map(f=>eng(p.v[f[0]],f[2])).join(' '):'',w=Math.max(tw(p.nm),tw(lab));R.push(hz?[mx-w/2,my-42,mx+w/2,my-10]:[mx+24,my-16,mx+24+w,my+(lab?15:-2)]);return R}
+function place(p,r,mx,my,hz,up,lab,dx){const no=[...placed];S.parts.forEach(q=>{if(q!==p)no.push(...solid(q))});S.wires.forEach(w=>no.push([Math.min(w.x1,w.x2)*G-2,Math.min(w.y1,w.y2)*G-2,Math.max(w.x1,w.x2)*G+2,Math.max(w.y1,w.y2)*G+2]));
+  const c=[];for(const q of[r,r.replace(' rms','')]){const w=rw(q);if(hz)c.push([mx,my+30,'middle',q,mx-w/2],[mx,my-up-29,'middle',q,mx-w/2]);else c.push([mx+dx,my+(lab?27:12),'start',q,mx+dx],[mx-24,my+4,'end',p.nm+': '+q,mx-48-w],[mx-24,my+27,'end',p.nm+': '+q,mx-48-w])}
+  if(p.t==='NPN'&&!p.r)c.unshift([p.x*G+94,p.y*G+4,'start',r,p.x*G+94]);
+  const hit=([,y,,q,x])=>{const a=[x,y-10,x+rw(q),y+2],out=Math.max(0,vb.x+6-a[0])+Math.max(0,a[2]-vb.x-vb.w+6);return out*12+no.reduce((s,b)=>s+Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])),0)};
+  let best=c[0],h=hit(best);for(const k of c.slice(1)){if(h<40)break;const n=hit(k);if(n<h){best=k;h=n}}placed.push([best[4],best[1]-10,best[4]+rw(best[3]),best[1]+2]);return best}
 function readShort(p){if(!sim)return'';const m=meas(p);if(!m)return'';if(p.t==='AM')return eng(net.freq?m.irms:m.i,'A');if(p.t==='SW'||p.t==='D'&&false)return'';return net.freq?eng(m.irms,'A')+' rms':eng(m.i,'A')}
 function draw(){
   const svg=$('#sch');svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
   let s='';const x0=Math.floor(vb.x/G)-1,x1=Math.ceil((vb.x+vb.w)/G)+1,y0=Math.floor(vb.y/G)-1,y1=Math.ceil((vb.y+vb.h)/G)+1;
-  let d='';for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)d+=`M${x*G} ${y*G}h.01`;s+=`<path d="${d}" stroke="#b9c4b0" stroke-width="3.2" stroke-linecap="round"/>`;
-  S.wires.forEach(w=>{const sel=S.selW===w;s+=`<path d="M${w.x1*G} ${w.y1*G}L${w.x2*G} ${w.y2*G}" stroke="${sel?'#ffc400':'#1f6f3f'}" stroke-width="${sel?7:3}" stroke-linecap="round"/>`});
+  let d='';for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)d+=`M${x*G} ${y*G}h.01`;s+=`<path d="${d}" stroke="#C3CCD7" stroke-width="3.2" stroke-linecap="round"/>`;
+  S.wires.forEach(w=>{const sel=S.selW===w;s+=`<path d="M${w.x1*G} ${w.y1*G}L${w.x2*G} ${w.y2*G}" stroke="${sel?'#00C2CF':'#1f6f3f'}" stroke-width="${sel?7:3}" stroke-linecap="round"/>`});
   if(net)Object.entries(net.deg).forEach(([k,c])=>{if(c>=3){const[x,y]=k.split(',').map(Number);s+=`<circle cx="${x*G}" cy="${y*G}" r="5" fill="#1f6f3f"/>`}});
-  S.parts.forEach(p=>s+=sym(p,S.sel===p.id));
-  S.parts.forEach(p=>term(p).forEach(([x,y])=>s+=`<circle cx="${x*G}" cy="${y*G}" r="3.5" fill="#fff" stroke="#14202b" stroke-width="1.5"/>`));
-  ['A','B'].forEach(c=>{const pr=S.probes[c];if(!pr)return;const X=pr.x*G,Y=pr.y*G,col=c==='A'?'#c9a400':'#0aa7d1';s+=`<path d="M${X} ${Y}l-10 -24h20z" fill="${col}" stroke="#14202b" stroke-width="1.2"/><text x="${X}" y="${Y-11}" font-size="12" font-weight="800" text-anchor="middle" fill="#14202b">${c}</text>`});
-  if(wStart){s+=`<circle cx="${wStart.x*G}" cy="${wStart.y*G}" r="9" fill="none" stroke="#ffc400" stroke-width="3"/>`;if(hover)s+=`<path d="M${wStart.x*G} ${wStart.y*G}H${hover.x*G}V${hover.y*G}" fill="none" stroke="#ffc400" stroke-width="2.5" stroke-dasharray="6 5"/>`}
+  placed=[];S.parts.forEach(p=>s+=sym(p,S.sel===p.id));
+  S.parts.forEach(p=>term(p).forEach(([x,y])=>s+=`<circle cx="${x*G}" cy="${y*G}" r="3.5" fill="#fff" stroke="#0B132B" stroke-width="1.5"/>`));
+  ['A','B'].forEach(c=>{const pr=S.probes[c];if(!pr)return;const X=pr.x*G,Y=pr.y*G,col=c==='A'?'#E6CB2E':'#0aa7d1';s+=`<path d="M${X} ${Y}l-10 -24h20z" fill="${col}" stroke="#0B132B" stroke-width="1.2"/><text x="${X}" y="${Y-11}" font-size="12" font-weight="800" text-anchor="middle" fill="#0B132B">${c}</text>`});
+  if(wStart){s+=`<circle cx="${wStart.x*G}" cy="${wStart.y*G}" r="9" fill="none" stroke="#00A5B2" stroke-width="3"/>`;if(hover)s+=`<path d="M${wStart.x*G} ${wStart.y*G}H${hover.x*G}V${hover.y*G}" fill="none" stroke="#00A5B2" stroke-width="2.5" stroke-dasharray="6 5"/>`}
   svg.innerHTML=s;
 }
 function fit(){const xs=[],ys=[];S.parts.forEach(p=>term(p).forEach(([x,y])=>{xs.push(x);ys.push(y)}));S.wires.forEach(w=>{xs.push(w.x1,w.x2);ys.push(w.y1,w.y2)});
@@ -679,7 +693,7 @@ function scope(){
   for(let i=0;i<=10;i++){c.beginPath();c.moveTo(i*W/10,0);c.lineTo(i*W/10,H);c.stroke()}for(let j=0;j<=8;j++){c.beginPath();c.moveTo(0,j*H/8);c.lineTo(W,j*H/8);c.stroke()}
   c.strokeStyle='rgba(120,200,140,.4)';c.beginPath();c.moveTo(0,H/2);c.lineTo(W,H/2);c.moveTo(W/2,0);c.lineTo(W/2,H);c.stroke();
   if(!sim)return;$('#tdivT').textContent=eng(sim.td,'s')+'/div'+(S.tdivMan?'':' (auto)');
-  [['hA','#ffd400','#chA','A'],['hB','#33d6ff','#chB','B']].forEach(([k,col,el,nm])=>{const a=sim[k].filter(v=>v!=null);if(!S.probes[nm]||!a.length){$(el).textContent=`${nm}: ${S.probes[nm]?'not on a connected node':'no probe'}`;return}
+  [['hA','#FFE14A','#chA','A'],['hB','#33d6ff','#chB','B']].forEach(([k,col,el,nm])=>{const a=sim[k].filter(v=>v!=null);if(!S.probes[nm]||!a.length){$(el).textContent=`${nm}: ${S.probes[nm]?'not on a connected node':'no probe'}`;return}
     const mx=Math.max(...a.map(Math.abs)),vd=VD.find(v=>v*3.8>=mx)||500;c.strokeStyle=col;c.lineWidth=2*dpr;c.beginPath();const arr=sim[k],off=NS-arr.length;
     arr.forEach((v,i)=>{if(v==null)return;const x=(i+off)/NS*W,y=H/2-v/vd*H/8;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
     const mean=a.reduce((s,x)=>s+x,0)/a.length,rms=Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);let cr=0;for(let i=1;i<a.length;i++)if(a[i-1]<mean&&a[i]>=mean)cr++;
@@ -694,7 +708,7 @@ function status(){const st=$('#stat'),tl=TOOLS.find(t=>t[0]===S.tool)[1];
 function renderLesson(){const e=EX[S.ex];if(!e){$('#lesson').innerHTML='<h2>Your own circuit</h2><p>Build anything with the tools above. Tap parts to set values; the multimeter, scope and table update as the solver runs.</p>';return}
   $('#lesson').innerHTML=`<p class="note" style="margin:0">Lesson</p><h2>${e.n}</h2><p>${e.lesson}</p><b>Try this</b><ul>${e.tryit.map(t=>`<li>${t}</li>`).join('')}</ul>`}
 // ---------- tools & input ----------
-const ico={XF:'<path d="M0 3h7v10H0M26 3h-7v10h7M7 4a2 2 0 0 1 0 4a2 2 0 0 1 0 4M19 4a2 2 0 0 0 0 4a2 2 0 0 0 0 4M11 2v12M15 2v12" fill="none" stroke="currentColor" stroke-width="1.6"/>',sel:'<path d="M4 2l14 8-6 1-3 5z" fill="currentColor"/>',wire:'<path d="M2 8h22" stroke="#1f6f3f" stroke-width="3"/>',R:'<path d="M0 8h5l2-5 3 10 3-10 3 10 3-10 2 5h5" fill="none" stroke="currentColor" stroke-width="1.8"/>',C:'<path d="M0 8h11M15 8h11M11 2v12M15 2v12" stroke="currentColor" stroke-width="2"/>',L:'<path d="M0 8h4a3 3 0 0 1 6 0a3 3 0 0 1 6 0a3 3 0 0 1 6 0h4" fill="none" stroke="currentColor" stroke-width="1.8"/>',V:'<path d="M0 8h10M16 8h10M10 1v14M16 5v6" stroke="currentColor" stroke-width="2"/>',AC:'<circle cx="13" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8q2.5-5 5 0t5 0" fill="none" stroke="#d1242f" stroke-width="1.6"/>',I:'<circle cx="13" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h9M14 5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6"/>',SW:'<path d="M0 10h7M19 10h7M7 10l10-7" stroke="currentColor" stroke-width="2"/>',LAMP:'<circle cx="13" cy="8" r="7" fill="#ffe680" stroke="currentColor" stroke-width="1.8"/><path d="M8 3l10 10M18 3L8 13" stroke="currentColor" stroke-width="1.4"/>',D:'<path d="M0 8h8M18 8h8M18 2v12" stroke="currentColor" stroke-width="2"/><path d="M8 2v12l10-6z" fill="currentColor"/>',LED:'<path d="M0 9h8M18 9h8M18 4v10" stroke="currentColor" stroke-width="2"/><path d="M8 4v10l10-5z" fill="#e5262b"/><path d="M16 3l4-3M20 5l4-3" stroke="#e5262b" stroke-width="1.5"/>',NPN:'<circle cx="15" cy="8" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M0 8h11M11 3v10M11 6l9-6M11 10l9 6" stroke="currentColor" stroke-width="1.8"/>',RLY:'<rect x="3" y="1" width="9" height="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 13h3l7-5M7 7v5" stroke="currentColor" stroke-width="1.6"/><path d="M0 13h14" stroke="currentColor" stroke-width="1.6"/>',SW2:'<path d="M0 8h7M19 3h7M19 13h7M7 8l11-5" stroke="currentColor" stroke-width="1.8"/>',FUSE:'<path d="M0 8h6M20 8h6" stroke="currentColor" stroke-width="2"/><rect x="6" y="4" width="14" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 8h12" stroke="currentColor" stroke-width="1.2"/>',AM:'<circle cx="13" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="13" y="12" font-size="10" font-weight="800" text-anchor="middle" fill="currentColor">A</text>',GND:'<path d="M13 0v6M5 6h16M8 10h10M11 14h4" stroke="currentColor" stroke-width="2"/>',pA:'<path d="M13 15l-7-13h14z" fill="#ffd400" stroke="currentColor"/>',pB:'<path d="M13 15l-7-13h14z" fill="#33d6ff" stroke="currentColor"/>',del:'<path d="M6 3l14 10M20 3L6 13" stroke="#b42318" stroke-width="2.4"/>'};
+const ico={XF:'<path d="M0 3h7v10H0M26 3h-7v10h7M7 4a2 2 0 0 1 0 4a2 2 0 0 1 0 4M19 4a2 2 0 0 0 0 4a2 2 0 0 0 0 4M11 2v12M15 2v12" fill="none" stroke="currentColor" stroke-width="1.6"/>',sel:'<path d="M4 2l14 8-6 1-3 5z" fill="currentColor"/>',wire:'<path d="M2 8h22" stroke="#1f6f3f" stroke-width="3"/>',R:'<path d="M0 8h5l2-5 3 10 3-10 3 10 3-10 2 5h5" fill="none" stroke="currentColor" stroke-width="1.8"/>',C:'<path d="M0 8h11M15 8h11M11 2v12M15 2v12" stroke="currentColor" stroke-width="2"/>',L:'<path d="M0 8h4a3 3 0 0 1 6 0a3 3 0 0 1 6 0a3 3 0 0 1 6 0h4" fill="none" stroke="currentColor" stroke-width="1.8"/>',V:'<path d="M0 8h10M16 8h10M10 1v14M16 5v6" stroke="currentColor" stroke-width="2"/>',AC:'<circle cx="13" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8q2.5-5 5 0t5 0" fill="none" stroke="#d1242f" stroke-width="1.6"/>',I:'<circle cx="13" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h9M14 5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6"/>',SW:'<path d="M0 10h7M19 10h7M7 10l10-7" stroke="currentColor" stroke-width="2"/>',LAMP:'<circle cx="13" cy="8" r="7" fill="#ffe680" stroke="currentColor" stroke-width="1.8"/><path d="M8 3l10 10M18 3L8 13" stroke="currentColor" stroke-width="1.4"/>',D:'<path d="M0 8h8M18 8h8M18 2v12" stroke="currentColor" stroke-width="2"/><path d="M8 2v12l10-6z" fill="currentColor"/>',LED:'<path d="M0 9h8M18 9h8M18 4v10" stroke="currentColor" stroke-width="2"/><path d="M8 4v10l10-5z" fill="#e5262b"/><path d="M16 3l4-3M20 5l4-3" stroke="#e5262b" stroke-width="1.5"/>',NPN:'<circle cx="15" cy="8" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M0 8h11M11 3v10M11 6l9-6M11 10l9 6" stroke="currentColor" stroke-width="1.8"/>',RLY:'<rect x="3" y="1" width="9" height="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 13h3l7-5M7 7v5" stroke="currentColor" stroke-width="1.6"/><path d="M0 13h14" stroke="currentColor" stroke-width="1.6"/>',SW2:'<path d="M0 8h7M19 3h7M19 13h7M7 8l11-5" stroke="currentColor" stroke-width="1.8"/>',FUSE:'<path d="M0 8h6M20 8h6" stroke="currentColor" stroke-width="2"/><rect x="6" y="4" width="14" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 8h12" stroke="currentColor" stroke-width="1.2"/>',AM:'<circle cx="13" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="13" y="12" font-size="10" font-weight="800" text-anchor="middle" fill="currentColor">A</text>',GND:'<path d="M13 0v6M5 6h16M8 10h10M11 14h4" stroke="currentColor" stroke-width="2"/>',pA:'<path d="M13 15l-7-13h14z" fill="#FFE14A" stroke="currentColor"/>',pB:'<path d="M13 15l-7-13h14z" fill="#33d6ff" stroke="currentColor"/>',del:'<path d="M6 3l14 10M20 3L6 13" stroke="#b42318" stroke-width="2.4"/>'};
 $('#tools').innerHTML=TOOLS.map(([k,n])=>`<button data-tl="${k}" aria-pressed="${k===S.tool}"><svg viewBox="0 0 26 16">${ico[k]}</svg>${n}</button>`).join('');
 $('#tools').onclick=e=>{const b=e.target.closest('[data-tl]');if(!b)return;S.tool=b.dataset.tl;wStart=null;$$('#tools button').forEach(x=>x.setAttribute('aria-pressed',x===b));status();draw()};
 $('#exSel').innerHTML=Object.entries(EX).map(([k,e])=>`<option value="${k}">Example: ${e.n}</option>`).join('')+'<option value="">Blank circuit</option>';
@@ -748,18 +762,17 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 }
 </script>
 <style>
-#docBtn{position:relative}#docBtn .bd{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#c0392b;color:#fff;font:700 12px/22px Inter,sans-serif;padding:0 6px;text-align:center}
+#docBtn{position:relative;padding-right:40px}#docBtn .bd{position:absolute;top:6px;right:8px;min-width:22px;height:22px;border-radius:11px;background:#c0392b;color:#fff;font:700 12px/22px Inter,sans-serif;padding:0 6px;text-align:center}
 #docBtn .bd.ok{background:#1a7f37}
 #docPanel{border:2px solid var(--volt);margin-bottom:12px}
 #docPanel h2{font-size:clamp(22px,4vw,28px)}
 .dx{display:grid;gap:8px;margin:10px 0}
-.di{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:var(--bg);border-radius:12px;padding:10px 12px}
+.di{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:var(--bg2);border-radius:12px;padding:10px 12px}
 .di .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px Archivo,sans-serif;color:#fff}
-.di.err .ic{background:#c0392b}.di.warn .ic{background:#d4880f}.di.info .ic{background:#1f6feb}.di.good .ic{background:#1a7f37}
+.di.err .ic{background:#c0392b}.di.warn .ic{background:#FFD84D;color:#0B132B}.di.info .ic{background:#1f6feb}.di.good .ic{background:#1a7f37}
 .di b{display:block}.di p{margin:2px 0 0;font-size:14px;color:var(--mute)}
 #docBanner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fdecea;color:#7a1d14;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:14px}
-#docBanner.warn{background:#fff4e0;color:#6b4400}
-@media (prefers-color-scheme:dark){#docBanner{background:#3a1512;color:#ffd7d2}#docBanner.warn{background:#3a2a0c;color:#ffe2a8}}
+#docBanner.warn{background:#FFF9D9;color:#735C00}
 </style>
 <script>
 (()=>{
@@ -863,11 +876,11 @@ window.__doctor={diagnose,selfTest};
 #pgLearn .lc b{font:800 19px Archivo,sans-serif}#pgLearn .lc span{font-size:14px;color:var(--mute)}#pgLearn .lc em{font-style:normal;font-size:12px;font-weight:600;color:var(--mute);margin-top:auto}
 #pgLearn .lc .done{color:#1a7f37}
 #lsBar{background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 8px}
-#lsBar .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#b9cadb}
+#lsBar .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#C6D3EE}
 #lsBar .cap{font:600 clamp(17px,2.6vw,22px)/1.35 Inter,sans-serif;margin:8px 0;min-height:2.7em}
-#lsBar .dots{display:flex;gap:4px;flex:1 1 120px;max-width:300px}#lsBar .dots i{flex:1;height:5px;border-radius:3px;background:#3c5670}#lsBar .dots i.on{background:var(--volt)}
+#lsBar .dots{display:flex;gap:4px;flex:1 1 120px;max-width:300px}#lsBar .dots i{flex:1;height:5px;border-radius:3px;background:#46568A}#lsBar .dots i.on{background:#00F2FE}
 #lsBar .row,#ffBar .row{display:flex;gap:6px;flex-wrap:wrap}
-#ffBar{background:#3a1d0a;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 8px}#ffBar .top{font-size:13px;color:#f3c9a0}#ffBar .cap{font:600 clamp(16px,2.4vw,20px)/1.4 Inter,sans-serif;margin:6px 0}#ffBar .tip{font-size:14px;color:#f3dcc6;margin:0 0 8px}#ffBar button{background:#5a3014;color:#fff;border-color:#7a4520;min-height:38px;text-align:left;white-space:normal}#ffBar .ok{background:#1a7f37!important;border-color:#1a7f37!important}#ffBar .no{background:#b42318!important;border-color:#b42318!important}#ffBar .exp{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.45}#lsBar button{background:#203f5e;color:#fff;border-color:#3c5670;min-height:38px}#lsBar button[aria-pressed=true]{background:var(--volt);color:#0f2b46;border-color:var(--volt)}
+#ffBar{background:#0B132B;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 8px}#ffBar .top{font-size:13px;color:#C6D3EE}#ffBar .cap{font:600 clamp(16px,2.4vw,20px)/1.4 Inter,sans-serif;margin:6px 0}#ffBar .tip{font-size:14px;color:#C6D3EE;margin:0 0 8px}#ffBar button{background:#1B294F;color:#fff;border-color:#46568A;min-height:38px;text-align:left;white-space:normal}#ffBar .ok{background:#1a7f37!important;border-color:#1a7f37!important}#ffBar .no{background:#b42318!important;border-color:#b42318!important}#ffBar .exp{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.45}#lsBar button{background:#1B294F;color:#fff;border-color:#46568A;min-height:38px}#lsBar button[aria-pressed=true]{background:#00F2FE;color:#0B132B;border-color:#00F2FE}
 </style>
 <div id="pgLearn" hidden><div class="card">
 <h2 style="font-size:clamp(22px,4vw,30px)">Lab Instructor</h2>
@@ -1087,13 +1100,13 @@ window.__lessons={LESSONS,start,goto:k=>goto(k),state:()=>run,exit};
 <style>
 #pgSec .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 #pgSec .ck{display:grid;gap:8px}
-#pgSec .ci{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:var(--bg);border-radius:12px;padding:10px 12px}
+#pgSec .ci{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:var(--bg2);border-radius:12px;padding:10px 12px}
 #pgSec .ci select{min-height:36px;font-size:13px;padding:4px 8px}
 #pgSec .ci b{display:block}#pgSec .ci p{margin:2px 0 0;font-size:14px;color:var(--mute)}
-#pgSec .st-ok{border-left:5px solid #1a7f37}#pgSec .st-bad{border-left:5px solid #c0392b}#pgSec .st-part{border-left:5px solid #d4880f}#pgSec .st-na{opacity:.6}
-#pgSec .score{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}#pgSec .score div{background:var(--bg);border-radius:10px;padding:8px 12px}#pgSec .score b{font:800 22px Archivo,sans-serif;display:block}
+#pgSec .st-ok{border-left:5px solid #1a7f37}#pgSec .st-bad{border-left:5px solid #c0392b}#pgSec .st-part{border-left:5px solid #D6AE00}#pgSec .st-na{opacity:.6}
+#pgSec .score{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}#pgSec .score div{background:var(--bg2);border-radius:10px;padding:8px 12px}#pgSec .score b{font:800 22px Archivo,sans-serif;display:block}
 #pgSec table input,#pgSec table select{min-height:34px;font-size:13px;padding:2px 6px}
-#pgSec .hit{background:rgba(255,196,0,.25)}
+#pgSec .hit{background:#FFF3B0}
 .ho h3{margin-top:14px}.ho li{margin:4px 0}
 @media print{body *{visibility:hidden}#hoOut,#hoOut *{visibility:visible}#hoOut{position:absolute;left:0;top:0;width:100%}}
 </style>
@@ -1138,7 +1151,7 @@ function guess(){const N=Math.pow(+G.set,G.len),eff=G.lock?Math.min(G.rate,G.loc
   return `<p class="note">How long would someone need to guess a PIN or code by trying over the internet? Half the combinations, on average.</p>
   <div class="ctl"><label>Characters<select data-g="set">${Object.entries(SETS).map(([k,v])=>`<option value="${k}" ${k===G.set?'selected':''}>${v}</option>`).join('')}</select></label><label>Length<input data-g="len" type="number" min="1" max="20" value="${G.len}"></label><label>Guesses a second<input data-g="rate" type="number" min="0.01" step="any" value="${G.rate}"></label><label>Lockout: max tries an hour (0 = none)<input data-g="lock" type="number" min="0" value="${G.lock}"></label></div>
   <div class="res"><div><b>${N.toExponential(2).replace('e+','×10^')}</b><span>combinations</span></div><div><b>${human(t)}</b><span>to guess on average</span></div><div><b class="${t>31557600*100?'ok':t<86400*30?'bad':''}">${t>31557600*100?'Strong':t<86400*30?'Weak':'Fair'}</b><span>verdict</span></div></div>
-  <table style="margin-top:12px"><thead><tr><th>Example</th><th>Combinations</th><th>At 10 guesses a second</th><th>With 20 tries an hour</th></tr></thead><tbody>${[['4-digit PIN',10,4],['6-digit PIN',10,6],['Tap to Win receipt code (6)',32,6],['Tap to Win staff PIN (8)',32,8],['8 random lower-case letters',26,8],['12 characters, mixed',62,12]].map(([n,s,l])=>{const N=Math.pow(s,l);return`<tr><td>${n}</td><td>${N.toExponential(1).replace('e+','×10^')}</td><td>${human(N/20)}</td><td>${human(N/2/(20/3600))}</td></tr>`}).join('')}</tbody></table>
+  <table class="stack" style="margin-top:12px"><thead><tr><th>Example</th><th>Combinations</th><th>At 10 guesses a second</th><th>With 20 tries an hour</th></tr></thead><tbody>${[['4-digit PIN',10,4],['6-digit PIN',10,6],['Tap to Win receipt code (6)',32,6],['Tap to Win staff PIN (8)',32,8],['8 random lower-case letters',26,8],['12 characters, mixed',62,12]].map(([n,s,l])=>{const N=Math.pow(s,l);return`<tr><td>${n}</td><td>${N.toExponential(1).replace('e+','×10^')}</td><td>${human(N/20)}</td><td>${human(N/2/(20/3600))}</td></tr>`}).join('')}</tbody></table>
   <p class="note">Length matters more than anything. A lockout turns even a short PIN into years. Real attackers also try common passwords first, so never use names, birthdays or 1234.</p>`}
 // ---------------- Firewall rules ----------------
 const FW0={rules:[['allow','tcp','LAN','NVR','80'],['allow','tcp','LAN','NVR','443'],['deny','any','WAN','NVR','any'],['allow','tcp','WAN','Router','443'],['allow','any','LAN','WAN','any'],['deny','any','any','any','any']],pk:['tcp','WAN','NVR','80']};
@@ -1209,11 +1222,11 @@ init();
 #pgAI .chat{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:62vh;overflow:auto;padding:4px 2px 10px}
 #pgAI .m{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.45;font-size:15px}
 #pgAI .m.u{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
-#pgAI .m.a{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+#pgAI .m.a{align-self:flex-start;background:var(--bg2);border-bottom-left-radius:4px}
 #pgAI .m.t{align-self:flex-start;font-size:12px;color:var(--mute);background:none;padding:0 6px}
 #pgAI .qs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#pgAI .qs button{font-size:13px;min-height:34px;border-radius:99px;padding:4px 12px}
 #pgAI form{display:flex;gap:8px;margin-top:6px}#pgAI textarea{flex:1;min-height:52px;max-height:160px;resize:vertical;font:15px/1.4 Inter,sans-serif;padding:10px 12px}
-#pgAI .off{background:var(--bg);border-radius:12px;padding:14px;margin-top:10px}
+#pgAI .off{background:var(--bg2);border-radius:12px;padding:14px;margin-top:10px}
 </style>
 <div id="pgAI" hidden><div class="card">
 <h2 style="font-size:clamp(22px,4vw,30px)">NAZON AI</h2>
@@ -1312,24 +1325,24 @@ window.__ai={tools,circuitData};
 #pgCode #cdList{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px}
 #pgCode #cdList button{text-align:left;white-space:normal;min-height:36px;font-size:13px}
 #pgCode #cdMain h3{font-size:clamp(22px,3.4vw,28px);margin:4px 0 8px}#pgCode #cdMain h4{font:800 18px Archivo,sans-serif;margin:14px 0 6px}
-#pgCode #cdMain p,#pgCode #cdMain li{max-width:70ch}#pgCode code{font:14px ui-monospace,Menlo,Consolas,monospace;background:light-dark(#eef2f5,#0b1622);padding:1px 4px;border-radius:4px}
-#pgCode .cdEx,#pgCode .cdSpot,#pgCode .cdDo{background:light-dark(#f3f6f9,#0e1d2c);border-left:5px solid var(--volt);border-radius:10px;padding:10px 12px;margin:12px 0}
+#pgCode #cdMain p,#pgCode #cdMain li{max-width:70ch}#pgCode code{font:14px ui-monospace,Menlo,Consolas,monospace;background:#F5F7FA;padding:1px 4px;border-radius:4px}
+#pgCode .cdEx,#pgCode .cdSpot,#pgCode .cdDo{background:#F5F7FA;border-left:5px solid var(--volt);border-radius:10px;padding:10px 12px;margin:12px 0}
 #pgCode .cdSpot{border-left-color:#d1242f}#pgCode .cdDo{border-left-color:#1a7f37}
 #pgCode pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
-#pgCode .cdEx button{background:var(--volt);color:#14202b;border-color:var(--volt);font-weight:700}
+#pgCode .cdEx button{background:#0B132B;color:#fff;border-color:#0B132B;font-weight:600}
 #pgCode .cdEd{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0}
-#pgCode .cdBar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--navy);color:#cfe0ee;padding:4px 6px 4px 12px;font-size:13px}
-#pgCode .cdBar span{display:flex;gap:4px}#pgCode .cdBar button{min-height:32px;padding:2px 10px;background:#1d3d5c;color:#fff;border-color:#2d5578}
+#pgCode .cdBar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--navy);color:#C6D3EE;padding:4px 6px 4px 12px;font-size:13px}
+#pgCode .cdBar span{display:flex;gap:4px}#pgCode .cdBar button{min-height:32px;padding:2px 10px;background:#1B294F;color:#fff;border-color:#46568A}
 #pgCode .cdRun{background:#1a7f37!important;color:#fff!important;border-color:#1a7f37!important;font-weight:700}
-#pgCode textarea{display:block;width:100%;border:0;resize:vertical;padding:10px 12px;background:#0b1622;color:#e6eef5;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4;caret-color:var(--volt)}
+#pgCode textarea{display:block;width:100%;border:0;resize:vertical;padding:10px 12px;background:#0A1330;color:#E8F1FF;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4;caret-color:#00F2FE}
 #pgCode textarea:focus{outline:2px solid var(--volt);outline-offset:-2px}
-#pgCode .cdOut{background:light-dark(#fff,#071019);margin:0;padding:8px 12px;min-height:2.4em;border-top:1px solid var(--line)}#pgCode .cdOut:empty::before{content:'Output appears here';color:var(--mute)}
+#pgCode .cdOut{background:#fff;margin:0;padding:8px 12px;min-height:2.4em;border-top:1px solid var(--line)}#pgCode .cdOut:empty::before{content:'Output appears here';color:var(--mute)}
 #pgCode .cdOut.bad{color:#d1242f}
 #pgCode .cdTask{border-top:1px solid var(--line);margin-top:16px}
 #pgCode .cdBtns,#pgCode .cdNav{display:flex;gap:6px;flex-wrap:wrap}#pgCode .cdNav{justify-content:space-between;margin-top:16px}
 #pgCode .ok{color:#1a7f37;font-weight:700}#pgCode .bad{color:#d1242f;font-weight:700}
 #pgCode .cdQ{margin:10px 0}#pgCode .cdQ button{display:block;width:100%;text-align:left;white-space:normal;margin:4px 0}
-#pgCode .cdQ button.right{background:#e3f3e6;border-color:#1a7f37;color:#14202b}#pgCode .cdQ button.wrong{background:#fde8e6;border-color:#d1242f;color:#14202b}
+#pgCode .cdQ button.right{background:#e3f3e6;border-color:#1a7f37;color:#0B132B}#pgCode .cdQ button.wrong{background:#fde8e6;border-color:#d1242f;color:#0B132B}
 @media(max-width:760px){#pgCode .cdWrap{grid-template-columns:1fr}#pgCode #cdList{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}#pgCode #cdList button{flex:0 0 auto;max-width:200px}#pgCode #cdList .note{flex:0 0 auto;align-self:center}}
 </style>
 <script>

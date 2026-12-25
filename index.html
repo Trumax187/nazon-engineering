@@ -3,20 +3,27 @@
 <title>NAZON Engineering & Technical Services · Solving everyday problems through engineering</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font:17px/1.5 Inter,system-ui,sans-serif;background:#0f2b46;color:#fff}
-main{max-width:900px;margin:auto;padding:48px 20px}
-h1{font:800 clamp(40px,8vw,68px)/1 Archivo,sans-serif;margin:0}h1 b{color:#ffc400}
-p{color:#b9cadb;max-width:60ch}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:28px}
-a{display:block;background:#fff;color:#14202b;text-decoration:none;border-radius:16px;padding:20px}
-a h2{font:800 24px Archivo,sans-serif;margin:0 0 6px}a span{color:#5b6b7a;font-size:15px}
-a:hover,a:focus-visible{outline:3px solid #ffc400}
+body{margin:0;font:17px/1.5 Inter,system-ui,sans-serif;background:#fff;color:#0B132B}
+main{max-width:980px;margin:auto;padding:28px 20px 48px}
+.brand{display:flex;align-items:center;gap:12px;font:800 20px/1.1 Archivo,Inter,sans-serif}.brand span+span span{font-weight:600;color:#33405A}
+.logo{width:40px;height:40px;border-radius:8px;background:#0B132B;display:grid;place-items:center;font:800 17.6px Archivo,Arial,sans-serif;color:#fff;position:relative;padding-bottom:5px;box-sizing:border-box}.logo::after{content:"";position:absolute;left:19.1%;right:19.1%;bottom:21%;height:3px;background:#00F2FE}
+h1{font:800 clamp(34px,7vw,58px)/1.04 Archivo,Inter,sans-serif;margin:44px 0 14px;max-width:15ch;text-wrap:balance}
+p{color:#33405A;max-width:60ch;margin:0}
+.g{border-top:1px solid #DCE2EA;margin:36px -12px 0}
+.g a{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:center;color:#0B132B;text-decoration:none;padding:20px 12px;border-bottom:1px solid #DCE2EA}
+.g svg{width:120px;height:78px;background:#F5F7FA;border-radius:8px;display:block}
+.g h2{font:800 24px/1.15 Archivo,Inter,sans-serif;margin:0 0 6px}.g a span{color:#55627A;font-size:16px;display:block;max-width:64ch}
+.g a:hover,.g a:focus-visible{background:#DBFAFD}.g a:hover svg,.g a:focus-visible svg{background:#fff}.g a:hover span,.g a:focus-visible span{color:#33405A}a:focus-visible{outline:3px solid #00A5B2;outline-offset:-3px}
+footer{margin-top:28px;font-size:15px}
+@media(max-width:520px){main{padding-top:18px}h1{margin-top:32px}.g a{grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}.g svg{width:72px;height:60px}}
 </style></head><body><main>
-<h1>NAZON <b>Engineering</b></h1>
-<p style="color:#ffc400;font-size:22px;font-weight:600;margin:10px 0 4px">Solving everyday problems through engineering</p>
-<p>NAZON Engineering &amp; Technical Services · Lusaka, Zambia</p>
+<div class="brand"><span class="logo" aria-hidden="true">NZ</span><span>NAZON <span>Engineering &amp; Technical Services</span></span></div>
+<h1>Solving everyday problems through engineering</h1>
+<p>Three workshops you can open in the browser. Test a circuit, study computer science, or design the wiring of a house.</p>
 <div class="g">
-<a href="lab.html"><h2>Engineering Lab</h2><span>The base for all our technical work: parts library with test benches, circuit simulation and telecom link planning.</span></a>
-<a href="cs-lab.html"><h2>Computer Science Lab</h2><span>Nineteen labs with a Lab Instructor on video: open and repair a 3D computer, wire real logic chips, write Python and SQL, make network cables, plan Wi-Fi and cameras, spot scams, secure an office and design a database. With lessons, lab sheets, assessments and certificates.</span></a>
-<a href="wiring-studio.html"><h2>Wiring Studio</h2><span>House and estate electrical design: plan, 3D, moving connection diagrams for solar, the distribution board and every circuit, cable sizing, materials, quote and installation procedure.</span></a>
-</div></main></body></html>
+<a href="lab.html"><svg viewBox="0 0 120 78" fill="none" stroke="#0B132B" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M22 34V18H42L45 11L51 25L57 11L63 25L66 18H98V30M98 48V60H22V44"/><path d="M12 34H32M16 44H28"/><circle cx="98" cy="39" r="9" fill="#fff"/><path d="M92 33L104 45M104 33L92 45" stroke="#00A5B2"/></svg><div><h2>Engineering Lab</h2><span>The base for all our technical work: parts library with test benches, circuit simulation and telecom link planning.</span></div></a>
+<a href="cs-lab.html"><svg viewBox="0 0 120 78" fill="none" stroke="#0B132B" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="12" width="76" height="46" rx="4" fill="#fff"/><path d="M48 68H72M60 58V68"/><path d="M34 26L44 35L34 44" stroke="#00A5B2" stroke-width="3.4"/><path d="M52 44H70"/></svg><div><h2>Computer Science Lab</h2><span>Nineteen labs with a Lab Instructor on video: open and repair a 3D computer, wire real logic chips, write Python and SQL, make network cables, plan Wi-Fi and cameras, spot scams, secure an office and design a database. With lessons, lab sheets, assessments and certificates.</span></div></a>
+<a href="wiring-studio.html"><svg viewBox="0 0 120 78" fill="none" stroke="#0B132B" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M16 38L60 10L104 38"/><path d="M26 34V66H94V34" /><rect x="36" y="42" width="16" height="16" rx="2" fill="#fff"/><path d="M52 50H70V36" stroke="#00A5B2"/><circle cx="70" cy="31" r="5" stroke="#00A5B2" fill="#fff"/><path d="M52 55H82V50" stroke="#00A5B2"/><path d="M77 43H87V50H77Z" fill="#fff"/></svg><div><h2>Wiring Studio</h2><span>House and estate electrical design: plan, 3D, moving connection diagrams for solar, the distribution board and every circuit, cable sizing, materials, quote and installation procedure.</span></div></a>
+</div>
+<footer><p>NAZON Engineering &amp; Technical Services, Lusaka, Zambia</p></footer>
+</main></body></html>
