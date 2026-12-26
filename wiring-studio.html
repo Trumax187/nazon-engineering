@@ -268,10 +268,10 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <div class="sheet">
 <h2 style="font-size:clamp(24px,4vw,34px)">Materials list</h2>
 <p class="note">Counted from the plan: cable lengths follow the routes plus drops down the walls and 10% extra. Add your supplier's prices to get a total.</p>
-<div class="bar noprint" style="margin-top:8px"><button id="mCopy">Copy list for WhatsApp</button><button class="pr">Print</button></div>
+<div class="bar noprint" style="margin-top:8px"><button id="mCopy">Copy list for WhatsApp</button><button id="mOnly" aria-pressed="false">Only items without a price</button><button class="pr">Print</button></div>
 <div class="figs" id="mFigs"></div>
 <table class="stack" id="mTab"></table>
-<div class="bar noprint" style="margin-top:10px;align-items:center"><span class="note">Prices with no number of your own come from NAZON Engineering Lab.</span><label class="note" style="display:flex;gap:6px;align-items:center">Import Lab parts file<input type="file" id="mImp" accept=".json" style="width:190px;min-height:0;font-size:13px"></label></div>
+<div class="bar noprint" style="margin-top:10px;align-items:center"><span class="note">A price that you type once is kept for all your houses. Where you have none, the price comes from NAZON Engineering Lab.</span><label class="note" style="display:flex;gap:6px;align-items:center">Import Lab parts file<input type="file" id="mImp" accept=".json" style="width:190px;min-height:0;font-size:13px"></label></div>
 <div class="pg noprint" style="margin-top:10px"><label>Labour (K)<input id="mLab" type="number" min="0"></label><label>Transport (K)<input id="mTr" type="number" min="0"></label></div>
 <p class="note">Quantities are estimates for planning and practice. Walk the site and check before buying.</p>
 </div>
@@ -419,12 +419,12 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <div id="watSum"></div>
 <h3 class="s">Solar backup</h3>
 <div id="solSum"></div>
-<p class="note">Rough design aid for training and client presentations. Point loads, diversity factors (lighting 66%, sockets 40%, geyser 100%, aircon 75%, stove 50%), cable sizes and aircon pipe limits are typical values, not a certified design; check the aircon maker's manual. Final cable sizes, earthing, RCD protection and sign-off must come from a registered electrical contractor under BS 7671 practice, Zambian standards and ZESCO's requirements.</p>
+<p class="note">Rough design aid for training and client presentations. Point loads, diversity factors (lighting 66%, sockets 40%, geyser 100%, aircon 75%, stove 50%), cable sizes and aircon pipe limits are typical values, not a certified design; check the aircon maker's manual. Final cable sizes, earthing, RCD protection and sign-off must come from a registered electrical contractor under ZS 791 (the Zambian code for wiring of premises) and ZESCO's requirements.</p>
 </div>
 </section>
 <section id="eng" hidden>
 <style>.enBox{border:1px solid var(--line);border-radius:8px;min-height:130px;padding:8px;color:var(--mute);font-size:13px}#enDoc .qsign{color:var(--ink)}#enDoc .qsign div{border-top-color:var(--ink);margin-top:18px}#enC td:not(:first-child),#enC th{white-space:nowrap}@media print{#enC{font-size:10.5px}#enC td,#enC th{padding-inline:4px}#enDoc td,#enDoc th{padding-block:4px}}#enSign{break-inside:avoid}#enDoc h3.s{break-after:avoid}#enDoc tr{break-inside:avoid}</style>
-<div class="bar noprint"><button class="pr">Print / save as PDF</button><span class="note">Give this to a registered engineer. Only the engineer fills in section 7.</span></div>
+<div class="bar noprint"><button class="pr">Print / save as PDF</button><span class="note">Give this to a registered engineer. Only the engineer fills in section 8.</span></div>
 <div class="sheet" id="enDoc"></div>
 </section>
 </main>
@@ -621,6 +621,10 @@ function richMore(it,on,H){const g=R3.g,low=S.low,box=(w,o,W,Hh,D,m,y)=>{const b
 function outWall(it){const b=bbox(),px=Math.min(Math.max(it.x,b.x),b.x+b.w),pz=Math.min(Math.max(it.y,b.y),b.y+b.h),nx=Math.sign(+(it.x-px).toFixed(3)),nz=Math.sign(+(it.y-pz).toFixed(3));return{x:px+nx*.12,z:pz+nz*.12,nx,nz,ry:nz?0:Math.PI/2}}
 // what this and the other separate files keep with a job: furniture, colours of the house, test results, title block of the drawings, client view
 const XST={furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({})},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
+// the price list of the person: a price typed once on the Materials tab is used for every other house on this phone, until another one is typed
+const PBK='nazon-ws-prices',bkKey=n=>n.replace(/^AC\d+ /,'AC ');let BOOK={};try{BOOK=JSON.parse(localStorage.getItem(PBK))||{}}catch(e){}
+const bookPr=n=>+BOOK[bkKey(n)]||0,bookPut=(n,v)=>{if(v>0)BOOK[bkKey(n)]=v;else delete BOOK[bkKey(n)];try{localStorage.setItem(PBK,JSON.stringify(BOOK))}catch(e){}};
+let PONLY=false;
 /*/WSPARTS*/
 const NZP=/*NZP*/[
 ['NZ-PV-450','pv','Monocrystalline panel 450 W',{Pmax:450,Vmp:41.6,Imp:10.82,Voc:49.5,Isc:11.5,cVoc:-0.27,cP:-0.35,NOCT:45,Size:'2094 × 1038 mm',Mass:'24 kg'}],
@@ -1485,7 +1489,7 @@ const PROC=[
 {t:'Solar, water and aircon',do:['Mount the panels facing north and run 6 mm² solar cable through a DC isolator to the inverter.','Install the borehole pump, tank stand, float switch and pipes.','Fit aircon brackets, run the pipes and drain, then vacuum and leak-test before releasing the gas.'],tools:'Roof ladder, safety harness, MC4 tool, pipe tools, vacuum pump, gauges',mat:r=>matSum(r,['Solar','Water','Aircon']),safe:'Work at height with a harness. Solar panels make power in daylight: cover them while wiring.',time:'2 to 4 days'},
 {t:'Dead testing',do:['Lock off the main switch and prove the installation dead.','Test earth continuity (R1+R2) at every point; each green dot is a point that passed.','Test insulation resistance at 500 V on every circuit (at least 1 MΩ) and check polarity.'],tools:'Multifunction tester, test leads, lock-off kit, voltage indicator',mat:()=> 'Test record sheet',safe:'Always prove dead with a tested voltage indicator before touching anything.',time:'Half a day'},
 {t:'Power on and live tests',do:['Switch on the main switch, then each MCB one at a time.','Test earth loop impedance (Zs) and the RCD trip time.','Check every light, socket, the geyser, aircons, pump and inverter work.'],tools:'Multifunction tester, socket tester',mat:()=> 'Test record sheet',safe:'Stand to the side of the DB when switching on, and keep one hand away.',time:'Half a day'},
-{t:'Handover to the client',do:['Fill in the test results and give the client the certificate and the DB chart.','Show the client the main switch, the RCD test button and how to reset a breaker.','Explain the solar backup, generator changeover and water pump.'],tools:'Certificate, drawings, load schedule',mat:()=>{const d=quoteData();return d.total?`Quote total K ${fmt(d.total)}`:'Quote from the Quote tab'},safe:'Tell the client to press the RCD test button every few months.',time:'1 hour'}];
+{t:'Handover to the client',do:['Fill in the test results on the Tests &amp; handover tab. Give the client the record of tests, the drawings, the house book and the charts for the doors of the boards. The certificate is signed by a registered person.','Show the client the main switch, the RCD test button and how to reset a breaker.','Explain the solar backup, generator changeover and water pump.'],tools:'Record of tests, drawings, house book, charts',mat:()=>{const d=quoteData();return d.total?`Quote total K ${fmt(d.total)}`:'Quote from the Quote tab'},safe:'Tell the client to press the RCD test button every few months.',time:'1 hour'}];
 function matSum(rows,gs){const r=rows.filter(x=>gs.includes(x.g));return r.length?r.slice(0,6).map(x=>`${x.q} ${x.u.split(' (')[0]} ${x.n}`).join(' · ')+(r.length>6?` · and ${r.length-6} more`:''):'None for this plan'}
 function procView(n,t){
   const db=S.items.find(i=>i.t==='db')||{x:0,y:0},srt=S.items.slice().sort((a,b)=>Math.hypot(a.x-db.x,a.y-db.y)-Math.hypot(b.x-db.x,b.y-db.y)),ord={};srt.forEach((it,i)=>ord[it.id]=(i+1)/srt.length);
@@ -1568,7 +1572,7 @@ function nzCode(n){let m;
   if(m=n.match(/^6 mm² solar cable/))return 'NZ-CAB-PV6';
   if(/^RCD 63 A 30 mA/.test(n))return 'NZ-RCD-63';
   return {'Surge arrester (SPD) type 2':'NZ-SPD-AC','Copper-bonded earth rod 1.2 m':'NZ-ROD-12','LED bulb 9 W':'NZ-LED-9','Geyser 150 L with element and thermostat':'NZ-GEY-150','Split aircon 12k BTU (indoor + outdoor)':'NZ-AC-12K','Submersible borehole pump 1.1 kW':'NZ-PMP-110','13 A double switched socket':'NZ-SKT-13D','1-gang 1-way switch':'NZ-SW-1W','1-gang 2-way switch':'NZ-SW-2W','Intermediate switch':'NZ-SW-INT','45 A cooker control unit':'NZ-CCU-45','20 A double-pole isolator (geyser, aircon)':'NZ-ISO-20'}[n]||''}
-const PRC=r=>+S.prices[r.n]||labPr(r.code)||0;
+const PRC=r=>+S.prices[r.n]||bookPr(r.n)||labPr(r.code)||0;
 // Switch wires in metres of single conductor, and the conduit they need. 1-way: live down and switched live back.
 // 2-way: live to the first switch, switched live from the last (strappers are counted on their own). Then one wire on to any other lights.
 function switchRuns(){let wire=0,pipe=0;const md=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y),near=(w,L)=>L.reduce((m,l)=>md(l,w)<md(m,w)?l:m);
@@ -1640,15 +1644,16 @@ function boq(){
 }
 function drawMat(){
   const rows=boq();let g='',tot=0;
-  $('#mTab').innerHTML='<thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Unit price (K)</th><th>Amount (K)</th></tr></thead><tbody>'+rows.map((r,i)=>{const own=+S.prices[r.n]||0,lp=labPr(r.code),pr=own||lp,am=pr*r.q;tot+=am;
-    const h=r.g!==g?(g=r.g,`<tr><td colspan="5" style="font-weight:800;font-family:Archivo,sans-serif;padding-top:16px">${r.g}</td></tr>`):'';
+  $('#mTab').innerHTML='<thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Unit price (K)</th><th>Amount (K)</th></tr></thead><tbody>'+rows.map((r,i)=>{const own=+S.prices[r.n]||bookPr(r.n),lp=labPr(r.code),pr=own||lp,am=pr*r.q;tot+=am;
+    if(PONLY&&(own||lp))return'';const h=r.g!==g?(g=r.g,`<tr><td colspan="5" style="font-weight:800;font-family:Archivo,sans-serif;padding-top:16px">${r.g}</td></tr>`):'';
     return h+`<tr><td>${r.code?`<code class="nzc">${r.code}</code> `:''}${esc(r.n)}${!own&&lp?`<br><span class="note">${prSrc(r.code)}${!myPr(r.code)&&NZG[r.code]?': '+esc(NZG[r.code].mk.split(',')[0]):''}</span>`:''}</td><td><b>${r.q}</b></td><td>${r.u}</td><td><input type="number" min="0" data-pr="${esc(r.n)}" value="${own||''}" placeholder="${lp||0}"></td><td data-am="${i}">${am?fmt(am):''}</td></tr>`}).join('')+'</tbody>';
   $('#mLab').value=S.prices._lab||'';$('#mTr').value=S.prices._tr||'';matTot();
 }
 function matTot(){const rows=boq(),t=rows.reduce((s,r)=>s+PRC(r)*r.q,0),all=t+(+S.prices._lab||0)+(+S.prices._tr||0),cm=rows.filter(r=>r.g==='Cable').reduce((s,r)=>s+r.q,0),priced=rows.filter(r=>PRC(r)).length;
   $('#mFigs').innerHTML=[[rows.length,'items to buy'],[`${fmt(cm)} m`,'single-core cable'],[`${priced} of ${rows.length}`,'items priced'],[`K ${fmt(all)}`,'materials, labour and transport']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}
-$('#mat').addEventListener('input',e=>{const t=e.target;if(t.dataset.pr!=null){S.prices[t.dataset.pr]=+t.value||0;const td=t.closest('tr').querySelector('[data-am]'),q=+t.closest('tr').children[1].textContent;{const lp=+t.placeholder||0,v=+t.value||lp;td.textContent=v?fmt(q*v):''}}
+$('#mat').addEventListener('input',e=>{const t=e.target;if(t.dataset.pr!=null){S.prices[t.dataset.pr]=+t.value||0;bookPut(t.dataset.pr,+t.value||0);const td=t.closest('tr').querySelector('[data-am]'),q=+t.closest('tr').children[1].textContent;{const lp=+t.placeholder||0,v=+t.value||lp;td.textContent=v?fmt(q*v):''}}
   else if(t.id==='mLab')S.prices._lab=+t.value||0;else if(t.id==='mTr')S.prices._tr=+t.value||0;matTot();save()});
+$('#mOnly').onclick=()=>{PONLY=!PONLY;$('#mOnly').setAttribute('aria-pressed',PONLY);drawMat()};
 $('#mCopy').onclick=async()=>{const rows=boq();let g='',txt='NAZON Engineering & Technical Services\nMaterials list\n';rows.forEach(r=>{if(r.g!==g){g=r.g;txt+=`\n*${g}*\n`}txt+=`- ${r.n}: ${r.q} ${r.u.split(' (')[0]}\n`});
   try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into WhatsApp.')}catch(e){toast('Copy was blocked here. Long-press the table to copy instead.')}};
 
@@ -1689,6 +1694,7 @@ function drawEng(){
   <div class="tb"><div><small>Client</small>${j?esc(j.client):'____________'}</div><div><small>Site</small>${j&&j.site?esc(j.site):'____________'}</div><div><small>Worked out with</small>NAZON Wiring Studio</div><div><small>Date</small>${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div></div>
   <h3 class="s">1. Basis</h3>
   <table class="stack"><thead><tr><th>Item</th><th>Value used</th><th>Where it comes from</th></tr></thead><tbody>${[
+    ['Rules','ZS 791, Wiring of premises (Code of practice), Zambia','The method and the tables below are those of BS 7671. Please confirm them against ZS 791'],
     ['Supply',three?'400/230 V three-phase, 50 Hz':'230 V single-phase, 50 Hz','ZESCO supply'],
     ['Supply impedance Ze',`${cfg.ze} Ω`,+S.site.ze>0?'Measured on site':'Assumed. Must be measured'],
     ['Earth rod resistance',cfg.ra?`${cfg.ra} Ω`:'Not entered',cfg.ra?'Measured on site':'Must be measured'],
@@ -1711,9 +1717,10 @@ function drawEng(){
   ${worst?`<h3 class="s">4. Full working for ${worst.c.id}, the circuit nearest its volt drop limit</h3>${workHTML(worst)}`:''}
   <h3 class="s">5. Earthing and fault level</h3>
   <p>${earthHTML()}</p><p>Highest fault current at the board: 230 ÷ ${cfg.ze} = ${fmt(psc)} A. Breakers are rated 6 kA or more ${psc<6000?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}.</p>
-  <h3 class="s">6. What the app does not check</h3>
-  <ul style="padding-left:20px;margin:0">${['How full each conduit is','Which breaker trips first (selectivity)','Heat in the cable during a fault (k²S²)','Socket floor area per circuit','Voltage dip when the pump or aircon starts','Solar strings: the Connections tab checks their voltage and current. Confirm them with the datasheets of the real panel and inverter','Lightning protection beyond the surge arrester'].map(x=>`<li>${x}</li>`).join('')}</ul>
-  <div id="enSign"><h3 class="s">7. Engineer's review</h3>
+  ${engMore(rows,psc)}
+  <h3 class="s">7. What the app does not check</h3>
+  <ul style="padding-left:20px;margin:0">${['Which breaker trips first (selectivity)','Socket floor area per circuit','Voltage dip when the pump or aircon starts','Solar strings: the Connections tab checks their voltage and current. Confirm them with the datasheets of the real panel and inverter','Lightning protection beyond the surge arrester'].map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div id="enSign"><h3 class="s">8. Engineer's review</h3>
   <p>☐ Acceptable &nbsp; ☐ Acceptable with the changes below &nbsp; ☐ Not acceptable</p>
   <div class="enBox">Comments</div>
   <div class="qsign"><div>Name</div><div>EIZ registration number</div><div>Signature</div><div>Date</div></div></div>
@@ -1735,7 +1742,7 @@ function drawJobs(){
     return`<div class="job ${id===S.job?'cur':''}"><h3>${esc(j.client)}</h3><div class="note">${esc(j.site||'No site given')}</div><div style="font-size:14px;margin-top:6px">${beds?beds+'-bedroom house · ':''}${(d.house||[]).length} rooms · ${pts} points<br><span class="note">Saved ${new Date(j.date).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>
     <div class="bar"><button data-jo="${id}">${id===S.job?'Open (current)':'Open'}</button><button data-jd="${id}">Duplicate</button><button data-jx="${id}">Delete</button></div></div>`}).join(''):'<p class="note">No saved jobs yet. Give this design a client name and tap Save as a new job.</p>';
 }
-async function backupFile(){const data=JSON.stringify({app:'NAZON Wiring Studio',version:1,saved:new Date().toISOString(),jobs:JOBS},null,1),fn=`NAZON jobs backup ${new Date().toISOString().slice(0,10)}.json`;
+async function backupFile(){const data=JSON.stringify({app:'NAZON Wiring Studio',version:1,saved:new Date().toISOString(),jobs:JOBS,prices:BOOK},null,1),fn=`NAZON jobs backup ${new Date().toISOString().slice(0,10)}.json`;
   let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
   if(dl){try{await dl.save({filename:fn,data:new Blob([data],{type:'application/json'})});toast('Backup saved');return}catch(e){toast('The download was cancelled');return}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Backup file downloading')}catch(e){toast('Download is blocked here: use Copy backup instead')}}
@@ -1744,11 +1751,11 @@ $('#jobs').addEventListener('click',async e=>{const b=e.target.closest('button')
   if(id==='jSave'&&S.job&&JOBS[S.job]){const j=JOBS[S.job];j.client=$('#jClient').value.trim()||j.client;j.site=$('#jSite').value.trim();j.data=snapD();j.date=Date.now();S.q.client=j.client;S.q.site=j.site;if(putJobs())toast('Job saved');drawJobs();return}
   if(id==='jNew'){push();S.site={rows:{}};Object.assign(S,xNew());S.cs=Object.assign({},CS0,{amb:S.cs.amb});S.house=clone(PRESETS['4-bedroom']);autoDesign();S.job=null;S.q.client='';S.q.site='';S.prices=S.prices||{};resetSim();fit();draw();drawJobs();toast('New house started. Name it and save it as a job.');try{localStorage.removeItem('nazon-cur-job')}catch(e){}return}
   if(id==='jDown'){backupFile();return}if(id==='jUpBtn'){$('#jUp').click();return}
-  if(id==='jCopy'){try{await navigator.clipboard.writeText(JSON.stringify({app:'NAZON Wiring Studio',version:1,jobs:JOBS}));toast('Backup copied. Paste it into a note or message to keep it.')}catch(err){toast('Copy is blocked here')}return}
+  if(id==='jCopy'){try{await navigator.clipboard.writeText(JSON.stringify({app:'NAZON Wiring Studio',version:1,jobs:JOBS,prices:BOOK}));toast('Backup copied. Paste it into a note or message to keep it.')}catch(err){toast('Copy is blocked here')}return}
   if(b.dataset.jo){openJob(b.dataset.jo);drawJobs();return}
   if(b.dataset.jd){const j=JOBS[b.dataset.jd],k='j'+Date.now().toString(36);JOBS[k]={...clone(j),client:j.client+' (copy)',date:Date.now()};putJobs();drawJobs();return}
   if(b.dataset.jx){if(b.dataset.armed){delete JOBS[b.dataset.jx];if(S.job===b.dataset.jx)S.job=null;putJobs();drawJobs();toast('Job deleted')}else{b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000)}}});
-$('#jUp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),js=d&&d.jobs;if(!js||typeof js!=='object')throw 0;let n=0;
+$('#jUp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),js=d&&d.jobs;if(!js||typeof js!=='object')throw 0;let n=0;if(d.prices&&typeof d.prices==='object')Object.entries(d.prices).forEach(([k0,v])=>{if(+v>0&&!bookPr(k0))bookPut(k0,+v)});
   Object.entries(js).forEach(([k,j])=>{if(j&&j.client&&j.data&&Array.isArray(j.data.house)){JOBS[JOBS[k]?k+'r'+Date.now().toString(36):k]={client:String(j.client).slice(0,60),site:String(j.site||'').slice(0,80),date:+j.date||Date.now(),data:j.data};n++}});putJobs();drawJobs();toast(`${n} job${n===1?'':'s'} restored`)}catch(err){toast('That file is not a NAZON jobs backup')}};
 
 // ---------- quote ----------
@@ -2680,6 +2687,10 @@ function hbSheets(){const cs=circuits(),d=demand(cs),b=hasT('inv')&&boards(cs).b
   o=pg('Looking after it','Tick it off when it is done.');const R=[['Every month',[...(hasT('smoke')?['Press the button of the smoke alarm. It must beep.']:[]),...(hasT('gen')?['Let the generator run for 10 minutes.']:[]),...(hasT('cctv')?['Look at the pictures of the cameras. Wipe the lenses.']:[])]],['Every 3 months',[...(hasT('pv')?['Wash the solar panels with water and a soft brush, early in the morning. No soap, no climbing on the panels.']:[]),...(hasT('ac')?['Take out the filters of the aircons and wash them.']:[])]],['Every 6 months',['Press the T button of each RCD. The power must go off at once. Push it up again.','Feel the switches and sockets. A warm one has a loose screw: call us.',...(hasT('efence')?['Look at the fence for plants that touch the wires.']:[])]],['Every year',['Let an electrician tighten the screws in the boards and measure the earth rod.',...(hasT('tank')?['Empty and wash the water tank.']:[]),...(hasT('geyser')?['Let a plumber check the safety valve of the geyser.']:[])]],['After 10 years',['Have the whole house tested again.',...(hasT('smoke')?['Change the smoke alarms.']:[])]]].filter(q=>q[1].length),yr=new Date().getFullYear()+1;y=o.table(12,42,[{w:28,t:'When'},{w:98,t:'What'},...[0,1,2,3].map(i=>({w:15,t:String(yr+i),a:'middle'}))],R.flatMap(([w,L])=>L.map((l,i)=>[i?'':{t:w,b:1},l,'','','',''])),{h:3,rh:10})+12;
   o.text(12,y,'Handed over',{h:4,b:1});y+=6;y=o.para(12,y,'The work was shown to the client: main switch, RCD test, breakers'+(b?', what stays on in a power cut':'')+(hasT('gen')?', generator and changeover switch':'')+'.',186,{h:3})+10;[['For the client',c.c],['For NAZON',S.dw.by||'']].forEach(([l,v],i)=>{const x=12+i*96;o.line([[x,y+8],[x+86,y+8]],{w:.25}).text(x,y+12,l+(v?': '+v:''),{h:2.8,c:'#33405A'}).text(x+86,y+12,'Date',{h:2.8,a:'end',c:'#55627A'})});y+=22;if(y<262){o.text(12,y,'Papers that belong to this book',{h:4,b:1});o.para(12,y+6,'Drawings (E-01 to E-08), record of tests, charts in the doors of the boards, manuals and guarantee papers of the machines'+(hasT('pv')?', the inverter and the battery':'')+'.',186,{h:3})}
   dwDoor().forEach(q=>out.push(q));out.forEach((q,i)=>{if(i<3)q.on('SHEET').text(198,290,`Page ${i+1}`,{h:2.5,a:'end',c:'#55627A'})});return out}
+// two more checks for the engineer: heat in the smallest wire during a fault, and how full a conduit is
+const ODM={1.5:3,2.5:3.6,4:4.1,6:4.7,10:6.1,16:7.1,25:8.9}; // typical outside diameter of single-core PVC cable, mm
+function engMore(rows,psc){const need=Math.sqrt(psc*psc*.1)/115,min=Math.min(...rows.map(x=>x.r.size)),a=d=>Math.PI*d*d/4,bore={20:16.9,25:21.4},g=Math.max(1,+S.cs.grp||1),F=[...new Set(rows.filter(x=>!x.r.swa).map(x=>x.r.size))].sort((p,q)=>p-q).map(z=>{const loop=rows.some(x=>!x.r.swa&&x.r.size===z&&loops(x.c)&&x.c.items.length>1),n=z>=6?3:3*g+(loop&&g===1?3:0),D=z>=6?25:20,f=n*a(ODM[z])/a(bore[D])*100;return[`${n} × ${z} mm²`,`${D} mm`,f]});
+  return`<h3 class="s">6. Heat during a fault, and room in the conduits</h3><p>Smallest copper that stays under 160 °C: S = √(I² t) ÷ k = √(${psc.toFixed(0)}² × 0.1 s) ÷ 115 = ${need.toFixed(2)} mm². The smallest wire here is ${min} mm² ${min>=need?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}. 0.1 s is the longest time in which a breaker trips at once.</p><table class="stack"><thead><tr><th>Cables together</th><th>Conduit</th><th>Filled</th><th>Limit 40%</th></tr></thead><tbody>${F.map(([n,c,f])=>`<tr><td>${n}</td><td>${c}</td><td>${f.toFixed(0)}%</td><td class="${f<=40?'ok':'bad'}">${f<=40?'✓':'✗ use a bigger conduit'}</td></tr>`).join('')}</tbody></table><p class="note">Typical outside sizes of single-core PVC cable and the bore of heavy PVC conduit. A looped circuit has six wires in a drop. Check with the cable that is bought.</p>`}
 /*/WSREC*/
 /*WSCLI*/
 // ---------- the view for the client ----------

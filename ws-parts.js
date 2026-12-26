@@ -118,3 +118,7 @@ function richMore(it,on,H){const g=R3.g,low=S.low,box=(w,o,W,Hh,D,m,y)=>{const b
 function outWall(it){const b=bbox(),px=Math.min(Math.max(it.x,b.x),b.x+b.w),pz=Math.min(Math.max(it.y,b.y),b.y+b.h),nx=Math.sign(+(it.x-px).toFixed(3)),nz=Math.sign(+(it.y-pz).toFixed(3));return{x:px+nx*.12,z:pz+nz*.12,nx,nz,ry:nz?0:Math.PI/2}}
 // what this and the other separate files keep with a job: furniture, colours of the house, test results, title block of the drawings, client view
 const XST={furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({})},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
+// the price list of the person: a price typed once on the Materials tab is used for every other house on this phone, until another one is typed
+const PBK='nazon-ws-prices',bkKey=n=>n.replace(/^AC\d+ /,'AC ');let BOOK={};try{BOOK=JSON.parse(localStorage.getItem(PBK))||{}}catch(e){}
+const bookPr=n=>+BOOK[bkKey(n)]||0,bookPut=(n,v)=>{if(v>0)BOOK[bkKey(n)]=v;else delete BOOK[bkKey(n)];try{localStorage.setItem(PBK,JSON.stringify(BOOK))}catch(e){}};
+let PONLY=false;
