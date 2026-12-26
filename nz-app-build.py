@@ -14,7 +14,7 @@ APPS = {
     more=dict(name='Python', what='Runs the Python programs in the Code part. Load it when you have Wi-Fi.', size='6 MB',
               files=[PY + f for f in ('pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip', 'pyodide-lock.json')])),
   'ws': dict(home='wiring-studio.html', name='Wiring Studio', base=['FONTS', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'],
-    over=[['#pop:not([hidden])', '#popX'], ['#cxInfo.open', '#cxX', 900]],
+    over=[['#pop:not([hidden])', '#popX'], ['#cvShow:not([hidden])', '#cvX'], ['#cxInfo.open', '#cxX', 900]],
     what='Plans, 3D, connections, cable sizing, solar, quotes and the site check.',
     ios='On an iPhone the app has a memory of its own. First download a backup file in <b>Jobs</b>, then restore it in the app.'),
 }

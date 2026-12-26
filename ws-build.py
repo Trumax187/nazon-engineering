@@ -9,7 +9,8 @@ p = D + 'wiring-studio.html'
 s = open(p, encoding='utf8').read()
 for name, a, b in (('ws-connections.css', '/*WSCSS*/', '/*/WSCSS*/'), ('ws-connections.js', '/*WSCON*/', '/*/WSCON*/'),
                    ('ws-parts.js', '/*WSPARTS*/', '/*/WSPARTS*/'),
-                   ('ws-furniture.js', '/*WSFURN*/', '/*/WSFURN*/'), ('ws-sheets.js', '/*WSSHEETS*/', '/*/WSSHEETS*/')):
+                   ('ws-furniture.js', '/*WSFURN*/', '/*/WSFURN*/'), ('ws-sheets.js', '/*WSSHEETS*/', '/*/WSSHEETS*/'),
+                   ('ws-drawings.js', '/*WSDRAW*/', '/*/WSDRAW*/'), ('ws-records.js', '/*WSREC*/', '/*/WSREC*/'), ('ws-client.js', '/*WSCLI*/', '/*/WSCLI*/')):
     code = rd(name)
     assert '</script' not in code.lower() and '</style' not in code.lower(), name
     assert s.count(a) == 1 and s.count(b) == 1, 'marker ' + a
