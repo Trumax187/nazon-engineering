@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NAZON Engineering Lab</title>
 <meta name="claude:search" content="An engineering lab for electrical, electronics and telecom work: a parts library of solar panels, batteries, inverters, cables, breakers, semiconductors, antennas, feeders and radios, each with a test bench, plus a telecom link budget and Fresnel planner and a circuit simulation lab. You build circuits from resistors, capacitors, inductors, sources, switches, lamps and diodes, and a real nodal-analysis solver calculates voltages and currents, with a multimeter, a two-channel oscilloscope and AC power analysis. Similar to Proteus, Multisim or a SPICE circuit simulator.">
+<link rel="manifest" href="lab-app-manifest.webmanifest"><link rel="icon" type="image/png" href="lab-icon-192.png"><link rel="apple-touch-icon" href="lab-icon-apple.png"><meta name="theme-color" content="#FFFFFF"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NAZON Lab"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -1602,6 +1603,63 @@ window.__code={run,check:()=>check(),show,D:()=>D};
 init();
 })();
 
+</script>
+<style>
+/*NZAPPCSS*/
+/* the page as an app: the button in the header, its window, and the bar for a new version */
+.nzb{margin-left:auto;flex:none;min-height:36px;padding:4px 14px;font-weight:600}
+.nzd{border:1px solid var(--line2);border-top:3px solid #00F2FE;border-radius:12px;padding:20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink);background:#fff;box-shadow:0 18px 60px rgba(11,19,43,.28)}
+.nzd::backdrop{background:rgba(11,19,43,.45)}.nzd .t{display:flex;gap:14px;align-items:center}.nzd .t img{width:60px;height:60px;border-radius:13px;flex:none}.nzd h2{font:800 22px/1.15 Archivo,Inter,sans-serif}.nzd h3{font:800 17px/1.2 Archivo,Inter,sans-serif;margin:20px 0 6px}
+.nzd p{margin:10px 0 0;font-size:15px;color:var(--soft)}.nzd ol{margin:12px 0 0;padding-left:22px;font-size:16px}.nzd li{padding:3px 0}.nzd .pri{background:#0B132B;color:#fff;border-color:#0B132B;font-weight:600}.nzd .pri:hover{background:#24356B}.nzd .big{font-size:17px;min-height:50px;padding:8px 24px;margin-top:14px}
+.nzd .r{display:flex;justify-content:space-between;gap:8px 14px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0;font-size:15px}.nzd .r span{flex:1 1 180px;color:var(--soft)}.nzd .r b{display:block;color:var(--ink)}.nzd .r strong{color:#176B31;font-weight:600}.nzd .c{margin-top:16px;display:flex;justify-content:flex-end}
+.nzn{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border:1px solid var(--line2);border-top:3px solid #00F2FE;border-radius:8px;box-shadow:0 10px 34px rgba(11,19,43,.2);padding:12px 14px;width:max-content;max-width:calc(100vw - 24px);font-size:15px}.nzn span{flex:1}.nzn button{flex:none}.nzn .pri{background:#0B132B;color:#fff;border-color:#0B132B;font-weight:600}
+@media print{.nzb,.nzn,.nzd{display:none!important}}
+/*/NZAPPCSS*/
+</style>
+<script>
+/*NZAPPJS*/
+const NZAPP={"id":"lab","home":"lab.html","name":"Engineering Lab","base":["FONTS"],"what":"Circuits, lessons, fault-finding, parts, the telecom link, and programs in JavaScript and Java.","ios":"On an iPhone the app has a memory of its own, so your lessons and circuits start fresh there.","more":{"name":"Python","what":"Runs the Python programs in the Code part. Load it when you have Wi-Fi.","size":"6 MB","files":["https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js","https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.asm.js","https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.asm.wasm","https://cdn.jsdelivr.net/pyodide/v0.26.4/full/python_stdlib.zip","https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide-lock.json"]}};
+// NAZON Engineering Lab and Wiring Studio as apps: installing, work without internet, and new versions. The files are kept by lab-app-worker.js and ws-app-worker.js.
+// None of this runs inside the Claude app or when the page is opened from a folder. NZAPP, just above, says which of the two this page is.
+(()=>{
+const A=NZAPP,$=(s,r=document)=>r.querySelector(s),can='serviceWorker'in navigator&&typeof caches!=='undefined'&&isSecureContext&&location.pathname.endsWith('/'+A.home)&&!(window.claude&&window.claude.use);
+// a shortcut of the app, or a link such as lab.html#learn, opens that part of the page at once
+const part=n=>{const h=location.hash.slice(1);if(!/^[a-z0-9]+$/i.test(h))return;const b=$(`[data-d="${h}"],nav [data-tab="${h}"]`);if(b)b.click();else if(n>0)setTimeout(()=>part(n-1),150)};setTimeout(()=>part(8),0);addEventListener('hashchange',()=>part(0));
+if(!can)return;
+const UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,inside=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|; wv\)|Line\/|TikTok|musical_ly/i.test(UA),alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const HAD=`nazon-${A.id}-app`,had=()=>{try{return localStorage.getItem(HAD)==='1'}catch(e){return false}},mark=()=>{try{localStorage.setItem(HAD,'1');navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};
+let ask=null,reg=null,dlg=null,busy='';
+const say=m=>new Promise((ok,no)=>{const w=reg&&(reg.active||reg.waiting||reg.installing);if(!w)return no(new Error('Not ready yet.'));const c=new MessageChannel,t=setTimeout(()=>no(new Error('No answer.')),30000);c.port1.onmessage=e=>{clearTimeout(t);ok(e.data)};w.postMessage(m,[c.port2])});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;draw()});
+addEventListener('appinstalled',()=>{ask=null;mark();fill(A.base).catch(()=>{});busy='';draw()});
+// ---------- the files from other addresses ----------
+const FONT=()=>$('link[href*="fonts.googleapis.com/css"]').href,far=()=>caches.open(`nazon-${A.id}-far-1`);
+async function need(L){const N=[];for(const u of L){const q=u==='FONTS'?FONT():u,r=await caches.match(q);if(!r){N.push(u);continue}if(u==='FONTS')for(const x of latin(await r.text()))if(!await caches.match(x)){N.push(u);break}}return N}
+// the style sheet of the letters names one file for each alphabet. Only the Latin ones are needed
+const latin=t=>[...new Set([...t.matchAll(/\/\* latin \*\/[^}]*url\((https:[^)]+)\)/g)].map(m=>m[1]))];
+async function put(c,u){const r=await fetch(u,{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('missing');await c.put(u,r.clone());return r}
+async function fill(L,step=()=>{}){const c=await far(),N=await need(L);let n=0;for(const u of N){step(n++,N.length);if(u==='FONTS'){const r=await caches.match(FONT())||await put(c,FONT());for(const x of latin(await r.text()))if(!await caches.match(x))await put(c,x)}else await put(c,u)}}
+// ---------- the button and the window ----------
+const btn=document.createElement('button');btn.className='nzb noprint';btn.type='button';btn.setAttribute('aria-haspopup','dialog');$('.brand').append(btn);btn.onclick=()=>{busy='';if(!dlg){dlg=document.createElement('dialog');dlg.className='nzd';dlg.setAttribute('aria-labelledby','nzd-t');document.body.append(dlg);dlg.addEventListener('click',click)}draw();dlg.showModal()};
+const steps=()=>inside?['This page was opened inside another app, and from there nothing can be installed.','Open the menu (three dots) and choose <b>Open in browser</b> or <b>Open in Chrome</b>.','Then press <b>Install</b> again.']:ios?['Open this page in <b>Safari</b>.','Press the <b>Share</b> button, the square with the arrow.','Choose <b>Add to Home Screen</b>, then <b>Add</b>.',A.ios]:/Android/.test(UA)?['Open this page in <b>Chrome</b>.','Open the menu, the three dots at the top.','Choose <b>Add to Home screen</b> or <b>Install app</b>.']:['Open this page in <b>Chrome</b> or <b>Edge</b>.','Press the install icon at the right end of the address line, or open the menu and choose <b>Install</b>.'];
+async function draw(){const in_=alone();btn.textContent=in_||had()?'App':'Install';if(!dlg)return;const list=`<ol>${steps().map(s=>`<li>${s}</li>`).join('')}</ol>`;
+  const N=await need(A.base).catch(()=>A.base),P=A.more?await need(A.more.files).catch(()=>A.more.files):[];let v='';try{v=(await say({do:'ver'})).v}catch(e){}
+  dlg.innerHTML=`<div class="t"><img src="${A.id}-icon-192.png" width="60" height="60" alt=""><h2 id="nzd-t">${in_?`${A.name} on this device`:`Install the ${A.name}`}</h2></div>
+  ${in_?'':`<p>It gets its own icon on your home screen, opens in its own window and works without internet. It is the same page, with the work that you have here.</p>${ask?'<button class="pri big" data-a="go">Install</button><p>The browser asks once more.</p>':had()?`<p><b>It is installed on this device.</b> Look for the NZ icon on your home screen or among your apps.</p><details><summary>It is not there?</summary>${list}</details>`:list}`}
+  <h3>Work without internet</h3><div class="r"><span><b>${A.name}</b>${A.what}</span>${v&&!N.length?'<strong>✓ On this device</strong>':'<button data-a="base">Keep it here</button>'}</div>${A.more?`<div class="r"><span><b>${A.more.name}</b>${A.more.what}</span>${P.length?`<button data-a="more">Load ${A.more.size}</button>`:'<strong>✓ On this device</strong>'}</div>`:''}
+  <div class="r"><span>${v?`This is version ${v}. A new one is found by itself.`:'One moment. The page is being kept on this device.'}</span><button data-a="look">Look now</button></div><p role="status" id="nzd-s">${busy}</p><div class="c"><button data-a="close">Close</button></div>`}
+async function click(e){if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close();return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,s=t=>{busy=t;const x=$('#nzd-s',dlg);if(x)x.textContent=t};
+  if(a==='close')return dlg.close();b.disabled=true;
+  if(a==='go'){const q=ask;ask=null;if(q){q.prompt();await q.userChoice}return draw()}
+  if(a==='look'){s('Looking…');let r=null;try{r=(await say({do:'look'})).news;if(r==='page')news();await reg.update()}catch(x){}const n=r||reg&&(reg.waiting||reg.installing);b.disabled=false;return s(r==null?'The website does not answer. Look again when you have internet.':n?'A new version is being loaded.':'You have the newest version.')}
+  try{s('Loading…');await fill(a==='more'?A.more.files:A.base,(i,n)=>s(`Loading, part ${i+1} of ${n}…`));busy='Done. It is on this device.'}catch(x){busy=!navigator.onLine?'There is no internet at the moment. Try again later, and it goes on where it stopped.':x.name==='QuotaExceededError'?'This device has no room left.':'The connection was lost. Try again, and it goes on where it stopped.'}draw()}
+// ---------- a new version: a bar at the lower edge, and nobody is interrupted ----------
+function news(){if($('.nzn'))return;const d=document.createElement('div');d.className='nzn noprint';d.setAttribute('role','status');d.innerHTML='<span>A new version is ready.</span><button class="pri">Load it</button><button>Later</button>';document.body.append(d);const[a,b]=d.querySelectorAll('button');a.onclick=()=>{a.disabled=true;a.textContent='Loading…';if(reg&&reg.waiting){navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});reg.waiting.postMessage({do:'go'});setTimeout(()=>location.reload(),4000)}else location.reload()};b.onclick=()=>d.remove()}
+draw();
+(async()=>{try{const before=!!navigator.serviceWorker.controller;reg=await navigator.serviceWorker.register(`${A.id}-app-worker.js`,{scope:'./'+A.home,updateViaCache:'none'});if(reg.waiting&&before)news();const watch=w=>{if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)news();if(w.state==='activated')draw()})};watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
+  await navigator.serviceWorker.ready;if(alone())mark();draw();if(before)say({do:'look'}).then(r=>{if(r.news==='page')news()}).catch(()=>{});if(navigator.onLine)fill(A.base).then(draw).catch(()=>{})}catch(e){console.error('app',e)}})();
+})();
+/*/NZAPPJS*/
 </script>
 </body>
 </html>

@@ -1,0 +1,99 @@
+{
+  "id": "./wiring-studio.html",
+  "name": "NAZON Wiring Studio",
+  "short_name": "NAZON Wiring",
+  "description": "Electrical design for houses and estates: plan, 3D, moving connection diagrams, cable sizing, solar, materials, quote and site check, also without internet.",
+  "start_url": "./wiring-studio.html",
+  "scope": "./wiring-studio.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "ws-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ws-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ws-icon-full.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Connections",
+      "url": "./wiring-studio.html#conn",
+      "icons": [
+        {
+          "src": "ws-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Site check",
+      "url": "./wiring-studio.html#site",
+      "icons": [
+        {
+          "src": "ws-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Cable sizing",
+      "url": "./wiring-studio.html#calc",
+      "icons": [
+        {
+          "src": "ws-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "ws-app-shot-1.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "The plan of a house"
+    },
+    {
+      "src": "ws-app-shot-2.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Connections with moving current"
+    },
+    {
+      "src": "ws-app-shot-3.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "The house in 3D"
+    },
+    {
+      "src": "ws-app-shot-4.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Solar system, wired and moving"
+    }
+  ]
+}

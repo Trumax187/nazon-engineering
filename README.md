@@ -12,6 +12,8 @@ By Amen Z. Nkhowani.
 
 Each tool is a single HTML file and needs no server. Only the accounts of the Computer Science Lab use one (Supabase), and without an account everything works as before. The Computer Science Lab also uses the video, picture, SQLite and certificate files beside it. `cs-lab.html` is built from smaller files with `python3 cs-build.py`. In `wiring-studio.html` only the moving connection diagrams come from separate files: change `ws-connections.js` or `ws-connections.css`, then run `python3 ws-build.py`, which puts them into the page.
 
+All three tools can be installed on a phone or computer: open the page and press **Install**. After that they work without internet. After every change to `lab.html` or `wiring-studio.html`, run `python3 nz-app-build.py` last, and upload the page together with its worker (`lab-app-worker.js` or `ws-app-worker.js`).
+
 ## Run it on your computer
 Open `index.html` in Chrome or Edge. An internet connection is needed the first time for fonts and the 3D library.
 
@@ -50,9 +52,12 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | `cs-video-list.js` | Computer Science Lab: length and size of each video |
 | `cs-test-*.js`, `cs-architecture.md` | Computer Science Lab: tests and notes |
 | `ws-connections.js`, `ws-connections.css`, `ws-build.py` | Wiring Studio: the moving connection diagrams, their styles, and the small builder that puts both into `wiring-studio.html` |
+| `nz-app-code.js`, `nz-app-style.css`, `nz-app-worker-base.js`, `nz-app-build.py`, `nz-app-test.js` | Engineering Lab and Wiring Studio as apps: the Install button and its window, the pattern of the worker, the builder and the test |
+| `lab-app-manifest.webmanifest`, `lab-app-worker.js`, `lab-icon-*.png`, `lab-app-shot-*.jpg` | Engineering Lab: the installed app: name, icons, pictures, and the worker that keeps the files. **Upload the worker with `lab.html`** |
+| `ws-app-manifest.webmanifest`, `ws-app-worker.js`, `ws-icon-*.png`, `ws-app-shot-*.jpg` | Wiring Studio: the same for the Wiring Studio. **Upload the worker with `wiring-studio.html`** |
 | `ws-test-*`, `ws-method.md` | Wiring Studio: tests, and how the numbers are worked out |
 
-New files follow the same pattern: tool first (`cs-`, `ws-`, `lab-`), then the job, then the subject.
+New files follow the same pattern: tool first (`cs-`, `ws-`, `lab-`, or `nz-` for what two tools share), then the job, then the subject.
 
 ## Notes
 - Your designs, jobs and part prices are saved in the browser you use (local storage). Use **Download parts file** in the Lab and the jobs backup in Wiring Studio to keep copies.

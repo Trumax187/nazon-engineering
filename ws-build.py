@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Puts ws-connections.css and ws-connections.js into wiring-studio.html, between their markers.
-Everything else of the Wiring Studio is written directly in wiring-studio.html."""
+Everything else of the Wiring Studio is written directly in wiring-studio.html.
+Afterwards run nz-app-build.py, so that the installed app gets the new page."""
 import re, os
 D = os.path.dirname(os.path.abspath(__file__)) + '/'
 rd = lambda n: open(D + n, encoding='utf8').read().strip('\n')

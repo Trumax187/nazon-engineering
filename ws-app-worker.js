@@ -1,0 +1,19 @@
+// Written by nz-app-build.py from nz-app-worker-base.js. Do not change it by hand. Upload it together with wiring-studio.html.
+// NAZON Engineering Lab and Wiring Studio: the part of the app that keeps the files on the device, so that the page opens at once and works without internet.
+const FILES={"wiring-studio.html":["495d761ebc86d59f",417104],"ws-icon-192.png":["a296b1b4890c77a3",5702]},ID='ws',HOME='wiring-studio.html';
+const MINE=`nazon-${ID}-files`,FAR=`nazon-${ID}-far-1`,LOOSE=HOME+'?loose',BASE=new URL('./',self.location).href,key=p=>`${BASE}${p}?h=${FILES[p][0]}`;
+const TYPE={html:'text/html; charset=utf-8',png:'image/png'},sum=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
+const pack=(p,b)=>new Response(b,{headers:{'content-type':TYPE[p.split('.').pop()]||'application/octet-stream','content-length':b.byteLength}});
+// a file of exactly this version: first the usual way, which costs nothing if the browser has it already, then past all stores on the way
+async function grab(p){for(const[u,o]of[[BASE+p,{}],[key(p),{cache:'reload'}]]){const r=await fetch(u,o);if(!r.ok)continue;const b=await r.arrayBuffer();if(await sum(b)===FILES[p][0])return pack(p,b)}throw new Error('This is not the file of this version: '+p)}
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(MINE);for(const p of Object.keys(FILES))if(!await c.match(key(p)))await c.put(key(p),await grab(p))})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(MINE),keep=new Set(Object.keys(FILES).map(key));for(const q of await c.keys())if(!keep.has(q.url))await c.delete(q);for(const n of await caches.keys())if(n.startsWith(`nazon-${ID}-far-`)&&n!==FAR)await caches.delete(n);await self.clients.claim()})()));
+self.addEventListener('message',e=>{const m=e.data||{},say=x=>e.ports[0]&&e.ports[0].postMessage(x);if(m.do==='go')self.skipWaiting();if(m.do==='ver')say({v:FILES[HOME][0].slice(0,6),FAR});if(m.do==='look')e.waitUntil(look().then(news=>say({news}),()=>say({news:null})))});
+// is there a newer page? The page asks this each time it opens. Usually the browser finds a newer worker by itself. If only the page was uploaded, and this file was forgotten, the page is taken over all the same
+async function look(){const r=await fetch(BASE+HOME,{cache:'no-cache'});if(!r.ok)return null;const b=await r.arrayBuffer(),h=await sum(b),c=await caches.open(MINE),l=await c.match(BASE+LOOSE);if(h===FILES[HOME][0]||l&&l.headers.get('x-sum')===h)return false;
+  try{await self.registration.update()}catch(x){}if(self.registration.installing||self.registration.waiting)return true;const n=pack(HOME,b),H=new Headers(n.headers);H.set('x-sum',h);await c.put(BASE+LOOSE,new Response(b,{headers:H}));return'page'}
+async function mine(q,p,e){const c=await caches.open(MINE);if(p===HOME){const l=await c.match(BASE+LOOSE);if(l)return l}let r=await c.match(key(p));if(!r)try{r=await grab(p);e.waitUntil(c.put(key(p),r.clone()))}catch(x){return fetch(q)}return r}
+// from other addresses: the letters, the 3D engine and Python. Their addresses carry a version, so a copy never grows old. A copy of the Computer Science Lab serves too
+const FARS=/^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)$/;
+async function far(q,e){const hit=await caches.match(q.url);if(hit)return hit;let r;try{r=await fetch(q.url,{mode:'cors',credentials:'omit'})}catch(x){return fetch(q)}if(r.ok){const k=r.clone();e.waitUntil(caches.open(FAR).then(c=>c.put(q.url,k)).catch(()=>{}))}return r}
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);if(u.href.startsWith(BASE)){const p=decodeURIComponent((u.origin+u.pathname).slice(BASE.length));if(Object.hasOwn(FILES,p))e.respondWith(mine(q,p,e))}else if(FARS.test(u.hostname))e.respondWith(far(q,e))});

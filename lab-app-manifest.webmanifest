@@ -1,0 +1,99 @@
+{
+  "id": "./lab.html",
+  "name": "NAZON Engineering Lab",
+  "short_name": "NAZON Lab",
+  "description": "A circuit bench with multimeter and oscilloscope, short lessons, fault-finding, a parts library with test benches and radio link planning, also without internet.",
+  "start_url": "./lab.html",
+  "scope": "./lab.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "lab-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "lab-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "lab-icon-full.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Instructor",
+      "url": "./lab.html#learn",
+      "icons": [
+        {
+          "src": "lab-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Circuit bench",
+      "url": "./lab.html#circuit",
+      "icons": [
+        {
+          "src": "lab-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Parts library",
+      "url": "./lab.html#lib",
+      "icons": [
+        {
+          "src": "lab-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "lab-app-shot-1.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A circuit with real readings"
+    },
+    {
+      "src": "lab-app-shot-2.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Short lessons and fault-finding"
+    },
+    {
+      "src": "lab-app-shot-3.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Parts with test benches"
+    },
+    {
+      "src": "lab-app-shot-4.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Bench, multimeter and oscilloscope"
+    }
+  ]
+}
