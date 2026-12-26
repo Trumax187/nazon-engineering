@@ -61,7 +61,7 @@ Faults, heating, cooling, pumping and the day run faster or slower than in reali
 
 - `ws-test-calc.js`: 696 checks against published table values and hand-worked sums, and 48 complete house designs.
 - `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,374 circuits) worked out again by a separate Python program. No mismatches on 26 December 2026.
-- `ws-test-drawings.js`: 1,812 checks of 38 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
+- `ws-test-drawings.js`: 1,896 checks of 38 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
 
 - `ws-test-connections.js`: 401,691 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. No mismatches on 26 December 2026.
 
