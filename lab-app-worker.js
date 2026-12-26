@@ -1,6 +1,6 @@
 // Written by nz-app-build.py from nz-app-worker-base.js. Do not change it by hand. Upload it together with lab.html.
 // NAZON Engineering Lab and Wiring Studio: the part of the app that keeps the files on the device, so that the page opens at once and works without internet.
-const FILES={"lab.html":["61dabc72bf569ffb",256511],"lab-icon-192.png":["14ec18bf01ace427",5570]},ID='lab',HOME='lab.html';
+const FILES={"lab.html":["ce3e6cf52aa90826",260141],"lab-icon-192.png":["14ec18bf01ace427",5570]},ID='lab',HOME='lab.html';
 const MINE=`nazon-${ID}-files`,FAR=`nazon-${ID}-far-1`,LOOSE=HOME+'?loose',BASE=new URL('./',self.location).href,key=p=>`${BASE}${p}?h=${FILES[p][0]}`;
 const TYPE={html:'text/html; charset=utf-8',png:'image/png'},sum=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
 const pack=(p,b)=>new Response(b,{headers:{'content-type':TYPE[p.split('.').pop()]||'application/octet-stream','content-length':b.byteLength}});

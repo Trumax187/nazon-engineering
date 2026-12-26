@@ -3,7 +3,8 @@
 (()=>{
 const A=NZAPP,$=(s,r=document)=>r.querySelector(s),can='serviceWorker'in navigator&&typeof caches!=='undefined'&&isSecureContext&&location.pathname.endsWith('/'+A.home)&&!(window.claude&&window.claude.use);
 // a shortcut of the app, or a link such as lab.html#learn, opens that part of the page at once
-const part=n=>{const h=location.hash.slice(1);if(!/^[a-z0-9]+$/i.test(h))return;const b=$(`[data-d="${h}"],nav [data-tab="${h}"]`);if(b)b.click();else if(n>0)setTimeout(()=>part(n-1),150)};setTimeout(()=>part(8),0);addEventListener('hashchange',()=>part(0));
+const part=n=>{const h=location.hash.slice(1);if(!/^[a-z0-9]+$/i.test(h))return;const b=$(`#deptNav [data-d="${h}"],nav [data-tab="${h}"]`);if(b){if(b.getAttribute('aria-pressed')!=='true')b.click()}else if(n>0)setTimeout(()=>part(n-1),150)};setTimeout(()=>part(8),0);addEventListener('hashchange',()=>part(0));
+NZBACK({tabs:'#deptNav [data-d],header nav [data-tab]',over:A.over});
 if(!can)return;
 const UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,inside=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|; wv\)|Line\/|TikTok|musical_ly/i.test(UA),alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const HAD=`nazon-${A.id}-app`,had=()=>{try{return localStorage.getItem(HAD)==='1'}catch(e){return false}},mark=()=>{try{localStorage.setItem(HAD,'1');navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};

@@ -2631,13 +2631,35 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 </style>
 <script>
 /*NZAPPJS*/
-const NZAPP={"id":"ws","home":"wiring-studio.html","name":"Wiring Studio","base":["FONTS","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"],"what":"Plans, 3D, connections, cable sizing, solar, quotes and the site check.","ios":"On an iPhone the app has a memory of its own. First download a backup file in <b>Jobs</b>, then restore it in the app."};
+const NZAPP={"id":"ws","home":"wiring-studio.html","name":"Wiring Studio","base":["FONTS","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"],"over":[["#pop:not([hidden])","#popX"],["#cxInfo.open","#cxX",900]],"what":"Plans, 3D, connections, cable sizing, solar, quotes and the site check.","ios":"On an iPhone the app has a memory of its own. First download a backup file in <b>Jobs</b>, then restore it in the app."};
+// The back button of the phone, the same for all three tools. nz-app-build.py puts this into the Engineering Lab and the Wiring Studio, cs-build.py into the Computer Science Lab.
+// Back closes an open window first, then goes to the part that was open before. Only in the installed app, on the first page, it asks before the app closes: the first press shows a line, the second one closes.
+// tabs: the buttons that open the parts of the page (the Computer Science Lab has an address for each page and needs none). over: windows on top of the page, each with the button that closes it.
+function NZBACK({tabs='',over=[]}={}){
+  if(window.top!==window.self||!history.pushState)return;
+  const Q=s=>document.querySelector(s),app=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,id=b=>b.dataset.d||b.dataset.tab,T=()=>tabs?[...document.querySelectorAll(tabs)]:[],now=()=>{const b=T().find(b=>b.getAttribute('aria-pressed')==='true');return b?id(b):''};
+  let cur=now();
+  // the first entry of this window is marked. After a new version is loaded the mark is still there
+  const K='nz-base '+location.pathname;let first=true;try{first=!sessionStorage.getItem(K)||history.length===1;sessionStorage.setItem(K,'1')}catch(e){}if(first)history.replaceState({...history.state,nz:cur,base:1},'',location.href);
+  // a phone skips entries that nobody asked for, so the second one is added at the first touch
+  const arm=()=>{const s=history.state;if(s&&s.base&&app())history.pushState({nz:cur},'',location.href)};
+  const say=()=>{let d=Q('#nzback');if(!d){d=document.createElement('div');d.id='nzback';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:99;background:#0B132B;color:#fff;border-radius:8px;padding:12px 18px;font:500 15px/1.35 Inter,sans-serif;box-shadow:0 8px 28px rgba(11,19,43,.3);width:max-content;max-width:calc(100vw - 32px);text-align:center';document.body.append(d)}d.textContent='Press back once more to close the app';clearTimeout(say.t);say.t=setTimeout(()=>d.remove(),2600)};
+  // windows on top of the page
+  const W=new Map(),shown=([s,,max])=>{const e=Q(s);return!!e&&e.getClientRects().length>0&&(!max||innerWidth<=max)},shut=o=>{const b=Q(o[1]);if(b)b.click()};
+  const sync=()=>over.forEach(o=>{const on=shown(o);if(on&&!W.has(o)){let w=null;try{w=new CloseWatcher;w.onclose=()=>{W.delete(o);shut(o)}}catch(e){w=null}W.set(o,w)}else if(!on&&W.has(o)){const w=W.get(o);W.delete(o);if(w)w.destroy()}});
+  for(const t of['pointerup','click','keydown'])addEventListener(t,()=>{arm();if(over.length)setTimeout(sync,80)},true);
+  addEventListener('popstate',e=>{const s=e.state||{},d=Q('dialog[open]'),o=over.filter(shown);if(d||o.length){if(d)d.close();o.forEach(shut);setTimeout(sync,80);history.forward();return} // only browsers that do not close windows by themselves come here
+    if(tabs&&s.nz&&s.nz!==cur){const b=T().find(b=>id(b)===s.nz);cur=s.nz;if(b){b.click();b.scrollIntoView({inline:'center',block:'nearest'})}}
+    if(s.base&&app())say()});
+  if(tabs&&T().length)new MutationObserver(()=>{const h=now();if(!h||h===cur)return;cur=h;const a=navigator.userActivation;if(a&&!a.hasBeenActive)history.replaceState({...history.state,nz:h},'',location.href);else history.pushState({nz:h},'','#'+h);if(over.length)setTimeout(sync,80)}).observe(T()[0].parentElement,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+}
 // NAZON Engineering Lab and Wiring Studio as apps: installing, work without internet, and new versions. The files are kept by lab-app-worker.js and ws-app-worker.js.
 // None of this runs inside the Claude app or when the page is opened from a folder. NZAPP, just above, says which of the two this page is.
 (()=>{
 const A=NZAPP,$=(s,r=document)=>r.querySelector(s),can='serviceWorker'in navigator&&typeof caches!=='undefined'&&isSecureContext&&location.pathname.endsWith('/'+A.home)&&!(window.claude&&window.claude.use);
 // a shortcut of the app, or a link such as lab.html#learn, opens that part of the page at once
-const part=n=>{const h=location.hash.slice(1);if(!/^[a-z0-9]+$/i.test(h))return;const b=$(`[data-d="${h}"],nav [data-tab="${h}"]`);if(b)b.click();else if(n>0)setTimeout(()=>part(n-1),150)};setTimeout(()=>part(8),0);addEventListener('hashchange',()=>part(0));
+const part=n=>{const h=location.hash.slice(1);if(!/^[a-z0-9]+$/i.test(h))return;const b=$(`#deptNav [data-d="${h}"],nav [data-tab="${h}"]`);if(b){if(b.getAttribute('aria-pressed')!=='true')b.click()}else if(n>0)setTimeout(()=>part(n-1),150)};setTimeout(()=>part(8),0);addEventListener('hashchange',()=>part(0));
+NZBACK({tabs:'#deptNav [data-d],header nav [data-tab]',over:A.over});
 if(!can)return;
 const UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,inside=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|; wv\)|Line\/|TikTok|musical_ly/i.test(UA),alone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const HAD=`nazon-${A.id}-app`,had=()=>{try{return localStorage.getItem(HAD)==='1'}catch(e){return false}},mark=()=>{try{localStorage.setItem(HAD,'1');navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};

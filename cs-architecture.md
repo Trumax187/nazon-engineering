@@ -176,6 +176,7 @@ The Lab can be installed from the browser (Chrome, Edge, Safari). There is no se
 - **Packages.** `core` (the page, one picture, the icon) is kept after the first visit. `lab` (SQL, 3D, certificate letters, pictures, the fonts) is loaded when somebody installs the app. Python and the videos are loaded only when somebody asks for them, on the page `#/app`, with their size on the button, because data costs money.
 - **Versions.** `cs-build.py` writes a fingerprint (SHA-256) for every file into the worker. The browser compares the worker each time the Lab opens. If it has changed, only files with a new fingerprint are fetched, all of them are checked, and then a bar offers the new version. Nobody is interrupted, and progress is not touched. If only `cs-lab.html` was uploaded and the worker forgotten, the page notices that too.
 - **From other addresses** the letters (Google Fonts), the 3D engine (cdnjs) and Python (jsdelivr) are kept once they were loaded. Their addresses carry a version. Calls to the account server are never kept.
+- **Back button:** `nz-back-code.js`, shared with the other two tools. In the installed app the first page has a second entry in the history, added at the first touch. Back on the first page shows "Press back once more to close the app", and only the next press closes it.
 - **iPhone:** an app from the home screen has its own store there, apart from Safari. Whoever wants the same work in both signs in.
 - Inside the Claude app, and when the page is opened from a folder, all of this is switched off.
 

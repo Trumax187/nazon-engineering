@@ -53,11 +53,12 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | `cs-test-*.js`, `cs-architecture.md` | Computer Science Lab: tests and notes |
 | `ws-connections.js`, `ws-connections.css`, `ws-build.py` | Wiring Studio: the moving connection diagrams, their styles, and the small builder that puts both into `wiring-studio.html` |
 | `nz-app-code.js`, `nz-app-style.css`, `nz-app-worker-base.js`, `nz-app-build.py`, `nz-app-test.js` | Engineering Lab and Wiring Studio as apps: the Install button and its window, the pattern of the worker, the builder and the test |
+| `nz-back-code.js` | All three tools: the back button of the phone. Back closes an open window, then goes to the part that was open before, and asks before the app closes. After a change run both `python3 cs-build.py` and `python3 nz-app-build.py` |
 | `lab-app-manifest.webmanifest`, `lab-app-worker.js`, `lab-icon-*.png`, `lab-app-shot-*.jpg` | Engineering Lab: the installed app: name, icons, pictures, and the worker that keeps the files. **Upload the worker with `lab.html`** |
 | `ws-app-manifest.webmanifest`, `ws-app-worker.js`, `ws-icon-*.png`, `ws-app-shot-*.jpg` | Wiring Studio: the same for the Wiring Studio. **Upload the worker with `wiring-studio.html`** |
 | `ws-test-*`, `ws-method.md` | Wiring Studio: tests, and how the numbers are worked out |
 
-New files follow the same pattern: tool first (`cs-`, `ws-`, `lab-`, or `nz-` for what two tools share), then the job, then the subject.
+New files follow the same pattern: tool first (`cs-`, `ws-`, `lab-`, or `nz-` for what the tools share), then the job, then the subject.
 
 ## Notes
 - Your designs, jobs and part prices are saved in the browser you use (local storage). Use **Download parts file** in the Lab and the jobs backup in Wiring Studio to keep copies.
