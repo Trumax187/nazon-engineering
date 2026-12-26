@@ -136,7 +136,7 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 <div class="bar" id="walkBar" hidden><button id="wF">Step forward</button><button id="wB">Step back</button><button id="wX">Leave the room</button><span class="note">Drag to look around.</span></div>
 <div id="c3"><div class="msg">Loading 3D…</div></div>
 <details id="finD" class="opt" style="margin-top:12px"><summary><b>Colours of the house</b></summary><div id="finBox"></div></details>
-<p class="note">Tap any part to see what it is. Drag to turn, pinch or scroll to zoom. Lights you switch on in Simulate glow here too. Aircon pipes show in teal.</p>
+<p class="note">Tap any part to see what it is. The button Wiring shows or hides all cables and pipes. Drag to turn, pinch or scroll to zoom. Lights you switch on in Simulate glow here too. Aircon pipes show in teal.</p>
 </section>
 
 <style>
@@ -2427,6 +2427,9 @@ function floor3(roofOn){
         if(gn&&on3('ext'))[[hx(C.L),-.06],[hx(C.N),0],[0x2da44e,.06]].forEach(([col,o])=>line(run(gn,.5,wt,1.3,o),col,1,0,PF('ext')))}
       if(er&&on3('earth'))[[0x2da44e,0],[0xffd33d,.03]].forEach(([col,o])=>line(run(er,.3,w,1.35,o),col,1,0,PF('earth')))}}
   {const nv=S.items.find(i=>i.t==='nvr');if(nv&&on3('cab')){const w=nearWall(nv,.18),y=S.low?1.2:2.85,V=(a,b2,c)=>new THREE.Vector3(a,b2,c);S.items.filter(i=>['cctv','data','tv'].includes(i.t)).forEach(i=>{const q=roomObj(i.x,i.y)?nearWall(i,.18):{x:i.x,z:i.y};line([V(w.x,1.6,w.z),V(w.x,y,w.z),V(q.x,y,w.z),V(q.x,y,q.z),V(q.x,Math.min(T[i.t].h,y),q.z)],i.t==='cctv'?0x7d3cff:i.t==='data'?0x0969da:0x57606a,1,.02,PF('cab'))})}}
+  // from each switch to its light: live down to the switch, switched live back up. With 2-way switches the first one gets the live and the last one feeds the light
+  if(on3('cab')){const C=CC[S.cc],hx=x=>parseInt(x.slice(1),16),y=S.low?1.2:2.85,V=(a,b,c)=>new THREE.Vector3(a,b,c),near=(w,L)=>L.reduce((m,l)=>Math.abs(l.x-w.x)+Math.abs(l.y-w.y)<Math.abs(m.x-w.x)+Math.abs(m.y-w.y)?l:m),run=(w,l,cols)=>{const a=roomObj(w.x,w.y)?nearWall(w,.18):{x:w.x,z:w.y};cols.forEach((c,i)=>{const o=(i-(cols.length-1)/2)*.08;line([V(a.x+o,Math.min(T[w.t].h,y),a.z+o),V(a.x+o,y-.05,a.z+o),V(l.x+o,y-.05,a.z+o),V(l.x+o,y-.05,l.y+o),V(l.x+o,Math.min(2.6,y-.1),l.y+o)],hx(c),1,.022,PF('cab'))})};
+    [...new Set(S.items.filter(i=>isSw(i.t)).map(i=>roomAt(i.x,i.y)))].forEach(rn=>{const L=S.items.filter(i=>i.t==='light'&&roomAt(i.x,i.y)===rn),W=S.items.filter(i=>isSw(i.t)&&roomAt(i.x,i.y)===rn);if(!L.length)return;W.filter(i=>i.t==='switch'||i.t==='pull').forEach(w=>run(w,near(w,L),[C.L,C.N]));const two=W.filter(i=>i.t==='sw2');if(two.length){run(two[0],near(two[0],L),[C.L]);if(two.length>1)run(two[two.length-1],near(two[two.length-1],L),[C.N])}})}
   if(on3('cab'))strapGroups().forEach(gp=>{const C=CC[S.cc],hx=x=>parseInt(x.slice(1),16),y=S.low?1.2:2.85;for(let j=1;j<gp.length;j++){const a=nearWall(gp[j-1],.18),c=nearWall(gp[j],.18);C.S.forEach((col,k2)=>{const o=k2?.05:-.05;line([new THREE.Vector3(a.x+o,1.2,a.z+o),new THREE.Vector3(a.x+o,y,a.z+o),new THREE.Vector3(c.x+o,y,a.z+o),new THREE.Vector3(c.x+o,y,c.z+o),new THREE.Vector3(c.x+o,1.2,c.z+o)],hx(col),1,0,PF('cab'))})}});
   if(S.w3||PV){const db=S.items.find(i=>i.t==='db');if(db){const y=S.low?1.2:2.85,dw=nearWall(db,.18);
     cs.forEach(c=>{const V=(a,b,cc)=>new THREE.Vector3(a,b,cc),pts=[V(dw.x,1.6,dw.z),V(dw.x,y,dw.z)];let cur={x:dw.x,y:dw.z};
@@ -2437,7 +2440,7 @@ function floor3(roofOn){
   if(PV&&PV.test!=null){const pts=S.items.filter(i=>T[i.t].c).sort((a,b)=>PV.ord[a.id]-PV.ord[b.id]),k=Math.floor(PV.test*pts.length);pts.forEach((it,j)=>{if(j>k)return;const w=CEIL.includes(it.t)||!roomObj(it.x,it.y)?{x:it.x,z:it.y}:nearWall(it,.2),sp=new THREE.Mesh(new THREE.SphereGeometry(j===k?.16:.1,12,8),M(j===k?0xFFD93B:0x2ecc71,{emissive:j===k?0xffa000:0x1a9a4a}));sp.position.set(w.x,Math.min(T[it.t].h,2.6)+.3,w.z);g.add(sp)})}
   if(S.walk&&nt){S.items.filter(i=>i.t==='light'&&(V3||live(i,m[i.id])>0)).sort((a,c)=>Math.hypot(a.x-S.walk.x,a.y-S.walk.z)-Math.hypot(c.x-S.walk.x,c.y-S.walk.z)).slice(0,6).forEach(i=>{const pl=new THREE.PointLight(0xffd9a8,V3?.85:1.6,9,2);pl.position.set(i.x,H-.25,i.y);g.add(pl)})}
   if(S.walk&&nt)R3.hemi.intensity=V3?.3:.12;
-  if(!S.walk&&!(V3&&V3.clean))flushLines(segBy);
+  if(!S.walk&&!(V3&&V3.clean)&&(S.w3||PV))flushLines(segBy);
 }
 function buildEstate3(){
   const L=estLayout(),P=L.P,b=bbox(),fm=M(0xa08f7a),hm=M(0xf1ece2),roofs=[M(0x8c3b2a),M(0x5b6470),M(0x9a5b2e)],pvm=M(0x1d3b6e,{emissive:0x0a1a33});
