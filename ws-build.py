@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts ws-connections.css and ws-connections.js into wiring-studio.html, between their markers.
+"""Puts the separate source files of the Wiring Studio into wiring-studio.html, each between its markers.
 Everything else of the Wiring Studio is written directly in wiring-studio.html.
 Afterwards run nz-app-build.py, so that the installed app gets the new page."""
 import re, os
@@ -7,7 +7,9 @@ D = os.path.dirname(os.path.abspath(__file__)) + '/'
 rd = lambda n: open(D + n, encoding='utf8').read().strip('\n')
 p = D + 'wiring-studio.html'
 s = open(p, encoding='utf8').read()
-for name, a, b in (('ws-connections.css', '/*WSCSS*/', '/*/WSCSS*/'), ('ws-connections.js', '/*WSCON*/', '/*/WSCON*/')):
+for name, a, b in (('ws-connections.css', '/*WSCSS*/', '/*/WSCSS*/'), ('ws-connections.js', '/*WSCON*/', '/*/WSCON*/'),
+                   ('ws-parts.js', '/*WSPARTS*/', '/*/WSPARTS*/'),
+                   ('ws-furniture.js', '/*WSFURN*/', '/*/WSFURN*/'), ('ws-sheets.js', '/*WSSHEETS*/', '/*/WSSHEETS*/')):
     code = rd(name)
     assert '</script' not in code.lower() and '</style' not in code.lower(), name
     assert s.count(a) == 1 and s.count(b) == 1, 'marker ' + a

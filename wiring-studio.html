@@ -47,7 +47,9 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .bar label{display:flex;gap:6px;align-items:center;font-size:14px}
 .bar label input{width:80px}.bar label input[type=checkbox]{width:22px}
-.pal{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+@media(max-width:700px){#plan>.bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-right:-12px;padding-right:12px;scrollbar-width:none}#plan>.bar>*{flex:none}#furnBar{flex-wrap:nowrap}}
+.opt{margin:4px 0 12px}.opt>.note{margin-left:6px}
+.pal{display:flex;gap:18px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}.pal .pg{display:flex;gap:6px;align-items:center;flex:none}.pal .pg>b{font:700 13px/1 Inter,sans-serif;color:var(--mute);margin-right:2px}
 .pal button{flex:none;display:flex;gap:6px;align-items:center}
 .pal i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
@@ -78,6 +80,7 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 </style>
 <main>
 <section id="plan">
+<div class="bar" id="pmode" style="margin:0 0 8px"><button data-pm="el" aria-pressed="true">Electrical parts</button><button data-pm="fu" aria-pressed="false">Furniture and garden</button><span id="furnBar" class="bar" style="margin:0" hidden><span class="sep"></span><button id="fAuto">Furnish the house</button><button id="fHide" aria-pressed="true">Show furniture</button><button id="fClr">Remove all</button></span></div>
 <div class="pal" id="pal"></div>
 <div class="bar">
 <button id="bEdit" aria-pressed="false">Edit rooms</button>
@@ -130,6 +133,7 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 <div class="bar"><button id="bEst" aria-pressed="false">Whole estate</button><button id="bLow" aria-pressed="false">Low walls</button><button id="bRoof" aria-pressed="false">Roof &amp; solar</button><button id="bW3" aria-pressed="true">Wiring</button><button id="bFurn" aria-pressed="true">Furniture</button><button id="bTop">Top view</button><button id="bIso">3D angle</button><select id="bWalk" aria-label="Walk inside a room"><option value="">Walk inside…</option></select></div>
 <div class="bar" id="walkBar" hidden><button id="wF">Step forward</button><button id="wB">Step back</button><button id="wX">Leave the room</button><span class="note">Drag to look around.</span></div>
 <div id="c3"><div class="msg">Loading 3D…</div></div>
+<details id="finD" class="opt" style="margin-top:12px"><summary><b>Colours of the house</b></summary><div id="finBox"></div></details>
 <p class="note">Tap any part to see what it is. Drag to turn, pinch or scroll to zoom. Lights you switch on in Simulate glow here too. Aircon pipes show in teal.</p>
 </section>
 
@@ -348,6 +352,7 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <div id="chk"></div>
 <h3 class="s">Load schedule</h3>
 <table class="stack" id="sched"></table>
+<p class="note">Design current: sockets are designed for the full breaker rating, the stove with diversity (10 A and 30% of the rest), and pumps with the current on their rating plate.</p>
 <h3 class="s">Backup board and ZESCO-only board</h3>
 <div id="boardSum"></div>
 <h3 class="s">Aircon installation</h3>
@@ -414,7 +419,7 @@ sw2:{n:'2-way switch',w:0,c:'',h:1.2,col:'#3d4f61'},
 swi:{n:'Intermediate switch',w:0,c:'',h:1.2,col:'#6b7d8f'},
 socket:{n:'Socket 13 A',w:200,c:'S',h:.3,col:'#1f6feb'},
 geyser:{n:'Geyser 3 kW (roof space)',w:3000,c:'G',h:3.05,col:'#d1242f'},
-ac:{n:'Aircon indoor 12k BTU',w:1300,c:'A',h:2.2,col:'#0a8f8f'},
+ac:{n:'Aircon indoor unit',w:1300,c:'A',h:2.2,col:'#0a8f8f'},
 acout:{n:'Aircon outdoor unit',w:0,c:'',h:.45,col:'#066e6e'},
 stove:{n:'Stove 6 kW',w:6000,c:'K',h:.45,col:'#8250df'},
 db:{n:'Distribution board',w:0,c:'',h:1.6,col:'#0B132B'},
@@ -436,6 +441,126 @@ tv:{n:'TV point',w:0,c:'',h:.3,col:'#57606a'}};
 const CT={L:{n:'Lighting',per:10,mcb:10,cab:'1.5 mm²',col:'#C9A400',div:.66},S:{n:'Sockets',per:8,mcb:20,cab:'2.5 mm²',col:'#1f6feb',div:.4},G:{n:'Geyser',per:1,mcb:20,cab:'2.5 mm²',col:'#d1242f',div:1},A:{n:'Aircon',per:1,mcb:16,cab:'2.5 mm²',col:'#0a8f8f',div:.75},K:{n:'Stove',per:1,mcb:32,cab:'6 mm²',col:'#8250df',div:.5},P:{n:'Borehole pump',per:1,mcb:16,cab:'2.5 mm² armoured (SWA)',col:'#4D7C0F',div:1},X:{n:'Security',per:4,mcb:10,cab:'1.5 mm²',col:'#B0246B',div:1}};
 const CC={old:{L:'#d1242f',N:'#111111',S:['#e3b100','#1f6feb'],sn:['yellow','blue'],n:'red live, black neutral'},new:{L:'#8b4513',N:'#1f6feb',S:['#111111','#8c959f'],sn:['black','grey'],n:'brown live, blue neutral'}};
 const isSw=t=>t==='switch'||t==='pull'||t==='sw2'||t==='swi';
+/*WSPARTS*/
+// ---------- more parts, and the choices of each part ----------
+// The parts of the first version stand in the page itself. This file adds the rest: kinds of light, sockets, fans, alarms, sizes of aircon and geyser.
+Object.assign(T,{
+socket1:{n:'Single socket 13 A',w:100,c:'S',h:.3,col:'#1f6feb'},
+sockx:{n:'Outdoor socket IP66',w:200,c:'S',h:.5,col:'#0B4FB3'},
+spur:{n:'Fused spur 13 A (fridge, washer)',w:300,c:'S',h:1.1,col:'#1f6feb'},
+shaver:{n:'Shaver socket (bathroom)',w:20,c:'L',h:1.4,col:'#6b7d8f'},
+fan:{n:'Ceiling fan',w:75,c:'L',h:2.4,col:'#0F6E7C'},
+xfan:{n:'Extractor fan',w:30,c:'L',h:2.3,col:'#0F6E7C'},
+smoke:{n:'Smoke alarm',w:5,c:'L',h:2.65,col:'#C0262E'},
+bell:{n:'Door bell',w:8,c:'L',h:1.4,col:'#6B3FC0'},
+icom:{n:'Gate intercom',w:0,c:'',h:1.4,col:'#B0246B'},
+alarm:{n:'Alarm panel',w:20,c:'X',h:1.5,col:'#B0246B'},
+pir:{n:'Alarm motion sensor',w:0,c:'',h:2.2,col:'#B0246B'},
+wifi:{n:'Wi-Fi access point',w:0,c:'',h:2.65,col:'#0969da'},
+boost:{n:'Booster pump 0.75 kW',w:750,c:'P',h:.3,col:'#4D7C0F'},
+sub:{n:'Sub-board (cottage, workshop)',w:5000,c:'B',h:1.6,col:'#0F6E7C'}});
+CT.B={n:'Sub-board',per:1,mcb:32,cab:'6 mm² armoured (SWA)',col:'#0F6E7C',div:.6};
+const DROP2=Object.assign({},{socket1:2.4,sockx:2.2,spur:1.6,shaver:1.3,fan:.3,xfan:.6,smoke:.3,bell:1.3,icom:1.3,alarm:1.2,pir:.5,boost:.5,sub:1.1});
+T.ac.n='Aircon indoor unit';
+const PGR=[['Lights',['light','switch','sw2','swi','pull','photo','fan']],['Sockets',['socket','socket1','sockx','spur','shaver','data','tv','wifi']],['Appliances',['geyser','stove','ac','acout','xfan','smoke','bell']],['Supply',['meter','cos','db','sub','erod','gen']],['Solar',['pv','inv']],['Water',['bore','tank','boost']],['Security',['cctv','nvr','efence','gmot','icom','alarm','pir']]];
+// kinds of light. w: watts of the lamp, lm: light it gives, own: counted with its own watts and not with the 60 W allowance of a lamp holder
+const LS={bulb:{n:'Bulb on a rose',w:9,lm:806,b:'Round junction box with lamp holder',f:'LED bulb 9 W'},pend:{n:'Pendant',w:12,lm:1050,f:'Pendant light with 12 W LED bulb'},down:{n:'Downlight',w:7,lm:600,own:1,f:'LED downlight 7 W, recessed'},panel:{n:'Round LED panel',w:18,lm:1600,own:1,f:'Round LED panel 18 W, surface'},tube:{n:'LED tube, 1.2 m',w:18,lm:1800,own:1,f:'LED tube fitting 1.2 m, 18 W'},chand:{n:'Chandelier',w:40,lm:3200,f:'Chandelier with 8 LED candle bulbs'},strip:{n:'Hidden LED strip, 5 m',w:50,lm:4000,own:1,f:'LED strip 5 m with driver and profile'},wall:{n:'Wall light',w:9,lm:700,f:'Wall light with LED bulb'},bulk:{n:'Bulkhead (outside)',w:9,lm:800,f:'Outdoor bulkhead light'},flood:{n:'Floodlight with motion sensor',w:30,lm:2700,own:1,f:'LED floodlight 30 W with motion sensor'},post:{n:'Garden post light',w:10,lm:700,own:1,f:'Garden post light with LED bulb'}};
+const lsOf=it=>LS[it.k]?it.k:roomAt(it.x,it.y)==='Outside'?'bulk':'bulb';
+const ACB={9000:{w:1000,p:'¼″ + ⅜″'},12000:{w:1300,p:'¼″ + ⅜″'},18000:{w:1900,p:'¼″ + ½″'},24000:{w:2600,p:'⅜″ + ⅝″'}},btuOf=it=>ACB[it.btu]?it.btu:12000;
+const GEY={2:{l:100},3:{l:150},4:{l:200}},kwOf=it=>GEY[it.kw]?it.kw:3;
+const PUMPI={bore:7.5,boost:5.2};
+// watts of one part as it was chosen
+function wOf(it){if(it.t==='ac')return ACB[btuOf(it)].w;if(it.t==='geyser')return kwOf(it)*1000;if(it.t==='light'){const l=LS[it.k];return l?l.own?l.w:Math.max(60,l.w):60}if(it.t==='sub'&&it.w>0)return it.w;return T[it.t].w}
+const isSock=t=>t==='socket'||t==='socket1'||t==='sockx',isSWA=c=>/SWA/.test(c.cab),CEIL=['light','geyser','fan','smoke','wifi'];
+const swaCab=c=>c.c==='P'||c.c==='B';
+// the choices of a part, shown when it is tapped
+const OPT={light:{t:'Kind of light',k:'k',v:()=>Object.entries(LS).map(([k,l])=>[k,l.n]),cur:lsOf},ac:{t:'Size',k:'btu',v:()=>Object.keys(ACB).map(b=>[+b,fmt(+b)+' BTU']),cur:btuOf},geyser:{t:'Size',k:'kw',v:()=>[2,3,4].map(q=>[q,`${GEY[q].l} litres, ${q} kW`]),cur:kwOf},
+switch:{t:'Switches on one plate',k:'g',v:()=>[1,2,3,4].map(q=>[q,q+'-gang']),cur:i=>i.g||1},sw2:{t:'Switches on one plate',k:'g',v:()=>[1,2,3].map(q=>[q,q+'-gang']),cur:i=>i.g||1},sub:{t:'Load of the second building',k:'w',v:()=>[3000,5000,7000].map(q=>[q,q/1000+' kW']),cur:i=>i.w||5000}};
+function optHTML(it){const o=OPT[it.t];if(!o)return'';const c=o.cur(it);let x='';if(it.t==='ac'){const r=acRuns().find(q=>q.ac.id===it.id);if(r&&r.area)x=` <span class="note">This room (${r.area.toFixed(1)} m²) needs about ${fmt(r.btu)} BTU${r.two?', two units':''}.</span>`}
+  return`<div class="opt"><b>${o.t}</b>${x}<div class="bar" style="margin:6px 0 2px">${o.v().map(([v,n])=>`<button data-ov="${v}" data-oi="${it.id}" aria-pressed="${v===c}">${n}</button>`).join('')}</div></div>`}
+$('#pop').addEventListener('click',e=>{const b=e.target.closest('[data-ov]');if(!b)return;const it=S.items.find(i=>i.id===+b.dataset.oi);if(!it)return;push();const k=OPT[it.t].k;it[k]=k==='k'?b.dataset.ov:+b.dataset.ov;resetSim();draw();openDetail(it)});
+// signs on the plan
+function symMore(it,on,x,y){const c=T[it.t].col,W=on?c:'var(--paper)',I=on?'#fff':c,tx=(s,f=10)=>`<text x="${x}" y="${y+f*.36}" font-size="${f}" text-anchor="middle" font-weight="800" fill="${I}">${s}</text>`,bxs=(w,h)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="3" fill="${W}" stroke="${c}" stroke-width="2"/>`;
+  switch(it.t){
+  case'socket1':return`<circle cx="${x}" cy="${y}" r="6.5" fill="${W}" stroke="${c}" stroke-width="2"/><path d="M${x} ${y-3}v6" stroke="${I}" stroke-width="2"/>`;
+  case'sockx':return`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="3" fill="${W}" stroke="${c}" stroke-width="2"/><path d="M${x-3} ${y-3}v6M${x+3} ${y-3}v6" stroke="${I}" stroke-width="2"/>`;
+  case'spur':return bxs(20,14)+tx('FCU',8);case'shaver':return bxs(20,14)+tx('SH',9);
+  case'fan':return`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="3 3"/>`+[0,1,2].map(i=>`<ellipse cx="${x}" cy="${y-8}" rx="3" ry="7" fill="${c}" transform="rotate(${i*120} ${x} ${y})"/>`).join('')+`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`;
+  case'xfan':return`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="2" fill="${W}" stroke="${c}" stroke-width="2"/><path d="M${x-6} ${y-6}L${x+6} ${y+6}M${x+6} ${y-6}L${x-6} ${y+6}" stroke="${I}" stroke-width="2.4" stroke-linecap="round"/>`;
+  case'smoke':return`<circle cx="${x}" cy="${y}" r="9" fill="${W}" stroke="${c}" stroke-width="2"/>`+tx('S',11);
+  case'bell':return`<path d="M${x-9} ${y+6}a9 11 0 0 1 18 0z" fill="${W}" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y+9}" r="2.6" fill="${c}"/>`;
+  case'icom':return bxs(18,22)+tx('IC',9);case'alarm':return bxs(28,20)+tx('ALM',9);
+  case'pir':return`<path d="M${x-9} ${y-6}h18l-5 13h-8z" fill="${W}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+  case'wifi':return`<circle cx="${x}" cy="${y}" r="10" fill="#ddf4ff" stroke="${c}" stroke-width="2"/><path d="M${x-6} ${y-1}q6 -6 12 0M${x-3.5} ${y+2}q3.500 -3.500 7 0" fill="none" stroke="${c}" stroke-width="1.8"/><circle cx="${x}" cy="${y+5}" r="1.4" fill="${c}"/>`;
+  case'boost':return`<circle cx="${x}" cy="${y}" r="13" fill="${W}" stroke="${c}" stroke-width="2"/>`+tx('BP',10);
+  case'sub':return`<rect x="${x-18}" y="${y-11}" width="36" height="22" rx="3" fill="${c}" stroke="#0B132B" stroke-width="2"/><text x="${x}" y="${y+4}" font-size="11" text-anchor="middle" font-weight="800" fill="#fff">DB2</text>`}
+  return''}
+// the light on the plan shows its kind
+function lightMore(it,x,y){const k=it.k,ink='var(--ink)';if(k==='chand')return[0,60,120,180,240,300].map(a=>`<circle cx="${x+15*Math.cos(a*Math.PI/180)}" cy="${y+15*Math.sin(a*Math.PI/180)}" r="2.600" fill="${ink}"/>`).join('');
+  if(k==='panel')return`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="${ink}" stroke-width="1.5"/>`;if(k==='tube')return`<rect x="${x-26}" y="${y-5}" width="52" height="10" fill="none" stroke="${ink}" stroke-width="1.8"/>`;if(k==='strip')return`<path d="M${x-28} ${y+13}h56" stroke="${ink}" stroke-width="3" stroke-dasharray="6 3"/>`;
+  if(k==='flood')return`<path d="M${x-9} ${y+10}l-6 11M${x} ${y+12}v12M${x+9} ${y+10}l6 11" stroke="${ink}" stroke-width="1.8"/>`;if(k==='wall')return`<path d="M${x-12} ${y+11}h24" stroke="${ink}" stroke-width="3"/>`;if(k==='post')return`<rect x="${x-12}" y="${y-12}" width="24" height="24" fill="none" stroke="${ink}" stroke-width="1.6"/>`;return''}
+// what the parts do in Simulate
+const ALWAYS=['nvr','efence','smoke','alarm'];
+function tapMore(it){const t=it.t;if(['fan','xfan','boost','sub','spur','shaver'].includes(t)){S.on[it.id]=!S.on[it.id];return true}
+  if(t==='smoke'){toast('Beep! Press the button once a month to test it. Its battery keeps it working in a power cut.');return true}if(t==='bell'){toast('Ding-dong');return true}if(t==='icom'){toast('The visitor speaks at the gate, and you open the gate from inside');return true}
+  if(t==='alarm'){toast('The panel has its own battery: it works in a power cut');return true}if(t==='pir'){toast('It sees the warmth of a person who moves, and tells the alarm panel');return true}if(t==='wifi'){toast('Wi-Fi for the rooms around it. It gets its power through the data cable');return true}return false}
+// close-ups
+const DET2={
+socket1:(it,c,cs,C,f)=>DETAIL({...it,t:'socket'},c,cs,C,S.cc==='old'?['red','black']:['brown','blue']),
+sockx:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}`,c:[C.L,C.N,'E']}],[],'Outdoor socket IP66'),notes:`<p>${f}. A socket outside the house for the garden, a pressure washer or a braai.</p><ul><li>IP66 box with a cover that closes over the plug.</li><li>It must be behind the 30 mA RCD: a person outside stands on wet ground.</li><li>Seal the hole in the wall, and let the cable come in from below.</li></ul>`}),
+spur:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}`,c:[C.L,C.N,'E']}],[{l:'Flex to the appliance',c:[C.L,C.N,'E']}],'Fused spur 13 A'),notes:`<p>${f}. For an appliance that stays in its place: a fridge, a washing machine, a cooker hood. It has a switch that cuts live and neutral, and its own fuse: 3 A up to 700 W, 13 A above.</p><p>Fit it above the worktop, where a hand can reach it.</p>`}),
+shaver:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}`,c:[C.L,C.N,'E']}],[],'Shaver socket'),notes:`<p>${f}. The only kind of socket for a bathroom. A small transformer inside keeps the outlet apart from the mains, so touching one wire does not give a shock. It gives 20 W: enough for a shaver or a toothbrush, and never for a hair dryer.</p>`}),
+fan:(it,c,cs,C,f)=>({...generic(it,[{l:'Switched live from the regulator',c:[C.L,C.N,'E']}],[],'Ceiling fan 75 W'),notes:`<p>${f}. The wall regulator takes the place of a switch: off, then five speeds.</p><ul><li>Hang it from a roof timber or a steel hook in the slab, never from the ceiling board.</li><li>Blades at least 2.3 m above the floor and 0.5 m from any wall.</li><li>Fit the safety cord.</li></ul>`}),
+xfan:(it,c,cs,C,f)=>({...generic(it,[{l:'Live, switched live and neutral',c:[C.L,C.L,C.N]}],[],'Extractor fan 30 W'),notes:`<p>${f}. It takes out the steam that makes mould, and the smell of the kitchen. With a timer it runs on for a few minutes after the light is off: that kind needs the permanent live too.</p><p>In a bathroom choose IPX4 or better and keep it out of reach of the shower.</p>`}),
+smoke:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}, permanent live`,c:[C.L,C.N]}],[{l:'Link wire to the other alarms',c:['#e3b100']}],'Smoke alarm'),notes:`<p>${f}. On a lighting circuit, so nobody can switch it off and forget it: when it has no power, the lights are off too.</p><ul><li>On the ceiling in the corridor outside the bedrooms, at least 0.3 m from walls and lights.</li><li>Not in the kitchen or bathroom: steam sets it off. There a <b>heat</b> alarm is right.</li><li>Test it once a month. Change it after 10 years.</li></ul>`}),
+bell:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}`,c:[C.L,C.N]}],[{l:'Bell wire, 8 V',c:['#57606a','#57606a']}],'Bell and transformer'),notes:`<p>${f}. A small transformer beside the board gives 8 V for the bell. So the push button outside carries no dangerous voltage, even in the rain.</p>`}),
+icom:(it,c,cs,C,f)=>({...generic(it,[{l:'From the unit in the house',c:['#57606a','#57606a']}],[{l:'To the gate motor: open',c:['#B0246B','#B0246B']}],'Gate intercom'),notes:`<p>${f}. The unit at the gate has a camera and a button, the one in the house a screen. Lay its cable in its own pipe beside the gate motor cable, 0.5 m deep.</p>`}),
+alarm:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}`,c:[C.L,C.N,'E']}],[{l:'Sensors and siren, 6-core cable',c:['#B0246B']}],'Alarm panel'),notes:`<p>${f}. Hidden in a cupboard, with a keypad by the front door. Its battery holds it for a day without power. Connect the electric fence to it, so a cut fence sounds the siren too.</p>`}),
+pir:(it,c,cs,C,f)=>({...generic(it,[{l:'6-core alarm cable from the panel',c:['#B0246B']}],[],'Motion sensor'),notes:'<p>In a corner at 2.2 m, looking <b>across</b> the way a person walks. Not facing a window, a stove or an aircon: warm moving air sets it off.</p>'}),
+wifi:(it,c,cs,C,f)=>({...generic(it,[{l:'Cat6 from the recorder or a PoE switch',c:['#0969da']}],[],'Wi-Fi access point'),notes:'<p>One data cable brings both the network and the power. In the middle of the house on the ceiling it reaches about 10 to 15 m through brick walls. The Computer Science Lab shows how to plan Wi-Fi.</p>'}),
+boost:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A type C':'MCB'}`,c:[C.L,C.N,'E']}],[{l:'Water to the house, 3 bar',c:['#00a3d9']}],'Booster pump 0.75 kW'),notes:`<p>${f}. A tank on a 4 m stand gives only 0.4 bar. For a good shower or a pressure geyser this pump lifts it to about 3 bar. It starts by itself when a tap opens.</p><p>Fit a non-return valve and protection against running dry.</p>`}),
+sub:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}, ${c?c.cab:''}`,c:[C.L,C.N,'E']}],[{l:'Its own circuits',c:[C.L,C.N,'E']}],'Board of the second building'),notes:`<p>${f}. A small board of its own for a cottage, a workshop or a shop on the plot, with a main switch, an RCD and its breakers.</p><ul><li>Armoured cable, 0.6 m deep, with warning tape 0.3 m above it.</li><li>More than a few metres away it gets its own earth rod.</li></ul>`})};
+// rules for placing the new parts
+function checkMore(i,{E,W,o,wet,inR,wallD,its}){const n=T[i.t].n;switch(i.t){
+  case'socket1':case'spur':if(wet(i))E(i,'No 13 A outlet in a bathroom: fit a shaver socket or move it out');if(!o&&wallD(i)>.3)W(i,`${n} must be on a wall`);if(o)W(i,'Outside, use the outdoor socket IP66');break;
+  case'sockx':if(!o)W(i,'This socket is made for outside');else if(wallD(i)>.7)W(i,'The outdoor socket needs a wall or a strong post');break;
+  case'shaver':if(o)E(i,'Shaver socket is for indoors');else if(wallD(i)>.3)W(i,'Shaver socket must be on a wall');break;
+  case'fan':if(o)W(i,'Ceiling fan belongs under a roof');else{if(wallD(i)<.95)W(i,'Ceiling fan: the blades need at least 0.5 m to every wall');if(its.some(q=>q.t==='light'&&Math.hypot(q.x-i.x,q.y-i.y)<.65))W(i,'Light beside the fan flickers when the blades turn: move it 0.7 m away or use a fan with a light')}break;
+  case'smoke':if(o)E(i,'Smoke alarm must be inside');else if(wet(i)||inR(i,'kitchen'))W(i,'Steam and cooking set off a smoke alarm: move it to the corridor, or use a heat alarm here');break;
+  case'xfan':if(o)E(i,'Extractor fan belongs in a wall or ceiling of the house');break;
+  case'boost':if(!its.some(q=>q.t==='tank'))W(i,'A booster pump needs a water tank');break;
+  case'icom':{const P=plot();if(Math.hypot(i.x-(P.gx+P.gw/2),i.y-(P.y+P.h))>3)W(i,'The gate intercom belongs beside the gate');break}
+  case'pir':if(!its.some(q=>q.t==='alarm'))W(i,'A motion sensor needs an alarm panel');break;
+  case'wifi':if(!its.some(q=>q.t==='nvr'))W(i,'The access point gets its power from the PoE recorder or a PoE switch: place the recorder');break;
+  case'sub':if(o&&false)W(i,'');break}}
+// automatic design: the parts that a finished house has
+function autoMore(add){const its=S.items,free=q=>!its.some(i=>Math.hypot(i.x-q.x,i.y-q.y)<.45);
+  const corr=S.house.find(r=>has(r,'corridor','passage','hall'));if(corr){const hz=corr.w>=corr.h,q=[.38,.62,.25,.75].map(f=>hz?{x:corr.x+corr.w*f,y:corr.y+corr.h/2}:{x:corr.x+corr.w/2,y:corr.y+corr.h*f}).find(p=>free(p));if(q)add('smoke',q.x,q.y)}
+  S.house.filter(r=>has(r,'bath','suite','shower','toilet','wc','kitchen')).forEach(r=>{const c=[['N',r.x+r.w*.3,r.y+.2,0,-.5],['S',r.x+r.w*.3,r.y+r.h-.2,0,.5],['W',r.x+.2,r.y+r.h*.3,-.5,0],['E',r.x+r.w-.2,r.y+r.h*.3,.5,0]].find(q=>roomAt(q[1]+q[3],q[2]+q[4])==='Outside');if(c&&free({x:c[1],y:c[2]}))add('xfan',c[1],c[2])});
+  const f=extDoors().sort((a,b)=>b.oz-a.oz)[0];if(f){const g=f.g,hz=g.o==='h',W=hz?(f.oz>g.at?g.at-.15:g.at+.15):(f.ox>g.at?g.at-.15:g.at+.15);for(const d of[.6,.9,1.2,1.5,1.8,2.1]){const p=[g.b+d,g.a-d].map(v=>hz?{x:v,y:W}:{x:W,y:v}).find(p=>roomObj(p.x,p.y)&&free(p)&&!inOpening(p));if(p){add('bell',p.x,p.y);break}}}
+  its.filter(i=>i.t==='ac').forEach(i=>{const r=acRuns().find(q=>q.ac===i);if(r)i.btu=r.btu})}
+// panels: enough for the loads, and enough in one string to wake up the inverter
+function minString(c){const pv=nzS(S.sol.pv),iv=nzS(c||S.sol.inv||'NZ-INV-5K'),m=/(\d+)\D+(\d+)/.exec(iv.MPPT)||[0,120,450];return Math.ceil(+m[1]/(pv.Vmp*(1+pv.cP/100*(CXHOT-25))))}
+// 3D for the new parts
+function richMore(it,on,H){const g=R3.g,low=S.low,box=(w,o,W,Hh,D,m,y)=>{const b=bx(W,Hh,D,m,w.x,y,w.z);b.rotation.y=w.ry;return b},wh=()=>M(0xf7f7f3,{roughness:.35}),cy=(r1,r2,h,m,x,y,z,seg=24)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);c.position.set(x,y,z);c.castShadow=true;g.add(c);return c};
+  const top=(low?1.12:H);
+  switch(it.t){
+  case'socket1':case'spur':case'shaver':{const w=nearWallN(it,.075);box(w,0,.086,.086,.012,wh(),T[it.t].h);const d=bx(.045,.035,.006,M(0x2c3035),w.x+w.nx*.007,T[it.t].h-.006,w.z+w.nz*.007);d.rotation.y=w.ry;return true}
+  case'sockx':{const o=roomObj(it.x,it.y),w=o?nearWallN(it,.09):outWall(it);box(w,0,.17,.14,.09,M(0x8f9aa5,{roughness:.5}),.55);box({...w,x:w.x+(w.nx||0)*.05,z:w.z+(w.nz||0)*.05},0,.15,.11,.02,M(0xd9dfe5,{transparent:true,opacity:.7}),.555);return true}
+  case'fan':{const y=low?1:H-.32,m=M(0xe9e6df,{roughness:.4}),bl=TM('wood',.3,1,{roughness:.5});cy(.02,.02,.26,m,it.x,y+.17,it.y,10);cy(.1,.13,.11,m,it.x,y,it.y);for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.52,.012,.13),bl),a=i*Math.PI*2/3+.4;b.position.set(it.x+.36*Math.cos(a),y-.02,it.y-.36*Math.sin(a));b.rotation.y=a;b.rotation.x=.12;b.castShadow=true;g.add(b)}return true}
+  case'xfan':{const w=nearWallN(it,.09),y=low?.95:2.35;box(w,0,.24,.24,.05,wh(),y);[-.06,0,.06].forEach(d=>{const b=bx(.17,.012,.01,M(0x9aa3ad),w.x+w.nx*.028,y+d,w.z+w.nz*.028);b.rotation.y=w.ry});return true}
+  case'smoke':cy(.06,.07,.035,wh(),it.x,top-.03,it.y);cy(.008,.008,.006,M(0xd1242f,{emissive:0xd1242f}),it.x+.035,top-.05,it.y,8);return true;
+  case'wifi':cy(.09,.09,.03,wh(),it.x,top-.025,it.y);cy(.015,.015,.006,M(0x00c2cf,{emissive:0x00a5b2}),it.x,top-.043,it.y,10);return true;
+  case'bell':case'icom':case'alarm':{const o=roomObj(it.x,it.y),w=o?nearWallN(it,.085):{x:it.x,z:it.y,ry:0,nx:0,nz:1},s={bell:[.14,.2,.05],icom:[.13,.22,.05],alarm:[.26,.3,.09]}[it.t],y=T[it.t].h;if(!o)bx(.1,1.35,.1,M(0x3a4550),it.x,.67,it.y);box(w,0,...s,it.t==='icom'?M(0x1b2430,{roughness:.3}):wh(),y);if(it.t==='icom')box({...w,x:w.x+(w.nx||0)*.027,z:w.z+(w.nz||0)*.027},0,.09,.07,.004,M(0x8fc7e6,{emissive:0x245a74}),y+.04);return true}
+  case'pir':{const w=nearWallN(it,.1),y=low?1:2.2;box(w,0,.06,.11,.05,wh(),y);return true}
+  case'boost':{const a=cy(.14,.14,.4,M(0x2563a8,{roughness:.4}),it.x,.24,it.y);a.rotation.z=Math.PI/2;cy(.2,.2,.34,M(0x3b82c4,{roughness:.45}),it.x+.45,.28,it.y);bx(1,.05,.4,M(0x9d988f),it.x+.2,.03,it.y);return true}
+  case'sub':{const o=roomObj(it.x,it.y);if(o){const w=nearWallN(it,.13);box(w,0,.34,.4,.1,wh(),1.6);return true}
+    bx(4,2.5,3,M(0xefe7d8,{roughness:.95}),it.x,1.25,it.y-1.75);const r=bx(4.6,.08,3.6,TM('ibr',4,3,{roughness:.45,metalness:.55}),it.x,2.62,it.y-1.75);r.rotation.x=.07;bx(.85,2,.05,M(0x5a3a22),it.x-.9,1,it.y-.24);bx(1.1,.9,.03,M(0x9fc3d9,{roughness:.05,metalness:.3}),it.x+.9,1.5,it.y-.235);bx(.34,.4,.12,wh(),it.x,1.6,it.y-.18);return true}
+  }return false}
+function outWall(it){const b=bbox(),px=Math.min(Math.max(it.x,b.x),b.x+b.w),pz=Math.min(Math.max(it.y,b.y),b.y+b.h),nx=Math.sign(+(it.x-px).toFixed(3)),nz=Math.sign(+(it.y-pz).toFixed(3));return{x:px+nx*.12,z:pz+nz*.12,nx,nz,ry:nz?0:Math.PI/2}}
+// what this and the other separate files keep with a job: furniture, colours of the house, test results, title block of the drawings, client view
+const XST={furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({})},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
+/*/WSPARTS*/
 const NZP=/*NZP*/[
 ['NZ-PV-450','pv','Monocrystalline panel 450 W',{Pmax:450,Vmp:41.6,Imp:10.82,Voc:49.5,Isc:11.5,cVoc:-0.27,cP:-0.35,NOCT:45,Size:'2094 × 1038 mm',Mass:'24 kg'}],
 ['NZ-PV-550','pv','Monocrystalline panel 550 W',{Pmax:550,Vmp:41.96,Imp:13.11,Voc:49.9,Isc:14.0,cVoc:-0.27,cP:-0.35,NOCT:45,Size:'2279 × 1134 mm',Mass:'28 kg'}],
@@ -527,7 +652,7 @@ const myPr=c=>c?(+((NZU()[c]||{}).pr)||0):0,labPr=c=>c?(myPr(c)||(NZG[c]?NZG[c].
 const nzName=c=>{const p=NZ(c),m=labMk(c);return p?p[2]+(m?' ('+m+')':''):c};
 const SOL0={sun:5.5,bk:10,off:[[8,14],[18,22]],price:{panel:2300,inv:3200,bat:22000,bos:7000,lab:5000},rows:null,pv:'NZ-PV-550',bat:'NZ-BAT-5K',inv:''};
 const CS0={amb:35,grp:1,meth:'B',ze:.8,join:'loop',ra:0,per:8};
-let S={house:clone(PRESETS['4-bedroom']),items:[],tool:null,sim:false,edit:false,sel:null,selR:-1,wires:true,lit:{},on:{},cb:{},main:true,low:false,roof:false,w3:true,est3:false,sol:clone(SOL0),est:{n:14,per:7,road:8},q:{client:'',site:'',phone:'',email:'',no:'NAZ-Q-001',valid:30,markup:15,vat:false,detail:true,sec:{elec:true,solar:true,water:true,ac:true,backup:true,sec:true},lab:{elec:0,solar:0,water:0,ac:0,backup:0,sec:0},tr:0,terms:'60% deposit before work starts, 40% on completion.\nMaterial prices may change if the job is delayed beyond the validity date.'},pstep:0,supply:'1ph',phOv:{},bgShow:true,etool:'room',scl:[],cabOv:{},cs:{amb:35,grp:1,meth:'B',ze:.8,join:'loop',ra:0,per:8},site:{rows:{}},clk:1050,play:false,test:false,ttool:'volt',faults:[],xs:{tests:0,wrong:0,total:0,hints:0},ra:45,mcbOv:{},limits:true,comp:'',rcd:true,swpos:{},grid:true,co:'mains',genOn:false,bat:.8,ver:3,prices:{},cc:'old',cab:'lne',tankL:{},want:{},run:{}};
+let S={...xNew(),house:clone(PRESETS['4-bedroom']),items:[],tool:null,sim:false,edit:false,sel:null,selR:-1,wires:true,lit:{},on:{},cb:{},main:true,low:false,roof:false,w3:true,est3:false,sol:clone(SOL0),est:{n:14,per:7,road:8},q:{client:'',site:'',phone:'',email:'',no:'NAZ-Q-001',valid:30,markup:15,vat:false,detail:true,sec:{elec:true,solar:true,water:true,ac:true,backup:true,sec:true},lab:{elec:0,solar:0,water:0,ac:0,backup:0,sec:0},tr:0,terms:'60% deposit before work starts, 40% on completion.\nMaterial prices may change if the job is delayed beyond the validity date.'},pstep:0,supply:'1ph',phOv:{},bgShow:true,etool:'room',scl:[],cabOv:{},cs:{amb:35,grp:1,meth:'B',ze:.8,join:'loop',ra:0,per:8},site:{rows:{}},clk:1050,play:false,test:false,ttool:'volt',faults:[],xs:{tests:0,wrong:0,total:0,hints:0},ra:45,mcbOv:{},limits:true,comp:'',rcd:true,swpos:{},grid:true,co:'mains',genOn:false,bat:.8,ver:3,prices:{},cc:'old',cab:'lne',tankL:{},want:{},run:{}};
 const CAP=2500,USE=1200,FILL=2000,LO=.3,HI=.95,HW=[.2,.1,.1,.1,.2,1,2.5,2.5,1.5,1,1,1,1.5,1,1,1,1.2,2,2.5,2,1.5,1,.5,.3],HWS=HW.reduce((a,b)=>a+b,0);
 const night=()=>S.clk<360||S.clk>=1110;
 const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -541,8 +666,8 @@ function plot(){const b=bbox();return{x:b.x-3,y:b.y-3,w:b.w+6,h:b.h+6,gx:b.x+b.w
 function doorSeg(r,d){return d.s==='N'?{o:'h',at:r.y,a:r.x+d.o,b:r.x+d.o+d.w}:d.s==='S'?{o:'h',at:r.y+r.h,a:r.x+d.o,b:r.x+d.o+d.w}:d.s==='W'?{o:'v',at:r.x,a:r.y+d.o,b:r.y+d.o+d.w}:{o:'v',at:r.x+r.w,a:r.y+d.o,b:r.y+d.o+d.w}}
 const allDoors=()=>S.house.flatMap(r=>r.d.map(d=>doorSeg(r,d)));
 const has=(r,...w)=>w.some(x=>r.n.toLowerCase().includes(x));
-const save=()=>{autoJob();try{localStorage.setItem('nazon-wiring-v2',JSON.stringify({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site,supply:S.supply,phOv:S.phOv,ver:5}))}catch(e){}};
-const push=()=>{hist.push(JSON.stringify({h:S.house,i:S.items}));if(hist.length>60)hist.shift()};
+const save=()=>{autoJob();try{localStorage.setItem('nazon-wiring-v2',JSON.stringify({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site,supply:S.supply,phOv:S.phOv,...xOut(),ver:5}))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify({h:S.house,i:S.items,f:S.furni}));if(hist.length>60)hist.shift()};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('en-GB');
@@ -551,21 +676,25 @@ function circuits(){
   const out=[];
   for(const c of Object.keys(CT)){
     const its=S.items.filter(i=>T[i.t].c===c).sort((a,b)=>a.x-b.x||a.y-b.y);
-    const per=c==='S'?(S.cs.per||8):CT[c].per;
+    const per=c==='S'?(S.cs.per||8):c==='L'?Math.ceil(its.length/Math.ceil(its.length/CT.L.per))||1:CT[c].per;
     for(let i=0,n=1;i<its.length;i+=per,n++){
-      const g=its.slice(i,i+per),w=g.reduce((s,x)=>s+T[x.t].w,0);
+      const g=its.slice(i,i+per),w=g.reduce((s,x)=>s+wOf(x),0);
       const rooms=[...new Set(g.map(x=>roomAt(x.x,x.y)))];
-      out.push({id:c+n,c,items:g,w,a:w/230,mcb:(S.mcbOv&&S.mcbOv[c+n])||CT[c].mcb,cab:(S.cabOv&&S.cabOv[c+n])||CT[c].cab,col:CT[c].col,desc:CT[c].n+(CT[c].per>1?' '+n:'')+': '+(rooms.length>3?rooms.slice(0,3).join(', ')+'…':rooms.join(', '))});
+      const q={id:c+n,c,items:g,w,a:0,mcb:(S.mcbOv&&S.mcbOv[c+n])||(c==='A'&&btuOf(g[0])>=24000?20:CT[c].mcb),cab:(S.cabOv&&S.cabOv[c+n])||CT[c].cab,col:CT[c].col,desc:CT[c].n+(CT[c].per>1?' '+n:'')+': '+(rooms.length>3?rooms.slice(0,3).join(', ')+'…':rooms.join(', '))};q.a=ibOf(q);out.push(q);
     }
   }
   return out;
 }
+// design current of a circuit. Sockets: the full breaker. Stove: with diversity. Pumps: the current on the rating plate, because a motor has a power factor
+function ibOf(c){const I0=c.c==='P'?c.items.reduce((s,i)=>s+PUMPI[i.t],0):c.w/230;return c.c==='S'?c.mcb:c.c==='K'?Math.min(I0,10+.3*Math.max(0,I0-10)):I0}
+// reactive power of the motors in a circuit (var)
+const varOf=c=>c.c!=='P'?0:c.items.reduce((s,i)=>s+Math.sqrt(Math.max(0,(PUMPI[i.t]*230)**2-T[i.t].w**2)),0);
 const circOf=cs=>{const m={};cs.forEach(c=>c.items.forEach(i=>m[i.id]=c.id));return m};
 function phaseMap(cs){const m={},ld={L1:0,L2:0,L3:0};if(S.supply!=='3ph'){cs.forEach(c=>m[c.id]='L1');return{m,ld}}
   const fixed=cs.filter(c=>S.phOv&&S.phOv[c.id]),auto=cs.filter(c=>!(S.phOv&&S.phOv[c.id])).sort((a,b)=>b.w*CT[b.c].div-a.w*CT[a.c].div);
   fixed.forEach(c=>{m[c.id]=S.phOv[c.id];ld[m[c.id]]+=c.w*CT[c.c].div});auto.forEach(c=>{const p=['L1','L2','L3'].sort((a,b)=>ld[a]-ld[b])[0];m[c.id]=p;ld[p]+=c.w*CT[c.c].div});return{m,ld}}
-function demand(cs){const md=cs.reduce((s,c)=>s+c.w*CT[c.c].div,0);let a=md/230,ph=null;
-  if(S.supply==='3ph'){const pm=phaseMap(cs);ph={L1:pm.ld.L1/230,L2:pm.ld.L2/230,L3:pm.ld.L3/230};a=Math.max(ph.L1,ph.L2,ph.L3);
+function demand(cs){const md=cs.reduce((s,c)=>s+c.w*CT[c.c].div,0);let a=Math.hypot(md,cs.reduce((s,c)=>s+varOf(c)*CT[c.c].div,0))/230,ph=null;
+  if(S.supply==='3ph'){const pm=phaseMap(cs),pq={L1:0,L2:0,L3:0};cs.forEach(c=>pq[pm.m[c.id]]+=varOf(c)*CT[c.c].div);const A=p=>Math.hypot(pm.ld[p],pq[p])/230;ph={L1:A('L1'),L2:A('L2'),L3:A('L3')};a=Math.max(ph.L1,ph.L2,ph.L3);
     const re=ph.L1-.5*ph.L2-.5*ph.L3,im=.866*(ph.L3-ph.L2);ph.N=Math.hypot(re,im);ph.imb=a?(a-(ph.L1+ph.L2+ph.L3)/3)/((ph.L1+ph.L2+ph.L3)/3)*100:0}
   return{md,a,ph,main:[40,63,80,100,125].find(r=>r>=a*1.15)||125}}
 const PHC=()=>S.cc==='old'?{L1:'#d1242f',L2:'#e3b100',L3:'#1f6feb'}:{L1:'#8b4513',L2:'#111111',L3:'#8c959f'};
@@ -583,11 +712,11 @@ function roomLit(rn){const sw=S.items.filter(i=>isSw(i.t)&&roomAt(i.x,i.y)===rn)
 function live(it,cid){
   if(!powered(cid))return 0;
   if(S.faults.some(f=>f.id===it.id&&(f.type==='looseN'||f.type==='lampFail')))return 0;
-  if(it.t==='light'){const rn=roomAt(it.x,it.y);return(roomLit(rn)||(rn==='Outside'&&night()&&S.items.some(i=>i.t==='photo')))?60:0}
-  if(it.t==='bore')return S.run[it.id]?T.bore.w:0;
-  if(it.t==='nvr'||it.t==='efence')return T[it.t].w;
-  if(it.t==='socket')return S.on[it.id]||0;
-  return S.on[it.id]?T[it.t].w:0;
+  if(it.t==='light'){const rn=roomAt(it.x,it.y);return(roomLit(rn)||(rn==='Outside'&&night()&&S.items.some(i=>i.t==='photo')))?wOf(it):0}
+  if(it.t==='bore')return S.run[it.id]?PUMPI.bore*230:0;
+  if(ALWAYS.includes(it.t))return wOf(it);
+  if(isSock(it.t))return S.on[it.id]||0;
+  return S.on[it.id]?(PUMPI[it.t]?PUMPI[it.t]*230:wOf(it)):0;
 }
 function checkTrips(){
   if(S.main&&S.rcd!==false&&S.faults.some(f=>f.type==='shortLE'&&S.cb[f.cid]!==false&&supplied(f.cid))){S.rcd=false;toast('RCD tripped: current is leaking to earth somewhere')}
@@ -612,7 +741,7 @@ function acRuns(){
     const r=roomObj(ac.x,ac.y),area=r?r.w*r.h:0,need=area*650,btu=[9000,12000,18000,24000].find(b=>b>=need)||24000;
     const len=best?Math.round((bd+1.7+1)*10)/10:null;
     const st=!best?['bad','No outdoor unit']:len<=7.5?['ok','Standard gas charge']:len<=15?['warn','Add gas for extra length']:['bad','Too long, move the outdoor unit'];
-    return{ac,out:best,room:r?r.n:'Outside',area,btu,len,st};
+    const size=btuOf(ac);return{ac,out:best,room:r?r.n:'Outside',area,btu,two:need>24000,size,small:!!r&&size<btu,pipe:ACB[size].p,len,st};
   });
 }
 
@@ -700,6 +829,7 @@ function autoDesign(){
   if(S.house.length)placePV(S.sol.panels||6);
   protect();
   security();
+  autoMore(add);
   planSockets();
 }
 
@@ -735,16 +865,17 @@ function sym(it,on,sel){
   case'meter':s=`<rect x="${x-17}" y="${y-12}" width="34" height="24" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/><text x="${x}" y="${y+4}" font-size="10" text-anchor="middle" font-weight="800" fill="#57606a">kWh</text>`;break;
   case'pv':s=`<rect x="${x-27}" y="${y-57}" width="54" height="114" fill="#2da44e" fill-opacity=".12" stroke="#2da44e" stroke-width="2" stroke-dasharray="6 4"/><path d="M${x-27} ${y-19}h54M${x-27} ${y+19}h54M${x} ${y-57}v114" stroke="#2da44e" stroke-width="1"/>`;break;
   }
+  if(!s)s=symMore(it,on,x,y);if(it.t==='light')s+=lightMore(it,x,y);if((it.t==='switch'||it.t==='sw2')&&it.g>1)s+=`<text x="${x-9}" y="${y-7}" font-size="12" text-anchor="middle" font-weight="800" fill="${ink}">${it.g}</text>`;
   if(sel)s+=it.t==='pv'?`<rect x="${x-33}" y="${y-63}" width="66" height="126" fill="none" stroke="#00A5B2" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="#00A5B2" stroke-width="3"/>`;
   return `<g>${s}</g>`;
 }
-function roomsSVG(F,sw,label){
-  let s='';
+function roomsSVG(F,sw,label,only){
+  let s='';if(!only){
   S.house.forEach(r=>{s+=`<rect x="${F(r.x)}" y="${F(r.y)}" width="${F(r.w)}" height="${F(r.h)}" fill="none" stroke="var(--ink)" stroke-width="${sw}"/>`});
   S.house.forEach(r=>r.d.forEach(d=>{const g=doorSeg(r,d),w=F(d.w);
     if(g.o==='h'){const wy=F(g.at),x1=F(g.a),dir=d.s==='N'?1:-1;s+=`<path d="M${x1} ${wy}h${w}" stroke="var(--paper)" stroke-width="${sw*1.6}"/>`;if(d.w<1.5)s+=`<path d="M${x1} ${wy}v${dir*w}A${w} ${w} 0 0 ${dir>0?0:1} ${x1+w} ${wy}" fill="none" stroke="var(--mute)" stroke-width="${sw*.3}"/>`}
     else{const wx=F(g.at),y1=F(g.a),dir=d.s==='W'?1:-1;s+=`<path d="M${wx} ${y1}v${w}" stroke="var(--paper)" stroke-width="${sw*1.6}"/>`;if(d.w<1.5)s+=`<path d="M${wx} ${y1}h${dir*w}A${w} ${w} 0 0 ${dir>0?1:0} ${wx} ${y1+w}" fill="none" stroke="var(--mute)" stroke-width="${sw*.3}"/>`}}));
-  if(label)S.house.forEach(r=>{if(!has(r,'corridor','passage'))s+=`<text x="${F(r.x+r.w/2)}" y="${F(r.y+r.h/2)+(r.h>3?34:5)}" font-size="15" text-anchor="middle" fill="var(--mute)" font-weight="600">${esc(r.n)}</text>`});
+  }if(label)S.house.forEach(r=>{if(!has(r,'corridor','passage'))s+=`<text x="${F(r.x+r.w/2)}" y="${F(r.y+r.h/2)+(r.h>3?34:5)}" font-size="15" text-anchor="middle" fill="var(--mute)" font-weight="600">${esc(r.n)}</text>`});
   return s;
 }
 function waterTarget(){const g=S.items.find(i=>i.t==='geyser');if(g)return{x:g.x,y:g.y};const r=S.house.find(q=>has(q,'kitchen','bath'));if(r)return{x:r.x+r.w/2,y:r.y+r.h/2};const b=bbox();return{x:b.x+b.w/2,y:b.y+b.h/2}}
@@ -766,7 +897,7 @@ function checks(){
   its.forEach(i=>{
     const nm=T[i.t].n,o=!Rm(i);
     if(i.x<P.x||i.x>P.x+P.w||i.y<P.y||i.y>P.y+P.h)E(i,`${nm} is outside the plot boundary`);
-    if(['switch','sw2','swi','pull','socket','db','inv','cos','ac'].includes(i.t)&&inOpening(i))E(i,`${nm} is in a door opening: there is no wall there to fix it to`);
+    if(['switch','sw2','swi','pull','socket','socket1','sockx','spur','shaver','bell','alarm','pir','db','inv','cos','ac'].includes(i.t)&&inOpening(i))E(i,`${nm} is in a door opening: there is no wall there to fix it to`);
     switch(i.t){
     case'socket':if(wet(i))E(i,'No 13 A socket in a bathroom: fit a shaver socket or move it out');
       if(o)W(i,'Outdoor socket must be weatherproof (IP66) and RCD protected');else if(wallD(i)>.3)W(i,'Socket must be on a wall');
@@ -799,9 +930,11 @@ function checks(){
     case'erod':{if(!o)E(i,'Earth rod must be driven into the ground outside');const db=its.find(q=>q.t==='db');if(db&&Math.abs(db.x-i.x)+Math.abs(db.y-i.y)>12)W(i,'Earth rod is far from the DB: keep the earth cable short');break}
     case'photo':if(!o)E(i,'Photocell must be outside, facing the sky');
       if(its.some(l=>l.t==='light'&&roomAt(l.x,l.y)==='Outside'&&Math.hypot(l.x-i.x,l.y-i.y)<1))W(i,'Too close to an outside light: the light will switch it off and it will flicker');break;
+    default:checkMore(i,{E,W,o,wet,inR,wallD,its});
     }
   });
-  acRuns().forEach(a=>{if(a.st[0]!=='ok')(a.st[0]==='bad'?E:W)(a.ac,'Aircon: '+a.st[1].toLowerCase())});
+  checkFurni(out);
+  acRuns().forEach(a=>{if(a.st[0]!=='ok')(a.st[0]==='bad'?E:W)(a.ac,'Aircon: '+a.st[1].toLowerCase());if(a.two&&S.items.filter(i=>i.t==='ac'&&roomObj(i.x,i.y)===roomObj(a.ac.x,a.ac.y)).length<2)W(a.ac,`Aircon: ${a.room} (${a.area.toFixed(0)} m²) needs two units`);else if(a.small)W(a.ac,`Aircon: ${fmt(a.size)} BTU is too small for ${a.room}, which needs about ${fmt(a.btu)} BTU. Tap the unit to change its size`)});
   cableCheck().forEach(({c,r,rec})=>{if(!r.pass)out.push({id:c.items[c.items.length-1].id,lv:'bad',m:`Circuit ${c.id}: ${c.cab} cable fails the sizing check${rec?`, use ${rec} mm²`:''} (see Cable sizing)`})});
   S.house.forEach(r=>{const L=its.filter(i=>i.t==='light'&&Rm(i)===r),Sw=its.filter(i=>isSw(i.t)&&Rm(i)===r);
     if(L.length&&!Sw.length)W(L[0],`${r.n}: lights have no switch`);
@@ -822,6 +955,7 @@ function planSVG(sheet){
   s+=`<path d="M${fx1} ${fy}H${F(P.x)}V${F(P.y)}H${F(P.x+P.w)}V${fy}H${fx2}" fill="none" stroke="#7a6a58" stroke-width="7"/><text x="${(fx1+fx2)/2}" y="${fy-10}" font-size="14" text-anchor="middle" fill="#7a6a58">Gate</text>`;
   S.house.forEach(r=>s+=`<rect x="${F(r.x)}" y="${F(r.y)}" width="${F(r.w)}" height="${F(r.h)}" fill="var(--paper)"/>`);
   if(!sheet&&BG&&S.bgShow)s+=`<image href="${BG.src}" x="${F(BG.x)}" y="${F(BG.y)}" width="${F(BG.w)}" height="${F(BG.w*BG.ar)}" opacity=".45" preserveAspectRatio="none"/>`;
+  if(!sheet)s+=furniSVG(F);
   s+=roomsSVG(F,5,true);
   const ed=S.edit&&!sheet;
   if(ed){const r=S.house[S.selR];if(r)s+=`<rect x="${F(r.x)}" y="${F(r.y)}" width="${F(r.w)}" height="${F(r.h)}" fill="#00C2CF" fill-opacity=".16" stroke="#00A5B2" stroke-width="4"/><circle cx="${F(r.x+r.w)}" cy="${F(r.y+r.h)}" r="14" fill="#00F2FE" stroke="var(--ink)" stroke-width="2"/>`;
@@ -831,7 +965,8 @@ function planSVG(sheet){
   if(ed&&S.scl.length){const q=S.scl;s+=q.map(c=>`<circle cx="${F(c.x)}" cy="${F(c.y)}" r="9" fill="#00A5B2" stroke="#fff" stroke-width="2"/>`).join('');if(q.length===2)s+=`<path d="M${F(q[0].x)} ${F(q[0].y)}L${F(q[1].x)} ${F(q[1].y)}" stroke="#00A5B2" stroke-width="3" stroke-dasharray="8 5"/>`}
   s+=`<g opacity="${ed?.3:1}">`;
   const wp=waterPipes();wp.forEach(w=>{let d=`M${F(w[0].x)} ${F(w[0].y)}`;w.slice(1).forEach(q=>d+=`H${F(q.x)}V${F(q.y)}`);s+=`<path d="${d}" fill="none" stroke="#00a3d9" stroke-width="6" opacity=".35"/><path d="${d}" fill="none" stroke="#00a3d9" stroke-width="2"/>`});
-  {const nv=S.items.find(i=>i.t==='nvr');if(nv&&(S.wires||sheet))S.items.filter(i=>['cctv','data','tv'].includes(i.t)).forEach(i=>{s+=`<path d="M${F(nv.x)} ${F(nv.y)}H${F(i.x)}V${F(i.y)}" fill="none" stroke="${i.t==='cctv'?'#7d3cff':i.t==='data'?'#0969da':'#57606a'}" stroke-width="2" stroke-dasharray="${i.t==='tv'?'2 4':'7 4'}" opacity=".85"/>`});
+  {const nv=S.items.find(i=>i.t==='nvr');if(nv&&(S.wires||sheet))S.items.filter(i=>['cctv','data','tv','wifi'].includes(i.t)).forEach(i=>{s+=`<path d="M${F(nv.x)} ${F(nv.y)}H${F(i.x)}V${F(i.y)}" fill="none" stroke="${i.t==='cctv'?'#7d3cff':i.t==='tv'?'#57606a':'#0969da'}" stroke-width="2" stroke-dasharray="${i.t==='tv'?'2 4':'7 4'}" opacity=".85"/>`});
+   const al=S.items.find(i=>i.t==='alarm');if(S.wires||sheet){const lk=(a,b)=>s+=`<path d="M${F(a.x)} ${F(a.y)}H${F(b.x)}V${F(b.y)}" fill="none" stroke="#B0246B" stroke-width="1.8" stroke-dasharray="2 4"/>`;if(al)S.items.filter(i=>i.t==='pir').forEach(i=>lk(al,i));if(db)S.items.filter(i=>i.t==='icom').forEach(i=>lk(db,i))}
    if(hasT('efence')){const P2=plot(),q=.12;s+=`<path d="M${F(P2.gx)} ${F(P2.y+P2.h-q)}H${F(P2.x+q)}V${F(P2.y+q)}H${F(P2.x+P2.w-q)}V${F(P2.y+P2.h-q)}H${F(P2.gx+P2.gw)}" fill="none" stroke="#B0246B" stroke-width="2.5" stroke-dasharray="3 3"/>`}}
   const pc=S.items.find(i=>i.t==='photo');if(pc&&(S.wires||sheet))S.items.filter(l=>l.t==='light'&&roomAt(l.x,l.y)==='Outside').forEach(l=>s+=`<path d="M${F(pc.x)} ${F(pc.y)}L${F(l.x)} ${F(l.y)}" stroke="#6e40c9" stroke-width="1.5" stroke-dasharray="5 4"/>`);
   const cc=CC[S.cc],lne=(d,act,fade,lc)=>`<g fill="none" stroke-width="2.6" opacity="${fade?.25:.95}"><path d="${d}" transform="translate(-4.5 -4.5)" stroke="${lc||cc.L}" ${act?'class="flow"':''}/><path d="${d}" stroke="${cc.N}"/><path d="${d}" transform="translate(4.5 4.5)" stroke="#2da44e"/><path d="${d}" transform="translate(4.5 4.5)" stroke="#ffd33d" stroke-dasharray="5 5"/></g>`;
@@ -873,7 +1008,8 @@ function draw(){
   if(S.edit)st.innerHTML=`<b>Room editor.</b> Drag on empty ground to draw a room, drag a room to move it, drag its round corner to resize.`;
   else if(S.test)st.innerHTML=`<span class="lcd" style="display:block;margin:0;font-size:15px;min-height:0">${esc($('#xR').textContent)}<br>${$('#xV').innerHTML}</span>`;
   else if(S.sim){const a=cs.reduce((t,c)=>t+c.items.reduce((u,i)=>u+live(i,c.id),0),0)/230;st.innerHTML=`<b>Simulating.</b> Live load ${(a*230/1000).toFixed(2)} kW, <b>${a.toFixed(1)} A</b> of ${d.main} A main.`}
-  else if(S.tool)st.innerHTML=`Placing <b>${T[S.tool].n}</b>. Tap the plan. Tap the part again to stop.`;
+  else if(S.tool)st.innerHTML=`Placing <b>${S.tool.startsWith('f:')?FU[S.tool.slice(2)].n:T[S.tool].n}</b>. Tap the plan. Tap the part again to stop.`;
+  else if(S.sel&&fById(S.sel))st.innerHTML=`<b>${FU[fById(S.sel).t].n}</b> in ${esc(roomAt(fById(S.sel).x,fById(S.sel).y))}. Drag to move, tap to turn it or change its colour, or Delete.`;
   else if(sel){let x='';if(sel.t==='ac'){const r=acRuns().find(q=>q.ac.id===sel.id);if(r)x=` Room ${r.area.toFixed(1)} m² needs about ${fmt(r.btu)} BTU. Pipe run ${r.len??'–'} m.`}
     const qi=checks().filter(q=>q.id===sel.id).map(q=>`<br><span class="${q.lv}">${esc(q.m)}</span>`).join('');
     st.innerHTML=`<b>${T[sel.t].n}</b> · ${esc(roomAt(sel.x,sel.y))}${m[sel.id]?' · circuit '+m[sel.id]:''}.${x} Drag to move, or Delete.${qi}`}
@@ -900,10 +1036,10 @@ function draw(){
 }
 
 // palette
-$('#pal').innerHTML=Object.entries(T).map(([t,v])=>`<button data-t="${t}" aria-pressed="false"><i style="background:${v.col}"></i>${v.n}</button>`).join('');
+/* the list of parts is written by drawPal() in ws-furniture.js */
 const setP=(s,v)=>$(s).setAttribute('aria-pressed',v);
 const palSync=()=>$$('#pal button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===S.tool));
-$('#pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;S.tool=S.tool===t?null:t;if(S.tool){S.sim=false;S.edit=false;setP('#bSim',false);setP('#bEdit',false);$('#rp').hidden=true}palSync();S.sel=null;draw()};
+$('#pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;S.tool=S.tool===t?null:t;if(S.tool){if(S.tool.startsWith('f:'))S.fhide=false;S.sim=false;S.edit=false;setP('#bSim',false);setP('#bEdit',false);$('#rp').hidden=true}palSync();S.sel=null;draw()};
 
 // pointer
 const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x/k,y:q.y/k,sx:q.x,sy:q.y}};
@@ -918,7 +1054,7 @@ function editDown(p,e){
   const r=S.house[S.selR];
   if(r&&Math.hypot(p.x-(r.x+r.w),p.y-(r.y+r.h))<.5){push();rd={m:'size',r};return}
   const i=S.house.map((q,j)=>j).reverse().find(j=>{const q=S.house[j];return p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h});
-  if(i!=null){S.selR=i;const q=S.house[i];push();rd={m:'move',r:q,dx:p.x-q.x,dy:p.y-q.y,ox:q.x,oy:q.y,its:S.items.filter(t=>t.x>=q.x&&t.x<=q.x+q.w&&t.y>=q.y&&t.y<=q.y+q.h).map(t=>({t,x:t.x,y:t.y}))};draw();return}
+  if(i!=null){S.selR=i;const q=S.house[i];push();rd={m:'move',r:q,dx:p.x-q.x,dy:p.y-q.y,ox:q.x,oy:q.y,its:S.items.filter(t=>t.x>=q.x&&t.x<=q.x+q.w&&t.y>=q.y&&t.y<=q.y+q.h).concat(S.furni.filter(t=>t.x>=q.x&&t.x<=q.x+q.w&&t.y>=q.y&&t.y<=q.y+q.h)).map(t=>({t,x:t.x,y:t.y}))};draw();return}
   rd={m:'new',x0:snapR(p.x),y0:snapR(p.y)};tmpR={x:rd.x0,y:rd.y0,w:0,h:0};
 }
 function editMove(p){
@@ -940,8 +1076,9 @@ svg.addEventListener('pointerdown',e=>{
   if(ptrs.size===2){drag=null;pan=null;rd=null;tmpR=null;const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);return}
   const p=pt(e);moved=false;
   if(S.edit){editDown(p,e);return}
+  if(S.tool&&S.tool.startsWith('f:')){push();const f={id:uid++,t:S.tool.slice(2),x:snap(p.x),y:snap(p.y),r:0};fSnap(f);S.furni.push(f);S.sel=f.id;draw();return}
   if(S.tool){push();S.items.push({id:uid++,t:S.tool,x:snap(p.x),y:snap(p.y)});S.sel=null;resetSim();draw();return}
-  const h=hit(p);
+  const h=(!S.sim&&S0PM==='fu'&&!S.fhide?fHit(p):null)||(S0PM==='fu'&&!S.sim?null:hit(p));
   if(S.sim){if(h){if(S.test&&S.ttool!=='op')testTap(h);else simTap(h)}else pan={x:e.clientX,y:e.clientY};return}
   if(h){S.sel=h.id;push();drag={it:h,dx:h.x-p.x,dy:h.y-p.y};draw()}else{if(S.sel){S.sel=null;draw()}pan={x:e.clientX,y:e.clientY}}
 });
@@ -952,7 +1089,7 @@ svg.addEventListener('pointermove',e=>{
   if(drag){const p=pt(e);drag.it.x=snap(p.x+drag.dx);drag.it.y=snap(p.y+drag.dy);moved=true;draw()}
   else if(pan){const sc=scale();vb.x-=(e.clientX-pan.x)*sc;vb.y-=(e.clientY-pan.y)*sc;pan={x:e.clientX,y:e.clientY};setVB()}
 });
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(S.edit){editUp();return}if(drag&&!moved){hist.pop();if(e.type==='pointerup')openDetail(drag.it)}if(drag&&moved)resetSim();drag=null;pan=null};
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(S.edit){editUp();return}if(drag&&!moved){hist.pop();if(e.type==='pointerup'){if(FU[drag.it.t]&&fById(drag.it.id))openFurni(drag.it);else openDetail(drag.it)}}if(drag&&moved){if(fById(drag.it.id)===drag.it){fSnap(drag.it);draw()}else resetSim()}drag=null;pan=null};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e);zoom(e.deltaY>0?1.12:1/1.12,p.sx,p.sy)},{passive:false});
 $('#bZin').onclick=()=>zoom(1/1.25,vb.x+vb.w/2,vb.y+vb.h/2);
@@ -981,7 +1118,7 @@ $('#rp').addEventListener('click',e=>{const r=S.house[S.selR],id=e.target.id;
   if(id==='scOk'){const L=+$('#scLen').value,q=S.scl;if(!(L>0)||q.length<2)return toast('Tap two points, then enter the length');const d=Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y);if(d<.05)return toast('Those points are too close');const f=L/d;
     if(BG){BG.x=q[0].x-(q[0].x-BG.x)*f;BG.y=q[0].y-(q[0].y-BG.y)*f;BG.w*=f;saveBG();$('#phW').value=BG.w.toFixed(1)}S.scl=[];$('#scRow').hidden=true;$('#scLen').value='';S.etool='room';$$('#etools [data-et]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.et==='room'));fit();draw();phMsg('Scale set. Now drag over each room on the photo to draw it, then name it.');toast('Photo is now to scale');return}
   if(id==='phAI'){readWithClaude();return}
-  if(id==='rLoad'){push();S.house=clone(PRESETS[$('#rPre').value]);S.selR=-1;autoDesign();resetSim();fit();draw();toast($('#rPre').value+' loaded with points');return}
+  if(id==='rLoad'){push();S.house=clone(PRESETS[$('#rPre').value]);S.furni=[];S.selR=-1;autoDesign();resetSim();fit();draw();toast($('#rPre').value+' loaded with points');return}
   if(!r)return;
   if(id==='dAdd'){push();r.d.push({s:$('#dS').value,o:+$('#dO').value||0,w:+$('#dW').value||.9});draw()}
   if(id==='dClr'){push();r.d=[];draw()}
@@ -992,7 +1129,8 @@ function simTap(it){
   if(isSw(it.t))S.swpos[it.id]=!S.swpos[it.id];
   else if(it.t==='gen'){genToggle();return}
   else if(it.t==='cos'){coCycle();return}
-  else if(it.t==='socket'){const v=S.on[it.id]||0;S.on[it.id]=v===0?10:v===10?2000:0;if(S.on[it.id]===2000)toast('Kettle plugged in: 2 kW (8.7 A)')}
+  else if(tapMore(it)){}
+  else if(it.t==='socket'||it.t==='socket1'||it.t==='sockx'){const v=S.on[it.id]||0;S.on[it.id]=v===0?10:v===10?2000:0;if(S.on[it.id]===2000)toast('Kettle plugged in: 2 kW (8.7 A)')}
   else if(['geyser','ac','stove'].includes(it.t))S.on[it.id]=!S.on[it.id];
   else if(it.t==='light')toast(roomAt(it.x,it.y)==='Outside'&&S.items.some(i=>i.t==='photo')?'The photocell switches this light on at dusk':'Use the switch in this room');
   else if(it.t==='gmot'){S.on[it.id]=!S.on[it.id];toast(S.on[it.id]?'Gate opening':'Gate closing')}
@@ -1010,8 +1148,8 @@ $('#bEdit').onclick=()=>{S.edit=!S.edit;S.sim=false;modeOff();setP('#bEdit',S.ed
 $('#bCab').onclick=()=>{S.cab=S.cab==='lne'?'cir':'lne';$('#bCab').textContent=S.cab==='lne'?'Show: live/neutral/earth':'Show: circuits';draw()};
 $('#bCC').onclick=()=>{S.cc=S.cc==='old'?'new':'old';$('#bCC').textContent=S.cc==='old'?'Colours: red/black':'Colours: brown/blue';draw()};
 $('#bWire').onclick=()=>{S.wires=!S.wires;setP('#bWire',S.wires);draw()};
-$('#bUndo').onclick=()=>{if(!hist.length)return toast('Nothing to undo');const h=JSON.parse(hist.pop());S.house=h.h;S.items=h.i;S.sel=null;S.selR=-1;resetSim();draw()};
-$('#bDel').onclick=()=>{if(S.edit){if(S.selR<0)return toast('Tap a room first');push();S.house.splice(S.selR,1);S.selR=-1;draw();return}if(!S.sel)return toast('Tap a point first');push();S.items=S.items.filter(i=>i.id!==S.sel);S.sel=null;resetSim();draw()};
+$('#bUndo').onclick=()=>{if(!hist.length)return toast('Nothing to undo');const h=JSON.parse(hist.pop());S.house=h.h;S.items=h.i;S.furni=h.f||[];S.sel=null;S.selR=-1;resetSim();draw()};
+$('#bDel').onclick=()=>{if(S.edit){if(S.selR<0)return toast('Tap a room first');push();S.house.splice(S.selR,1);S.selR=-1;draw();return}if(!S.sel)return toast('Tap a point first');push();S.items=S.items.filter(i=>i.id!==S.sel);S.furni=S.furni.filter(i=>i.id!==S.sel);S.sel=null;resetSim();draw()};
 $('#bClear').onclick=()=>{push();S.items=[];S.sel=null;resetSim();draw();toast('Points cleared. Undo brings them back.')};
 $('#bAuto').onclick=()=>{push();autoDesign();resetSim();draw();toast('Points placed for this house')};
 
@@ -1026,8 +1164,8 @@ const rpm=c=>(CABT[parseFloat(c.cab)]||CABT[2.5]).r/1000;
 // to: metres to each point · wire: metres of each conductor · pipe: metres of conduit · eff: length that gives the same voltage drop with the loads where they really are
 const UP=1.1,loops=c=>!(c.c==='S'&&S.cs.join==='jb');
 function runs(c,db,skip){const its=skip?c.items.filter(i=>i.t!==skip):c.items;if(!db||!its.length)return{to:new Map(its.map(i=>[i,10])),wire:0,pipe:0,far:10,eff:10};
-  const path=route(its,db),W=path.reduce((t,i)=>t+(T[i.t].w||1),0),lp=loops(c),to=new Map();let cur=db,L=UP,pipe=UP,wire=UP,eff=0,left=W,far=0;
-  path.forEach((p,n)=>{const h=Math.abs(p.x-cur.x)+Math.abs(p.y-cur.y)+(n?0:UP),dr=DROP[p.t]||.5,w=T[p.t].w||1,last=n===path.length-1;if(n)L+=h;else L=h;
+  const path=route(its,db),W=path.reduce((t,i)=>t+(wOf(i)||1),0),lp=loops(c),to=new Map();let cur=db,L=UP,pipe=UP,wire=UP,eff=0,left=W,far=0;
+  path.forEach((p,n)=>{const h=Math.abs(p.x-cur.x)+Math.abs(p.y-cur.y)+(n?0:UP),dr=DROP[p.t]||.5,w=wOf(p)||1,last=n===path.length-1;if(n)L+=h;else L=h;
     eff+=h*left/W;to.set(p,L+dr);far=Math.max(far,L+dr);left-=w;
     if(lp){eff+=dr*(left+w)/W+(last?0:dr*left/W);if(!last)L+=2*dr}else if(last)eff+=dr*w/W;
     pipe+=h-(n?0:UP)+dr;wire+=h-(n?0:UP)+(lp&&!last?2:1)*dr;cur=p});
@@ -1040,7 +1178,7 @@ function feed(d){d=d||demand(circuits());const n=S.supply==='3ph'?3:1,ca=CA[S.cs
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function newExercise(n){
   S.faults=[];S.mcbOv={};resetSim();S.rcd=true;S.ra=30+Math.round(Math.random()*40);S.on={};S.swpos={};
-  const its=S.items,cs=circuits(),R=i=>roomAt(i.x,i.y),inside=i=>R(i)!=='Outside',sk=its.filter(i=>i.t==='socket'),li=its.filter(i=>i.t==='light'&&inside(i));
+  const its=S.items,cs=circuits(),R=i=>roomAt(i.x,i.y),inside=i=>R(i)!=='Outside',sk=its.filter(i=>i.t==='socket'||i.t==='socket1'),li=its.filter(i=>i.t==='light'&&inside(i));
   const pool={reversed:sk,noearth:[...sk,...li],looseN:[...sk,...li],lampFail:li,switchN:li.filter(l=>its.some(w=>isSw(w.t)&&R(w)===R(l))),shortLE:cs.filter(c=>/^[LSGA]/.test(c.id)),wrongMCB:cs.filter(c=>c.c==='S'),earthRod:its.filter(i=>i.t==='erod'),rcdSlow:its.filter(i=>i.t==='db')};
   const types=Object.keys(pool).filter(t=>pool[t].length).sort(()=>Math.random()-.5).slice(0,n),comp=[];
   types.forEach(t=>{const x=pick(pool[t]);if(x.items){S.faults.push({type:t,id:null,cid:x.id});if(t==='wrongMCB')S.mcbOv[x.id]=32}else S.faults.push({type:t,id:x.id,cid:circOf(cs)[x.id]});
@@ -1067,7 +1205,7 @@ function measure(it){
   case'ir':if(!c)return need();if(!dead())return liveWarn;return CF('shortLE')?{r:`Circuit ${cid}: L–N >299 MΩ · L–E 0.04 MΩ`,v:'bad',n:'Minimum is 1 MΩ: damaged insulation'}:{r:`Circuit ${cid}: L–N >299 MΩ · L–E >299 MΩ`,v:'ok'};
   case'pol':if(!c)return need();if(!dead())return liveWarn;if(F('reversed'))return{r:'Polarity: live and neutral reversed',v:'bad'};if(it.t==='light'&&F('switchN'))return{r:'Polarity: switch breaks the neutral, not the live',v:'bad'};return{r:'Polarity correct',v:'ok'};
   case'zs':{if(!c)return need();if(dead())return{r:'No reading: circuit is off',v:null,n:'Loop Zs is a live test'};if(F('noearth'))return{r:'Zs: OL (no earth path)',v:'bad'};const z=ra+2*rpm(c)*lenTo(it,c,db);return{r:`Zs ${z.toFixed(1)} Ω`,v:z<200?'ok':'bad',n:z<200?'':'Too high: the earth path is poor'}}
-  case'rcd':{if(it.t!=='socket')return{r:'Plug the RCD tester into a socket',v:null};if(dead())return{r:'No reading: socket is off',v:null};if(F('noearth'))return{r:'RCD test: no earth, tester will not run',v:'bad'};
+  case'rcd':{if(!isSock(it.t))return{r:'Plug the RCD tester into a socket',v:null};if(dead())return{r:'No reading: socket is off',v:null};if(F('noearth'))return{r:'RCD test: no earth, tester will not run',v:'bad'};
     const ms=S.faults.some(f=>f.type==='rcdSlow')?420:18+Math.round(Math.random()*14);S.rcd=false;return{r:`RCD tripped in ${ms} ms at 30 mA`,v:ms<=300?'ok':'bad',n:'The RCD has tripped. Reset it on the board.'}}
   case'rod':if(it.t!=='erod')return{r:'Tap the earth rod',v:null};return{r:`Earth electrode: ${ra} Ω`,v:ra<200?'ok':'bad',n:ra<200?'':'Drive a second rod or treat the soil'};
   case'insp':if(!c)return{r:`${T[it.t].n}: fixed properly, no damage seen`,v:null};{const ok=c.mcb<=CT[c.c].mcb;return{r:`${T[it.t].n} on ${cid}: ${c.mcb} A breaker, ${c.cab} cable`,v:ok?'ok':'bad',n:ok?'':`${c.cab} on this circuit needs at most a ${CT[c.c].mcb} A breaker`}}
@@ -1110,11 +1248,11 @@ function openDetail(it){
   const cs=circuits(),m=circOf(cs),cid=m[it.id],c=cs.find(q=>q.id===cid),C=CC[S.cc],cn=S.cc==='old'?['red','black']:['brown','blue'];
   const d=DETAIL(it,c,cs,C,cn);
   $('#popT').textContent=T[it.t].n;$('#popS').textContent=`${roomAt(it.x,it.y)}${c?` · circuit ${c.id}, ${c.mcb} A breaker, ${c.cab} cable`:''}`;
-  $('#popSvg').setAttribute('viewBox',`0 0 400 ${d.h}`);$('#popSvg').innerHTML=d.svg;$('#popN').innerHTML=(CXT[it.t]?`<button class="pri" data-cx="${it.t}" style="margin:4px 0 8px">See it connected and moving</button>`:'')+d.notes;
+  $('#popSvg').setAttribute('viewBox',`0 0 400 ${d.h}`);$('#popSvg').innerHTML=d.svg;$('#popN').innerHTML=(CXT[it.t]?`<button class="pri" data-cx="${it.t}" style="margin:4px 0 8px">See it connected and moving</button>`:'')+optHTML(it)+d.notes;
   $('#pop').hidden=false;$('#popX').focus();
 }
 const closePop=()=>{$('#pop').hidden=true};
-const CXT={db:'db',erod:'db',socket:'sock',light:'light',switch:'light',pull:'light',sw2:'light',swi:'light',geyser:'gey',stove:'stove',ac:'ac',acout:'ac',inv:'solar',pv:'solar',bore:'pump',tank:'pump',cos:'gen',gen:'gen',meter:'gen'};
+const CXT={db:'db',erod:'db',socket:'sock',socket1:'sock',light:'light',switch:'light',pull:'light',sw2:'light',swi:'light',geyser:'gey',stove:'stove',ac:'ac',acout:'ac',inv:'solar',pv:'solar',bore:'pump',tank:'pump',cos:'gen',gen:'gen',meter:'gen'};
 $('#popN').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.cx;if(!t)return;closePop();if(CXT[t]==='light')CX.st.light=Object.assign(CX.st.light||{},{m:t==='sw2'?2:t==='swi'?3:1});openConn(CXT[t])});
 $('#popX').onclick=closePop;$('#pop').addEventListener('click',e=>{if(e.target.id==='pop')closePop()});addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 // drawing helpers for close-ups
@@ -1153,6 +1291,7 @@ function dbSVG(cs,C){
 function DETAIL(it,c,cs,C,cn){
   const db=S.items.find(i=>i.t==='db');
   const feed=c?`Fed from breaker <b>${c.id}</b> (${c.mcb} A) on ${c.cab} cable`:'';
+  if(DET2[it.t])return DET2[it.t](it,c,cs,C,feed);
   switch(it.t){
   case'db':return{...dbSVG(cs,C),notes:`<p>Power comes in from the ZESCO meter${hasT('cos')?', through the changeover switch,':''} to the <b>main switch</b>, which can isolate the whole house. It then passes the <b>RCD</b>, which trips in milliseconds if 30 mA leaks to earth, protecting people from shock. The <b>surge arrester (SPD)</b> sends lightning surges to earth.</p>
     <p>A busbar feeds each <b>MCB</b>. Each MCB protects one circuit's cable, so its size depends on that cable:</p>
@@ -1177,7 +1316,7 @@ function DETAIL(it,c,cs,C,cn){
       W3([[10,60],[120,60]],C.L,3)+W3([[10,72],[120,72]],C.N,3)+EW([[10,84],[120,84]],2.5)+TX(60,52,`From ${c?c.id:'MCB'} ${c?c.mcb+' A':''}`,{s:10})+W3([[190,60],[250,60]],C.L,3)+W3([[190,72],[250,72]],C.N,3)+EW([[190,84],[250,84]],2.5)+
       W3([[280,110],[280,170]],'#00a3d9',5)+TX(280,185,'cold in',{s:10})+W3([[360,110],[360,170]],'#d1242f',5)+TX(360,185,'hot out',{s:10})+BX(240,118,160,8,'#9aa3ad','#6b7480')+TX(200,140,'drip tray',{s:9,a:'end'});
     return{svg:s,h:200,notes:`<p>${feed}. A <b>20 A double-pole isolator</b> outside the bathroom cuts both live and neutral for safe servicing. Inside, a <b>thermostat</b> switches the 3 kW <b>element</b>. Plumbing: cold supply in through a pressure valve, hot out, with a <b>vacuum breaker</b> and a <b>drip tray</b> piped outside.</p><ul><li>Sits in the roof space above the bathroom, not inside the room, so pipe runs stay short.</li><li>Earth the geyser body and the copper pipes.</li></ul>`}}
-  case'ac':return{...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}, ${c?c.cab:''}`,c:[C.L,C.N,'E']}],[{l:'4-core to outdoor unit',c:[C.L,C.N,'#e3b100','E']},{l:'Copper pipes ¼″ + ⅜″',c:['#b87333','#b87333']},{l:'Drain pipe',c:['#00a3d9']}],'Indoor unit'),notes:`<p>${feed}, through a 20 A double-pole isolator near the unit. A 4-core cable (live, neutral, signal, earth) and the insulated copper pipe pair run through the wall to the outdoor unit, with a drain pipe falling to outside.</p><ul><li>Mount on an outside wall, about 2.2 m high.</li><li>Keep the pipe run under about 7.5 m to avoid adding gas.</li></ul>`};
+  case'ac':return{...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}, ${c?c.cab:''}`,c:[C.L,C.N,'E']}],[{l:'4-core to outdoor unit',c:[C.L,C.N,'#e3b100','E']},{l:`Copper pipes ${ACB[btuOf(it)].p}`,c:['#b87333','#b87333']},{l:'Drain pipe',c:['#00a3d9']}],'Indoor unit'),notes:`<p>${feed}, through a 20 A double-pole isolator near the unit. A 4-core cable (live, neutral, signal, earth) and the insulated copper pipe pair run through the wall to the outdoor unit, with a drain pipe falling to outside.</p><ul><li>Mount on an outside wall, about 2.2 m high.</li><li>Keep the pipe run under about 7.5 m to avoid adding gas.</li></ul>`};
   case'acout':return{...generic(it,[{l:'4-core from indoor unit',c:[C.L,C.N,'#e3b100','E']},{l:'Copper pipes',c:['#b87333','#b87333']}],[],'Outdoor unit'),notes:'<p>Houses the compressor and fan. Fixed on a wall bracket or on a level stand, with space around it for air. Fed from the indoor unit through the 4-core interconnect cable.</p>'};
   case'cos':return{...generic(it,[{l:'From meter (ZESCO)',c:[C.L,C.N]},{l:'From generator',c:[C.L,C.N,'E']}],[{l:'To main switch in DB',c:[C.L,C.N]}],'Changeover switch'),notes:'<p>Three positions: <b>Mains – Off – Generator</b>. Only one supply can reach the house at a time, so the generator can never send power back into ZESCO lines, which would endanger linemen. Mount it beside the DB.</p>'};
   case'gen':return{...generic(it,[],[{l:'6 mm² 3-core to changeover',c:[C.L,C.N,'E']}],'Generator 5 kVA'),notes:'<p>Gives about 4 kW continuous. Connects through a weatherproof inlet to the changeover switch, never straight into a socket. Keep it outdoors, at least 3 m from doors and windows, and earth its frame.</p>'};
@@ -1269,7 +1408,7 @@ $('#tMorn').onclick=()=>{S.clk=390;draw()};
 
 // tabs
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['jobs','plan','v3d','conn','proc','calc','mat','site','solar','estate','quote','sheet','eng'].forEach(id=>$('#'+id).hidden=id!==b.dataset.tab);
-  const t=b.dataset.tab;if(t!=='proc')stopProc();if(t==='v3d'){PV=null;init3('#c3');build3()}if(t==='proc'){init3('#c4');if(R3)procGo(S.pstep||0)}if(t==='sheet')drawSheet();if(t==='solar')drawSolar();if(t==='conn')drawConn();if(t==='mat')drawMat();if(t==='site')drawSite();if(t==='eng')drawEng();if(t==='calc')drawCalc();if(t==='quote')drawQuote();if(t==='jobs')drawJobs();if(t==='estate')drawEstate()});
+  const t=b.dataset.tab;if(t!=='proc')stopProc();if(t==='v3d'){PV=null;init3('#c3');drawFin();build3()}if(t==='proc'){init3('#c4');if(R3)procGo(S.pstep||0)}if(t==='sheet')drawSheet();if(t==='solar')drawSolar();if(t==='conn')drawConn();if(t==='mat')drawMat();if(t==='site')drawSite();if(t==='eng')drawEng();if(t==='calc')drawCalc();if(t==='quote')drawQuote();if(t==='jobs')drawJobs();if(t==='estate')drawEstate()});
 $$('.pr').forEach(b=>b.onclick=()=>{try{window.print()}catch(e){toast('Printing is blocked here. Open the page in your browser.')}});
 
 // ---------- installation procedure ----------
@@ -1289,7 +1428,7 @@ function matSum(rows,gs){const r=rows.filter(x=>gs.includes(x.g));return r.lengt
 function procView(n,t){
   const db=S.items.find(i=>i.t==='db')||{x:0,y:0},srt=S.items.slice().sort((a,b)=>Math.hypot(a.x-db.x,a.y-db.y)-Math.hypot(b.x-db.x,b.y-db.y)),ord={};srt.forEach((it,i)=>ord[it.id]=(i+1)/srt.length);
   const exT=['pv','inv','tank','bore','ac','acout','gen','photo'],ex=S.items.filter(i=>exT.includes(i.t)),eo={};ex.forEach((it,i)=>eo[it.id]=(i+1)/ex.length);
-  const s=n+1,core=['light','switch','sw2','swi','pull','socket','geyser','stove'],board=['db','meter','cos'];
+  const s=n+1,core=['light','switch','sw2','swi','pull','socket','socket1','spur','shaver','fan','xfan','smoke','bell','geyser','stove'],board=['db','meter','cos'];
   return{ord,roof:s>=8,power:s>=10,rod:s===4?t:1,
     chase:s===2?t:s>=3&&s<=6?1:null,cond:s===3?t:s>=4&&s<=6?1:null,earth:s===4?t:s>4?1:null,serv:s===5?t:s>5?1:null,cab:s===6?t:s>6?1:null,ext:s===8?t:s>8?1:null,test:s===9?t:null,
     item:it=>{if(it.t==='erod')return s>=4?'show':'hide';if(board.includes(it.t))return s>=5?'show':'mark';
@@ -1314,8 +1453,8 @@ $('#proc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 
 // ---------- cable sizing ----------
 function sizeCalc(c,size){
-  const db=S.items.find(i=>i.t==='db'),cfg=S.cs,swa=c.c==='P',T0=CABT[size],rn=runs(c,db),L=rn.far*1.05+1;
-  const I0=c.c==='P'?c.items.length*7.5:c.w/230,ib=c.c==='S'?c.mcb:c.c==='K'?Math.min(I0,10+.3*Math.max(0,I0-10)):I0;
+  const db=S.items.find(i=>i.t==='db'),cfg=S.cs,swa=swaCab(c),T0=CABT[size],rn=runs(c,db),L=rn.far*1.05+1;
+  const ib=ibOf(c);
   const ca=CA[cfg.amb]||1,cg=CG[cfg.grp]||1,it=swa?T0.S:T0[cfg.meth],iz=it*ca*cg;
   const dist=c.c==='L'||c.c==='S',le=rn.eff*1.05+1,vd=T0.mv*ib*le/1000,lim=c.c==='L'?3:5;
   const md=demand(circuits()).a,mt=S.items.find(i=>i.t==='meter'),tl=mt&&db?Math.abs(mt.x-db.x)+Math.abs(mt.y-db.y)+4:10,fd=feed(),vdT=S.supply==='3ph'?fd.mv*md*tl/1000/Math.sqrt(3):fd.mv*md*tl/1000;
@@ -1354,13 +1493,13 @@ function work(id){
 $('#calc').addEventListener('input',e=>{const m={cAmb:['amb',1],cGrp:['grp',1],cMeth:['meth',0],cZe:['ze',1],cJoin:['join',0],cPer:['per',1],cRa:['ra',1]}[e.target.id];if(!m)return;let v=e.target.value;if(m[1])v=+v;if(m[0]==='ze'&&!(v>0))return;if(m[0]==='ra'&&!(v>=0))return;S.cs[m[0]]=v;if(m[0]==='per'){S.cabOv={};draw()}if(m[0]==='ze')S.site.ze='';drawCalc();save()});
 $('#calc').addEventListener('click',e=>{if(e.target.id==='sp1'||e.target.id==='sp3'){S.supply=e.target.id==='sp3'?'3ph':'1ph';resetSim();drawCalc();draw();toast(S.supply==='3ph'?'Three-phase supply: circuits balanced across L1, L2 and L3':'Single-phase supply');return}
   const pb=e.target.closest('[data-ph]');if(pb){const id=pb.dataset.ph,cur=S.phOv[id],nx=cur==='L1'?'L2':cur==='L2'?'L3':cur==='L3'?null:'L1';if(nx)S.phOv[id]=nx;else delete S.phOv[id];drawCalc();draw();return}const tr=e.target.closest('tr[data-cc]');if(tr){work(tr.dataset.cc);$('#cWork').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(e.target.id==='cFix'){const rows=cableCheck().filter(x=>x.rec);rows.forEach(({c,rec})=>{S.cabOv[c.id]=c.c==='P'?`${rec} mm² armoured (SWA)`:`${rec} mm²`});toast(rows.length?`${rows.length} circuit${rows.length>1?'s':''} upsized`:'Nothing to change');drawCalc();save()}
+  if(e.target.id==='cFix'){const rows=cableCheck().filter(x=>x.rec);rows.forEach(({c,rec})=>{S.cabOv[c.id]=swaCab(c)?`${rec} mm² armoured (SWA)`:`${rec} mm²`});toast(rows.length?`${rows.length} circuit${rows.length>1?'s':''} upsized`:'Nothing to change');drawCalc();save()}
   if(e.target.id==='cReset'){S.cabOv={};drawCalc();save();toast('Back to standard sizes')}});
 
 // ---------- materials ----------
 const CABT={1.5:{B:17.5,A:14.5,S:21,mv:29,r:12.1},2.5:{B:24,A:20,S:28,mv:18,r:7.41},4:{B:32,A:26,S:38,mv:11,r:4.61},6:{B:41,A:34,S:49,mv:7.3,r:3.08},10:{B:57,A:46,S:67,mv:4.4,r:1.83},16:{B:76,A:61,S:89,mv:2.8,r:1.15},25:{B:101,A:80,S:118,mv:1.8,r:.727}},SIZES=[1.5,2.5,4,6,10,16,25];
 const CA={25:1.03,30:1,35:.94,40:.87,45:.79,50:.71},CG={1:1,2:.8,3:.7,4:.65,5:.6,6:.57,7:.54,8:.52,9:.5,10:.48,11:.46,12:.45};
-const DROP={light:.3,switch:1.5,pull:.3,socket:2.4,geyser:.5,ac:.5,stove:2.3,bore:.5,nvr:1.1,efence:1.2,gmot:.5};
+const DROP={light:.3,switch:1.5,pull:.3,socket:2.4,geyser:.5,ac:.5,stove:2.3,bore:.5,nvr:1.1,efence:1.2,gmot:.5,...DROP2};
 function nzCode(n){let m;
   if(m=n.match(/^([\d.]+) mm² single-core/))return NZ('NZ-SC-'+m[1])?'NZ-SC-'+m[1]:'';
   if(m=n.match(/^MCB (\d+) A single-pole/))return NZ('NZ-MCB-B'+m[1])?'NZ-MCB-B'+m[1]:'';
@@ -1379,47 +1518,61 @@ function switchRuns(){let wire=0,pipe=0;const md=(a,b)=>Math.abs(a.x-b.x)+Math.a
 function boq(){
   const rows=[],add=(g,n,q,u,code)=>{if(q>0)rows.push({g,n,q:Math.ceil(q),u,code:code||nzCode(n)})},cs=circuits(),its=S.items,db=its.find(i=>i.t==='db'),C=S.cc==='old'?['red','black']:['brown','blue'];
   const cnt=t=>its.filter(i=>i.t===t).length,md=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
-  const cab={},con={c20:0,c25:0};
+  const cab={},arm={},con={c20:0,c25:0};
   let jb=0;if(db)cs.forEach(c=>{const q=runs(c,db,'gmot');if(!q.wire)return;
-    if(c.c==='P'){cab.swa=(cab.swa||0)+q.wire*1.1+2;return}
+    if(swaCab(c)){const n=`${c.cab.split(' ')[0]} mm² 3-core armoured cable (${c.c==='B'?'sub-board':c.items[0].t==='boost'?'booster pump':'pump'})`;arm[n]=(arm[n]||0)+q.wire*1.1+2;return}
     if(!loops(c))jb+=c.items.length-1;
     const len=q.wire*1.1+1,sz=c.cab.split(' ')[0];cab[sz]=(cab[sz]||0)+len;if(c.c==='K')con.c25+=q.pipe;else con.c20+=q.pipe});
   const sr=switchRuns();let sw=sr.wire/2;con.c20+=sr.pipe;strapGroups().forEach(gp=>{for(let j=1;j<gp.length;j++)con.c20+=md(gp[j-1],gp[j])+3});
   const rolls=m=>m<60?'m (cut length)':`m (${Math.ceil(m/100)} roll${Math.ceil(m/100)>1?'s':''} of 100 m)`;
-  [...new Set(['1.5',...Object.keys(cab).filter(k=>k!=='swa')])].sort((a,b)=>a-b).forEach(z=>{const m=(cab[z]||0)+(z==='1.5'?sw*1.1:0);if(m){add('Cable',`${z} mm² single-core, ${C[0]} (live)`,m,rolls(m));add('Cable',`${z} mm² single-core, ${C[1]} (neutral)`,m,rolls(m));{const e=m-(z==='1.5'?sw*1.1:0);add('Cable',`${z} mm² single-core, green/yellow (earth)`,e,rolls(e))}}});
+  [...new Set(['1.5',...Object.keys(cab)])].sort((a,b)=>a-b).forEach(z=>{const m=(cab[z]||0)+(z==='1.5'?sw*1.1:0);if(m){add('Cable',`${z} mm² single-core, ${C[0]} (live)`,m,rolls(m));add('Cable',`${z} mm² single-core, ${C[1]} (neutral)`,m,rolls(m));{const e=m-(z==='1.5'?sw*1.1:0);add('Cable',`${z} mm² single-core, green/yellow (earth)`,e,rolls(e))}}});
   add('Cable','Red sleeving for switch wires',Math.max(1,cnt('switch')+cnt('pull'))*.3,'m');
   add('Conduit','20 mm PVC conduit',con.c20*1.1,'m');add('Conduit','25 mm PVC conduit (stove)',con.c25*1.1,'m');
   add('Conduit','20 mm conduit bends and couplers',Math.ceil(con.c20/3),'pcs');
-  add('Boxes','Round junction box with lamp holder',cnt('light')-its.filter(i=>i.t==='light'&&roomAt(i.x,i.y)==='Outside').length,'pcs');
-  add('Boxes','Roof junction box with 30 A connectors (sockets)',jb,'pcs');add('Boxes','Switch box, 1-gang flush',cnt('switch')+cnt('sw2')+cnt('swi'),'pcs');add('Boxes','Socket box, 2-gang flush',cnt('socket'),'pcs');
-  add('Fittings','LED bulb 9 W',cnt('light'),'pcs');add('Fittings','Outdoor bulkhead light',its.filter(i=>i.t==='light'&&roomAt(i.x,i.y)==='Outside').length,'pcs');
-  add('Fittings','1-gang 1-way switch',cnt('switch'),'pcs');add('Fittings','1-gang 2-way switch',cnt('sw2'),'pcs');add('Fittings','Intermediate switch',cnt('swi'),'pcs');
-  {let st=0;strapGroups().forEach(gp=>{for(let j=1;j<gp.length;j++)st+=md(gp[j-1],gp[j])+3});const Cn=CC[S.cc].sn;if(st){add('Cable',`1.5 mm² single-core, ${Cn[0]} (strapper)`,st*1.1,rolls(st*1.1));add('Cable',`1.5 mm² single-core, ${Cn[1]} (strapper)`,st*1.1,rolls(st*1.1))}}add('Fittings','Ceiling pull-cord switch',cnt('pull'),'pcs');add('Fittings','13 A double switched socket',cnt('socket'),'pcs');
+  const lk={};its.filter(i=>i.t==='light').forEach(i=>{const q=lsOf(i);lk[q]=(lk[q]||0)+1});add('Boxes','Round junction box with lamp holder',lk.bulb||0,'pcs');add('Boxes','Round junction box for a light fitting',its.filter(i=>i.t==='light'&&!['bulb','bulk'].includes(lsOf(i))).length+cnt('fan')+cnt('smoke')+cnt('xfan'),'pcs');
+  add('Boxes','Roof junction box with 30 A connectors (sockets)',jb,'pcs');add('Boxes','Switch box, 1-gang flush',its.filter(i=>['switch','sw2','swi'].includes(i.t)&&!(i.g>3)).length+cnt('fan'),'pcs');add('Boxes','Socket box, 1-gang flush',cnt('socket1')+cnt('spur'),'pcs');add('Boxes','Socket box, 2-gang flush',cnt('socket')+cnt('shaver')+its.filter(i=>i.t==='switch'&&i.g>3).length,'pcs');
+  add('Fittings','LED bulb 9 W',(lk.bulb||0)+(lk.bulk||0),'pcs');Object.keys(LS).forEach(q=>{if(q!=='bulb')add('Fittings',LS[q].f,lk[q]||0,'pcs')});
+  [1,2,3,4].forEach(q=>add('Fittings',`${q}-gang 1-way switch`,its.filter(i=>i.t==='switch'&&(i.g||1)===q).length,'pcs'));[1,2,3].forEach(q=>add('Fittings',`${q}-gang 2-way switch`,its.filter(i=>i.t==='sw2'&&(i.g||1)===q).length,'pcs'));add('Fittings','Intermediate switch',cnt('swi'),'pcs');
+  {let st=0;strapGroups().forEach(gp=>{for(let j=1;j<gp.length;j++)st+=md(gp[j-1],gp[j])+3});const Cn=CC[S.cc].sn;if(st){add('Cable',`1.5 mm² single-core, ${Cn[0]} (strapper)`,st*1.1,rolls(st*1.1));add('Cable',`1.5 mm² single-core, ${Cn[1]} (strapper)`,st*1.1,rolls(st*1.1))}}add('Fittings','Ceiling pull-cord switch',cnt('pull'),'pcs');add('Fittings','13 A double switched socket',cnt('socket'),'pcs');add('Fittings','13 A single switched socket',cnt('socket1'),'pcs');add('Fittings','Outdoor double socket IP66',cnt('sockx'),'pcs');add('Fittings','13 A fused spur with switch',cnt('spur'),'pcs');add('Fittings','Shaver socket with transformer',cnt('shaver'),'pcs');add('Fittings','Ceiling fan 1.4 m with wall regulator',cnt('fan'),'pcs');add('Fittings','Extractor fan 150 mm with duct and grille',cnt('xfan'),'pcs');add('Fittings','Smoke alarm 230 V with backup battery',cnt('smoke'),'pcs');if(cnt('bell')){add('Fittings','Door bell with 8 V transformer and push button',cnt('bell'),'pcs');add('Cable','Bell wire, 2-core',cnt('bell')*8,'m')}
   add('Fittings','Photocell, dusk-to-dawn',cnt('photo'),'pcs');add('Fittings','45 A cooker control unit',cnt('stove'),'pcs');add('Fittings','20 A double-pole isolator (geyser, aircon)',cnt('geyser')+cnt('ac'),'pcs');
-  add('Fittings','Geyser 150 L with element and thermostat',cnt('geyser'),'pcs');
-  if(db){const d=demand(cs),fd=feed(d),ways=cs.length+6,mcb={};let pc=0;cs.forEach(c=>{if(c.c==='P')pc++;else mcb[c.mcb]=(mcb[c.mcb]||0)+1});
-    add('Board',`Distribution board, ${[8,12,16,18,24,36].find(w=>w>=ways)||36}-way`,1,'pcs');add('Board',`Main switch ${d.main} A ${S.supply==='3ph'?'4-pole':'double-pole'}`,1,'pcs');add('Board',`RCD ${S.supply==='3ph'?'4-pole ':''}${fd.rcd} A 30 mA`,1,'pcs');add('Board','Surge arrester (SPD) type 2',1,'pcs');
-    Object.keys(mcb).sort((a,b)=>a-b).forEach(r=>add('Board',`MCB ${r} A single-pole`,mcb[r],'pcs'));add('Board','MCB 16 A type C (pump)',pc,'pcs');add('Board','Blanking plates',2,'pcs')}
+  [2,3,4].forEach(q=>add('Fittings',`Geyser ${GEY[q].l} L${q===3?'':` ${q} kW`} with element and thermostat`,its.filter(i=>i.t==='geyser'&&kwOf(i)===q).length,'pcs'));
+  const two=hasT('inv')&&boards(cs).z.length&&boards(cs).bk.length?boards(cs):null,sw2=two?solWire():null;
+  if(db){const d=demand(cs),fd=feed(d),W=n=>[8,12,16,18,24,36].find(w=>w>=n)||36,mcb={},th=S.supply==='3ph';let pc=0;cs.forEach(c=>{if(c.c==='P')pc++;else mcb[c.mcb]=(mcb[c.mcb]||0)+1});
+    // with an inverter there are two boards: one that stays on in a power cut, and one that only ZESCO feeds
+    if(two){const ds=demand(two.z),m2=[40,63,80,100,125].find(r=>r>=ds.a*1.15)||125,r2=[63,80,100,125].find(r=>r>=m2)||125;
+      add('Board',`Distribution board, ${W(two.z.length+6)}-way (ZESCO-only board)`,1,'pcs');add('Board',`Distribution board, ${W(two.bk.length+6)}-way (backup board)`,1,'pcs');add('Board','Small enclosure, 4-way, for the main switch and the inverter supply breaker',1,'pcs')}
+    else add('Board',`Distribution board, ${W(cs.length+6)}-way`,1,'pcs');
+    add('Board',`Main switch ${d.main} A ${th?'4-pole':'double-pole'}`,1,'pcs');add('Board',`RCD ${th?'4-pole ':''}${fd.rcd} A 30 mA`,1,'pcs');add('Board','Surge arrester (SPD) type 2',1,'pcs');
+    if(two){const ip=sw2.sup;add('Board',`Isolator ${fd.rcd} A ${th?'4-pole':'double-pole'} (ZESCO-only board)`,1,'pcs');add('Board',`Isolator ${Math.max(40,ip[0])} A double-pole (backup board)`,1,'pcs');add('Board',`RCD ${Math.max(40,ip[0])<=63?63:80} A 30 mA (backup board)`,1,'pcs');add('Board',`Inverter supply breaker ${ip[0]} A double-pole`,sw2.c.invN,'pcs');add('Board','Connector blocks 35 mm², live and neutral',1,'set')}
+    Object.keys(mcb).sort((a,b)=>a-b).forEach(r=>add('Board',`MCB ${r} A single-pole`,mcb[r],'pcs'));add('Board','MCB 16 A type C (pump)',pc,'pcs');add('Board','Blanking plates',two?6:2,'pcs');add('Board','Circuit chart and warning labels for the board',two?2:1,'sets')}
   const er=its.find(i=>i.t==='erod'),mt=its.find(i=>i.t==='meter');
   if(er){add('Earthing','Copper-bonded earth rod 1.2 m',cnt('erod'),'pcs');add('Earthing','Earth rod clamp',cnt('erod'),'pcs');add('Earthing','Earth inspection pit with cover',cnt('erod'),'pcs');if(db)add('Earthing','16 mm² green/yellow earth cable',md(db,er)*1.1+4,'m')}
+  if(db&&S.house.length){add('Earthing','10 mm² green/yellow bonding cable (water pipes, steel roof)',(md(db,waterTarget())+4)*1.1+5,'m');add('Earthing','Bonding clamp with label',2,'pcs')}
   if(mt){add('Supply',S.supply==='3ph'?'Three-phase meter box':'Meter box',1,'pcs');if(db)add('Supply',`${feed().sz} mm² ${S.supply==='3ph'?'4':'2'}-core armoured service cable`,md(mt,db)*1.1+4,'m');add('Supply','Cable glands 20 mm',4,'pcs')}
   {const co=its.find(i=>i.t==='cos'),gn=its.find(i=>i.t==='gen');
     if(co){add('Backup',`Changeover switch ${feed().rcd} A ${S.supply==='3ph'?4:2}-pole (mains–off–generator)`,cnt('cos'),'pcs');if(db){const l=md(co,db)+2;const z=feed().sz;add('Backup',`${z} mm² single-core tails, ${C[0]}`,S.supply==='3ph'?3*l:l,'m');add('Backup',`${z} mm² single-core tails, ${C[1]}`,l,'m')}}
     if(gn){add('Backup','Petrol or diesel generator 5 kVA',cnt('gen'),'pcs');add('Backup','Weatherproof generator inlet 32 A',1,'pcs');if(co)add('Backup','6 mm² 3-core armoured cable (generator)',md(gn,co)*1.1+3,'m')}}
   {const nv=its.find(i=>i.t==='nvr'),P2=plot();if(nv){const L=t=>its.filter(i=>i.t===t).reduce((s2,i)=>s2+md(nv,i)+3,0);
-    add('Security','IP camera 4 MP, outdoor (PoE)',cnt('cctv'),'pcs');add('Security','8-channel PoE recorder (NVR) with 1 TB drive',1,'pcs');add('Security','Cat6 cable for cameras and data',(L('cctv')+L('data'))*1.1,'m');
-    add('Security','RJ45 data outlet',cnt('data'),'pcs');add('Security','TV outlet',cnt('tv'),'pcs');add('Security','RG6 TV coax cable',L('tv')*1.1,'m')}
+    add('Security','IP camera 4 MP, outdoor (PoE)',cnt('cctv'),'pcs');add('Security','8-channel PoE recorder (NVR) with 1 TB drive',1,'pcs');add('Security','Cat6 cable for cameras and data',(L('cctv')+L('data')+L('wifi'))*1.1,'m');
+    add('Security','RJ45 data outlet',cnt('data'),'pcs');add('Security','TV outlet',cnt('tv'),'pcs');add('Security','Wi-Fi access point, powered over the data cable',cnt('wifi'),'pcs');add('Security','RG6 TV coax cable',L('tv')*1.1,'m')}
     if(hasT('efence')){const per=2*(P2.w+P2.h)-P2.gw;add('Security','Electric fence energiser',1,'pcs');add('Security','Fence wire, 6 strands',per*6*1.05,'m');add('Security','Fence brackets with insulators',Math.ceil(per/3),'pcs');add('Security','Fence warning signs',4,'pcs')}
     if(hasT('gmot')){const gm=its.find(i=>i.t==='gmot');add('Security','Gate motor kit with 2 remotes',1,'pcs');if(db)add('Security','2.5 mm² armoured cable to gate motor',md(gm,db)*1.1+3,'m')}}
-  acRuns().forEach((a,i)=>{if(!a.out)return;add('Aircon',`AC${i+1} copper pipe pair, insulated`,a.len,'m');add('Aircon',`AC${i+1} drain pipe`,a.len,'m');add('Aircon',`AC${i+1} 4-core 1.5 mm² interconnect cable`,a.len+1,'m');add('Aircon',`AC${i+1} outdoor unit wall bracket`,1,'pcs')});
-  add('Aircon','Split aircon 12k BTU (indoor + outdoor)',cnt('ac'),'sets');
+  {const al=its.find(i=>i.t==='alarm');if(al){add('Security','Alarm panel with battery, keypad and siren',cnt('alarm'),'pcs');add('Security','Alarm motion sensor',cnt('pir'),'pcs');add('Security','6-core alarm cable',(its.filter(i=>i.t==='pir').reduce((t,i)=>t+md(al,i)+3,0)+10)*1.1,'m')}
+    if(cnt('icom')&&db){const ic=its.find(i=>i.t==='icom');add('Security','Video intercom: gate unit and indoor screen',cnt('icom'),'sets');add('Security','Intercom cable, outdoor',md(ic,db)*1.1+5,'m')}}
+  acRuns().forEach((a,i)=>{if(!a.out)return;add('Aircon',`AC${i+1} copper pipe pair ${a.pipe}, insulated`,a.len,'m');add('Aircon',`AC${i+1} drain pipe`,a.len,'m');add('Aircon',`AC${i+1} 4-core 1.5 mm² interconnect cable`,a.len+1,'m');add('Aircon',`AC${i+1} outdoor unit wall bracket`,1,'pcs')});
+  Object.keys(ACB).forEach(b=>add('Aircon',`Split aircon ${b/1000}k BTU (indoor + outdoor)`,its.filter(i=>i.t==='ac'&&btuOf(i)===+b).length,'sets'));
   const t=its.find(i=>i.t==='tank'),bo=its.find(i=>i.t==='bore');
-  if(bo){add('Water','Submersible borehole pump 1.1 kW',1,'pcs');add('Water','Pump control box, dry-run protection',1,'pcs');add('Water',`${(cs.find(c=>c.c==='P')||{cab:'2.5 mm²'}).cab.split(' ')[0]} mm² 3-core armoured cable (pump)`,cab.swa||md(bo,db||bo)+3,'m')}
+  if(bo){add('Water','Submersible borehole pump 1.1 kW',1,'pcs');add('Water','Pump control box, dry-run protection',1,'pcs');if(!Object.keys(arm).some(n=>/\(pump\)/.test(n)))arm['2.5 mm² 3-core armoured cable (pump)']=md(bo,db||bo)+3}
+  Object.entries(arm).forEach(([n,q])=>add(/sub-board/.test(n)?'Supply':'Water',n,q,'m'));
+  if(cnt('boost')){add('Water','Booster pump 0.75 kW with pressure control',cnt('boost'),'pcs');add('Water','Non-return valve 25 mm',cnt('boost'),'pcs')}
+  if(cnt('sub')){const n=cnt('sub');add('Supply','Sub-board, 8-way, with main switch and 30 mA RCD',n,'pcs');add('Supply','Breakers for the sub-board',n*4,'pcs');add('Supply','Earth rod 1.2 m with clamp (sub-board)',n,'pcs');add('Supply','Cable warning tape and sand cover',Object.entries(arm).filter(([q])=>/sub-board/.test(q)).reduce((t,[,q])=>t+q,0),'m')}
   if(t){add('Water','Water tank 2500 L',cnt('tank'),'pcs');add('Water','Steel tank stand 4 m',cnt('tank'),'pcs');add('Water','25 mm pipe, tank to house',md(t,waterTarget())+4,'m')}
   if(t&&bo){add('Water','Float switch',1,'pcs');add('Water','32 mm HDPE pipe, borehole to tank',md(bo,t)+5,'m')}
   const pv=cnt('pv');if(pv){const sc=solCalc(),inv=its.find(i=>i.t==='inv');let pl=0;if(inv){let cur=inv;route(its.filter(i=>i.t==='pv'),inv).forEach(p=>{pl+=md(cur,p);cur=p})}
     add('Solar',nzName(S.sol.pv),pv,'pcs',S.sol.pv);add('Solar',nzName(sc.inv),sc.invN,'pcs',sc.inv);add('Solar',nzName(S.sol.bat),sc.mods,'pcs',S.sol.bat);add('Solar','PV mounting rails and clamps',pv,'sets');
-    add('Solar','6 mm² solar cable, red (+)',(pl+6)*1.1,'m');add('Solar','6 mm² solar cable, black (−)',(pl+6)*1.1,'m');add('Solar','DC isolator and PV fuses',1,'set');add('Solar','MC4 connector pairs',Math.ceil(pv/2)+2,'pairs')}
+    add('Solar','6 mm² solar cable, red (+)',(pl+6)*1.1,'m');add('Solar','6 mm² solar cable, black (−)',(pl+6)*1.1,'m');const q=solWire(),ns=q.per.length*sc.invN,mod=sc.mods;add('Solar','DC breaker 32 A 550 V, two poles (one for each string)',ns,'pcs','NZ-DCB-32');add('Solar','Surge arrester 600 V DC, solar side',q.used*sc.invN,'pcs','NZ-SPD-DC');add('Solar','DC box IP65, 8-way',sc.invN,'pcs');add('Solar','MC4 connector pairs',ns*2+2,'pairs');
+    add('Solar',`Battery breaker or fuse ${q.bb} A DC`,sc.invN,'pcs');add('Solar',`${q.bc} mm² battery cable, red (+)`,2*sc.invN+.5*Math.max(0,mod-1),'m');add('Solar',`${q.bc} mm² battery cable, black (−)`,2*sc.invN+.5*Math.max(0,mod-1),'m');add('Solar',`${q.bc} mm² copper lugs, crimped`,8*sc.invN+4*Math.max(0,mod-1),'pcs');add('Solar','Communication cable, battery to inverter',sc.invN,'pcs');
+    add('Solar',`${q.sup[1]} mm² single-core cable, inverter to the boards (live and neutral, in and out)`,((inv&&db?md(inv,db):2)+2.5)*4*sc.invN,'m');add('Solar','6 mm² green/yellow earth cable (panel frames, rails, inverter)',(pl+(inv&&db?md(inv,db):2)+6)*1.1,'m');add('Solar','Earth clip for panel frames',pv,'pcs')}
   add('Sundries','Saddles, screws, plugs, tape, cable ties, glands',1,'lot');
   const go=[...new Set(rows.map(r=>r.g))];return rows.sort((a,b)=>go.indexOf(a.g)-go.indexOf(b.g));
 }
@@ -1507,7 +1660,7 @@ function drawEng(){
 
 // ---------- client jobs ----------
 const JK='nazon-jobs-v1';let JOBS={};try{JOBS=JSON.parse(localStorage.getItem(JK))||{}}catch(e){}
-const snapD=()=>clone({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site,supply:S.supply,phOv:S.phOv});
+const snapD=()=>clone({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site,supply:S.supply,phOv:S.phOv,...xOut()});
 function putJobs(){try{localStorage.setItem(JK,JSON.stringify(JOBS));return true}catch(e){toast('Storage is full: download a backup and delete old jobs');return false}}
 let jT=null;function autoJob(){if(!S.job||!JOBS[S.job])return;clearTimeout(jT);jT=setTimeout(()=>{JOBS[S.job].data=snapD();JOBS[S.job].date=Date.now();putJobs()},1500)}
 function openJob(id){const j=JOBS[id];if(!j)return;push();const d=clone(j.data);load(d);if(d.supply)S.supply=d.supply;S.phOv=d.phOv||{};S.job=id;S.q.client=j.client;S.q.site=j.site;S.sel=null;S.selR=-1;resetSim();fit();draw();try{localStorage.setItem('nazon-cur-job',id)}catch(e){}toast(`Opened ${j.client}`)}
@@ -1527,7 +1680,7 @@ async function backupFile(){const data=JSON.stringify({app:'NAZON Wiring Studio'
 $('#jobs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
   if(id==='jSaveNew'){const c=$('#jClient').value.trim();if(!c)return toast('Type the client name first');const k='j'+Date.now().toString(36);JOBS[k]={client:c,site:$('#jSite').value.trim(),date:Date.now(),data:snapD()};S.job=k;S.q.client=c;S.q.site=JOBS[k].site;if(putJobs())toast(`Saved job for ${c}`);try{localStorage.setItem('nazon-cur-job',k)}catch(e){}drawJobs();return}
   if(id==='jSave'&&S.job&&JOBS[S.job]){const j=JOBS[S.job];j.client=$('#jClient').value.trim()||j.client;j.site=$('#jSite').value.trim();j.data=snapD();j.date=Date.now();S.q.client=j.client;S.q.site=j.site;if(putJobs())toast('Job saved');drawJobs();return}
-  if(id==='jNew'){push();S.site={rows:{}};S.cs=Object.assign({},CS0,{amb:S.cs.amb});S.house=clone(PRESETS['4-bedroom']);autoDesign();S.job=null;S.q.client='';S.q.site='';S.prices=S.prices||{};resetSim();fit();draw();drawJobs();toast('New house started. Name it and save it as a job.');try{localStorage.removeItem('nazon-cur-job')}catch(e){}return}
+  if(id==='jNew'){push();S.site={rows:{}};Object.assign(S,xNew());S.cs=Object.assign({},CS0,{amb:S.cs.amb});S.house=clone(PRESETS['4-bedroom']);autoDesign();S.job=null;S.q.client='';S.q.site='';S.prices=S.prices||{};resetSim();fit();draw();drawJobs();toast('New house started. Name it and save it as a job.');try{localStorage.removeItem('nazon-cur-job')}catch(e){}return}
   if(id==='jDown'){backupFile();return}if(id==='jUpBtn'){$('#jUp').click();return}
   if(id==='jCopy'){try{await navigator.clipboard.writeText(JSON.stringify({app:'NAZON Wiring Studio',version:1,jobs:JOBS}));toast('Backup copied. Paste it into a note or message to keep it.')}catch(err){toast('Copy is blocked here')}return}
   if(b.dataset.jo){openJob(b.dataset.jo);drawJobs();return}
@@ -1548,11 +1701,12 @@ function quoteData(){
 }
 function scope(){
   const c=t=>S.items.filter(i=>i.t===t).length,cs=circuits(),beds=S.house.filter(r=>has(r,'bed')).length,parts=[];
-  parts.push(`Electrical installation for a ${beds?beds+'-bedroom ':''}house: ${c('light')} light points, ${c('socket')} sockets and ${cs.length} circuits on a board with RCD and surge protection, earthing and meter connection`);
+  parts.push(`Electrical installation for a ${beds?beds+'-bedroom ':''}house: ${c('light')} light points, ${c('socket')+c('socket1')+c('sockx')} sockets and ${cs.length} circuits on a board with RCD and surge protection, earthing and meter connection`);
   if(S.supply==='3ph')parts[0]+=' on a three-phase 400 V supply';
   if(c('pv')&&S.q.sec.solar){const sc=solCalc();parts.push(`${c('pv')} × ${sc.pk*1000} W solar panels with a ${sc.kva} kW inverter and ${sc.cap.toFixed(1)} kWh battery (NAZON parts ${S.sol.pv}, ${sc.inv}, ${S.sol.bat})`+(hasT('inv')?(()=>{const b=boards(circuits());return b.z.length?`; backup board for ${b.bk.map(c=>c.id).join(', ')}, with ${b.z.map(c=>CT[c.c].n.toLowerCase()).filter((v,i,a)=>a.indexOf(v)===i).join(', ')} on a separate ZESCO-only board`:'; whole house on the backup'})():''))}
+  if(c('sub'))parts.push('armoured cable and a sub-board for the second building');
   if(c('bore')&&S.q.sec.water)parts.push('borehole pump with a 2,500 L tank on a 4 m stand and automatic float control');
-  if(c('ac')&&S.q.sec.ac)parts.push(`${c('ac')} split aircon${c('ac')>1?'s':''} supplied and installed`);
+  if(c('ac')&&S.q.sec.ac)parts.push(`${c('ac')} split aircon${c('ac')>1?'s':''} (${acRuns().map(a=>a.size/1000+'k').join(', ')} BTU) supplied and installed`);
   if(c('gen')&&S.q.sec.backup)parts.push('5 kVA generator with a changeover switch');
   if(c('cctv')&&S.q.sec.sec)parts.push(`${c('cctv')} CCTV cameras with a recorder${c('efence')?', electric fence':''}${c('gmot')?', gate motor':''}${c('data')?' and data points':''}`);
   return parts.join('; ')+'.';
@@ -1594,7 +1748,7 @@ $('#qCopy').onclick=async()=>{const q=S.q,d=quoteData();let t=`*NAZON Engineerin
 // ---------- solar ----------
 function solRows(){
   if(!S.sol.rows){const nl=S.items.filter(i=>i.t==='light').length||10,na=S.items.filter(i=>i.t==='ac').length;
-    S.sol.rows=[{on:true,n:'LED lights',w:10,q:nl,h:5},{on:true,n:'Fridge',w:150,q:1,h:10},{on:true,n:'TV and decoder',w:120,q:1,h:5},{on:true,n:'Wi-Fi router',w:15,q:1,h:12},{on:true,n:'Phone and laptop charging',w:80,q:1,h:4},{on:true,n:'Fans',w:60,q:2,h:5},{on:false,n:'Aircons',w:1300,q:na,h:4},{on:false,n:'Geyser',w:3000,q:1,h:2},{on:false,n:'Stove',w:2000,q:1,h:1.5},{on:false,n:'Borehole pump',w:1100,q:1,h:1}]}
+    S.sol.rows=[{on:true,n:'LED lights',w:10,q:nl,h:5},{on:true,n:'Fridge',w:150,q:1,h:10},{on:true,n:'TV and decoder',w:120,q:1,h:5},{on:true,n:'Wi-Fi router',w:15,q:1,h:12},{on:true,n:'Phone and laptop charging',w:80,q:1,h:4},{on:true,n:'Fans',w:60,q:2,h:5},{on:false,n:'Aircons',w:na?Math.round(S.items.filter(i=>i.t==='ac').reduce((s,i)=>s+wOf(i),0)/na):1300,q:na,h:4},{on:false,n:'Geyser',w:S.items.filter(i=>i.t==='geyser').map(kwOf)[0]*1000||3000,q:1,h:2},{on:false,n:'Stove',w:2000,q:1,h:1.5},{on:false,n:'Borehole pump',w:1100,q:1,h:1}]}
   return S.sol.rows;
 }
 function solCalc(all){
@@ -1608,16 +1762,16 @@ function solCalc(all){
   if(!inv){const ok=invs.filter(fits),pool=ok.length?ok:invs;inv=pool.find(p=>p[3].P>=need)||pool[pool.length-1]}
   invN=Math.max(1,Math.ceil(need/inv[3].P));
   const is=inv[3],series=Math.max(1,Math.round(is.Vbat/sysV));if(!fits(inv))warn.push(`The ${S.sol.bat} battery does not match the ${is.Vbat} V inverter`);
-  const kva=invN*is.P/1000,kwp0=kwh/(S.sol.sun*.75),panels=Math.max(1,Math.ceil(kwp0/pk));
+  const kva=invN*is.P/1000,kwp0=kwh/(S.sol.sun*.75),panE=Math.max(1,Math.ceil(kwp0/pk)),panM=minString(inv[0]),panels=Math.max(panE,panM),use=S.items.filter(i=>i.t==='pv').length||panels;
   const modk=bt.V*bt.Ah/1000,batt=Math.max(2.5,kwh*S.sol.bk/24/(bt.DoD/100)),strings=Math.max(1,Math.ceil(batt/(modk*series))),mods=strings*series,cap=mods*modk;
   const Ibat=need/.92/is.Vbat;if(Ibat>bt.Imax*strings*1.05)warn.push(`At the peak backup load the battery current is ${Math.round(Ibat)} A, more than ${strings} string${strings>1?'s':''} of ${S.sol.bat} can give (${bt.Imax*strings} A). Add a battery string.`);
-  if(panels*pvS.Pmax>is.PVmax*invN)warn.push(`${panels} panels is more than the inverter's ${fmt(is.PVmax*invN)} W solar input`);
+  if(use*pvS.Pmax>is.PVmax*invN)warn.push(`${use} panels is more than the inverter's ${fmt(is.PVmax*invN)} W solar input`);
   const p=S.sol.price,src=prSrc,lines=[
-    [`${nzName(S.sol.pv)} · ${S.sol.pv}`,panels,labPr(S.sol.pv)||Math.round(p.panel*pk/.55),src(S.sol.pv)],
+    [`${nzName(S.sol.pv)} · ${S.sol.pv}`,use,labPr(S.sol.pv)||Math.round(p.panel*pk/.55),src(S.sol.pv)],
     [`${nzName(inv[0])} · ${inv[0]}`,invN,labPr(inv[0])||Math.round(p.inv*is.P/1000),src(inv[0])],
     [`${nzName(S.sol.bat)} · ${S.sol.bat}`,mods,labPr(S.sol.bat)||Math.round(p.bat*modk/5.12),src(S.sol.bat)],
     ['Mounting, cables, breakers, surge protection',1,p.bos,'Solar tab'],['Installation labour',1,p.lab,'Solar tab']];
-  return{peak,kwh,kva,panels,kwp:panels*pk,pk,batt,mods,series,strings,modk,cap,inv:inv[0],invN,Vbat:is.Vbat,lines,warn,total:lines.reduce((s,l)=>s+l[1]*l[2],0)};
+  return{peak,kwh,kva,panels,panE,panM,use,kwp:use*pk,pk,batt,mods,series,strings,modk,cap,inv:inv[0],invN,Vbat:is.Vbat,lines,warn,total:lines.reduce((s,l)=>s+l[1]*l[2],0)};
 }
 function drawSolar(){
   const opt=(k,v,auto)=>(auto?`<option value="">Auto: smallest that fits</option>`:'')+NZP.filter(p=>p[1]===k&&(k!=='inv'||S.supply==='3ph'||!/3P$/.test(p[0]))).map(p=>`<option value="${p[0]}" ${p[0]===v?'selected':''}>${p[0]} · ${esc(nzName(p[0]))}</option>`).join('');
@@ -1653,7 +1807,7 @@ function dayModel(){
 }
 function solOut(){
   const c=solCalc();
-  $('#sFigs').innerHTML=[[`${(c.peak/1000).toFixed(2)} kW`,'peak backup load'],[`${c.kwh.toFixed(1)} kWh`,'energy a day'],[`${c.invN>1?c.invN+' × ':''}${c.inv}`,`${c.kva} kW hybrid inverter, ${c.Vbat} V`],[`${c.panels} × ${S.sol.pv}`,`${c.kwp.toFixed(2)} kWp of ${c.pk*1000} W panels`],[`${c.mods} × ${S.sol.bat}`,`${c.cap.toFixed(1)} kWh battery${c.series>1?`, ${c.strings} string${c.strings>1?'s':''} of ${c.series}`:''}; ${c.batt.toFixed(1)} kWh needed`],[`K ${fmt(c.total)}`,'estimated total']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('#sFigs').innerHTML=[[`${(c.peak/1000).toFixed(2)} kW`,'peak backup load'],[`${c.kwh.toFixed(1)} kWh`,'energy a day'],[`${c.invN>1?c.invN+' × ':''}${c.inv}`,`${c.kva} kW hybrid inverter, ${c.Vbat} V`],[`${c.panels} × ${S.sol.pv}`,`needed: ${(c.panels*c.pk).toFixed(1)} kWp of ${c.pk*1000} W panels${c.panM>c.panE?`. The loads alone need ${c.panE}, but the inverter wakes up only from ${c.panM} in one string`:''}`],[c.use,`panels on your plan (${c.kwp.toFixed(1)} kWp)${c.use<c.panels?': <b class="bad">too few</b>':''}`],[`${c.mods} × ${S.sol.bat}`,`${c.cap.toFixed(1)} kWh battery${c.series>1?`, ${c.strings} string${c.strings>1?'s':''} of ${c.series}`:''}; ${c.batt.toFixed(1)} kWh needed`],[`K ${fmt(c.total)}`,'estimated total']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
   {const a=solCalc(1),heavy=solRows().filter(r=>!r.on&&r.q>0);$('#sCmp').innerHTML=heavy.length?`<p class="note" style="margin:8px 0">Essential loads only: <b>K ${fmt(c.total)}</b> (${c.kva} kW inverter, ${c.cap.toFixed(1)} kWh battery). Putting ${heavy.map(r=>r.n.toLowerCase()).join(', ')} on the backup too would need about a ${a.kva} kW inverter and ${a.cap.toFixed(1)} kWh battery: <b>K ${fmt(a.total)}</b>, ${(a.total/c.total).toFixed(1)}× the cost.</p>`:`<p class="note" style="margin:8px 0">Whole house on backup: every load in the table is on the backup board.</p>`}
   if(c.warn.length)$('#sFigs').insertAdjacentHTML('beforeend',`<p class="bad" style="grid-column:1/-1;margin:0">${c.warn.map(esc).join('<br>')}</p>`);
   try{dayModel()}catch(e){}
@@ -1729,14 +1883,14 @@ function drawSheet(){
   $('#shT').textContent=`Electrical layout: ${beds?beds+'-bedroom house':'house'}`;
   $('#date').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   $('#figs').innerHTML=[[`${S.items.filter(i=>T[i.t].c).length}`,'points on '+cs.length+' circuits'],[(cs.reduce((s,c)=>s+c.w,0)/1000).toFixed(1)+' kW','connected load'],[(d.md/1000).toFixed(1)+' kW','est. max demand, '+d.a.toFixed(0)+' A'],[d.main+' A','main switch'],[kwp.toFixed(1)+' kWp','solar, about '+(kwp*S.sol.sun*.75).toFixed(0)+' kWh a day']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
-  const pmS=phaseMap(cs).m,th3=S.supply==='3ph';$('#sched').innerHTML='<thead><tr><th>Circuit</th>'+(th3?'<th>Phase</th>':'')+'<th>Serves</th>'+(hasT('inv')?'<th>Board</th>':'')+'<th>Points</th><th>Load</th><th>Current</th><th>MCB</th><th>Cable</th></tr></thead><tbody>'+cs.map(c=>`<tr><td><b style="color:${c.col}">${c.id}</b></td>${th3?`<td>${pmS[c.id]}</td>`:''}<td>${esc(c.desc)}</td>${hasT('inv')?`<td><button class="noprint bdB ${essential(c.id)?'bk':'zo'}" data-ess="${c.id}" title="Tap to move to the other board">${essential(c.id)?'Backup':'ZESCO only'}</button><span class="printonly">${essential(c.id)?'Backup':'ZESCO only'}</span></td>`:''}<td>${c.items.length}</td><td>${c.w} W</td><td>${c.a.toFixed(1)} A</td><td>${c.mcb} A</td><td>${c.cab}</td></tr>`).join('')+`<tr><td><b>Main</b></td>${th3?'<td>L1–L3</td>':''}<td>Incomer, ${th3?'4-pole, three-phase':'double-pole'} with RCD protection</td>${hasT('inv')?'<td></td>':''}<td></td><td>${Math.round(d.md)} W est.</td><td>${d.a.toFixed(1)} A</td><td>${d.main} A</td><td>${feed(d).sz} mm² tails</td></tr><tr><td><b>RCD</b></td>${th3?'<td></td>':''}<td>Earth leakage unit, trips at 30 mA</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td>${feed(d).rcd} A</td><td></td></tr><tr><td><b>SPD</b></td>${th3?'<td></td>':''}<td>Surge arrester, type 2</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>10 mm² to earth bar</td></tr><tr><td><b>Earth</b></td>${th3?'<td></td>':''}<td>Earth rod and main earth bar</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>16 mm² green/yellow</td></tr></tbody>`;
+  const pmS=phaseMap(cs).m,th3=S.supply==='3ph';$('#sched').innerHTML='<thead><tr><th>Circuit</th>'+(th3?'<th>Phase</th>':'')+'<th>Serves</th>'+(hasT('inv')?'<th>Board</th>':'')+'<th>Points</th><th>Load</th><th>Design current</th><th>MCB</th><th>Cable</th></tr></thead><tbody>'+cs.map(c=>`<tr><td><b style="color:${c.col}">${c.id}</b></td>${th3?`<td>${pmS[c.id]}</td>`:''}<td>${esc(c.desc)}</td>${hasT('inv')?`<td><button class="noprint bdB ${essential(c.id)?'bk':'zo'}" data-ess="${c.id}" title="Tap to move to the other board">${essential(c.id)?'Backup':'ZESCO only'}</button><span class="printonly">${essential(c.id)?'Backup':'ZESCO only'}</span></td>`:''}<td>${c.items.length}</td><td>${c.w} W</td><td>${c.a.toFixed(1)} A</td><td>${c.mcb} A</td><td>${c.cab}</td></tr>`).join('')+`<tr><td><b>Main</b></td>${th3?'<td>L1–L3</td>':''}<td>Incomer, ${th3?'4-pole, three-phase':'double-pole'} with RCD protection</td>${hasT('inv')?'<td></td>':''}<td></td><td>${Math.round(d.md)} W est.</td><td>${d.a.toFixed(1)} A</td><td>${d.main} A</td><td>${feed(d).sz} mm² tails</td></tr><tr><td><b>RCD</b></td>${th3?'<td></td>':''}<td>Earth leakage unit, trips at 30 mA</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td>${feed(d).rcd} A</td><td></td></tr><tr><td><b>SPD</b></td>${th3?'<td></td>':''}<td>Surge arrester, type 2</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>10 mm² to earth bar</td></tr><tr><td><b>Earth</b></td>${th3?'<td></td>':''}<td>Earth rod and main earth bar</td>${hasT('inv')?'<td></td>':''}<td></td><td></td><td></td><td></td><td>16 mm² green/yellow</td></tr></tbody>`;
   $('#boardSum').innerHTML=hasT('inv')?(()=>{const b=boards(cs),W=a=>a.reduce((t,c)=>t+c.w*CT[c.c].div,0),sc=solCalc(),bkW=W(b.bk);
     return `<div class="figs"><div><b>${b.bk.map(c=>c.id).join(', ')||'none'}</b><span>Backup board, fed by the inverter: about ${(bkW/1000).toFixed(1)} kW demand</span></div><div><b>${b.z.map(c=>c.id).join(', ')||'none'}</b><span>ZESCO-only board: ${b.z.length?'off during load-shedding':'whole house on backup'}</span></div></div>`+
     (bkW>sc.kva*1000?`<p class="bad" style="margin:6px 0 0">The backup board can draw about ${(bkW/1000).toFixed(1)} kW, more than the ${sc.kva} kW inverter. Move heavy circuits (geyser, stove, aircons, pump) to the ZESCO-only board, or choose a bigger inverter on the Solar tab.</p>`:'')+
     `<p class="note" style="margin:6px 0 0">Tap a circuit's Board button to move it. Most Zambian homes keep the stove and geyser on ZESCO only, which keeps the inverter and battery small and affordable.</p>`})():'<p class="note">No inverter on this plan, so every circuit is on ZESCO.</p>';
   {const iss=checks();$('#chk').innerHTML=iss.length?'<table class="stack"><thead><tr><th>Level</th><th>Problem</th></tr></thead><tbody>'+iss.map(q=>`<tr><td class="${q.lv}">${q.lv==='bad'?'Error':'Check'}</td><td>${esc(q.m)}</td></tr>`).join('')+'</tbody></table>':'<p class="ok">Every point passes the placement check.</p>'}
   const ar=acRuns();
-  $('#acTab').innerHTML=ar.length?'<thead><tr><th>Unit</th><th>Room</th><th>Room needs</th><th>Pipe run</th><th>Copper pipe</th><th>Also</th><th>Check</th></tr></thead><tbody>'+ar.map((a,i)=>`<tr><td>AC${i+1}</td><td>${esc(a.room)} (${a.area.toFixed(1)} m²)</td><td>${fmt(a.btu)} BTU${a.btu>12000?' <span class="warn">bigger than 12k unit</span>':''}</td><td>${a.len??'–'} m</td><td>${a.btu>12000?'¼″ + ½″':'¼″ + ⅜″'}, insulated</td><td>Drain pipe, 4-core interconnect cable, wall bracket</td><td class="${a.st[0]}">${a.st[1]}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>No aircons on this plan.</td></tr></tbody>';
+  $('#acTab').innerHTML=ar.length?'<thead><tr><th>Unit</th><th>Room</th><th>Room needs</th><th>Unit chosen</th><th>Pipe run</th><th>Copper pipe</th><th>Also</th><th>Check</th></tr></thead><tbody>'+ar.map((a,i)=>`<tr><td>AC${i+1}</td><td>${esc(a.room)} (${a.area.toFixed(1)} m²)</td><td>${fmt(a.btu)} BTU${a.two?', two units':''}</td><td>${fmt(a.size)} BTU${a.small?' <span class="warn">too small</span>':''}</td><td>${a.len??'–'} m</td><td>${a.pipe}, insulated</td><td>Drain pipe, 4-core interconnect cable, wall bracket</td><td class="${a.st[0]}">${a.st[1]}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>No aircons on this plan.</td></tr></tbody>';
   {const t=S.items.find(i=>i.t==='tank'),bo=S.items.find(i=>i.t==='bore'),pc=S.items.find(i=>i.t==='photo'),ol=S.items.filter(i=>i.t==='light'&&roomAt(i.x,i.y)==='Outside').length,L=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
     const rows=[];
     if(bo)rows.push(['Borehole pump','1.1 kW submersible, own 16 A breaker, armoured cable buried at least 0.5 m, with a pump control box and dry-run protection']);
@@ -1750,12 +1904,12 @@ function drawSheet(){
     if(ol)rows.push(['Outside lights',pc?`${ol} lights on a photocell: on at dusk, off at dawn, with the switch as a manual override`:`${ol} lights on a switch (no photocell)`]);
     $('#watSum').innerHTML=rows.length?'<table class="stack"><thead><tr><th>Part</th><th>Details</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</tbody></table>':'<p class="note">No water system or outside lights on this plan.</p>'}
   const sc=solCalc();
-  $('#solSum').innerHTML=`<p style="margin:0">${sc.invN>1?sc.invN+' × ':''}${sc.inv} hybrid inverter (${sc.kva} kW), ${sc.panels} × ${sc.pk*1000} W panels ${S.sol.pv} (${sc.kwp.toFixed(2)} kWp), ${sc.mods} × ${S.sol.bat} battery (${sc.cap.toFixed(1)} kWh). Covers ${(sc.peak/1000).toFixed(2)} kW of essential loads using ${sc.kwh.toFixed(1)} kWh a day. Estimated K ${fmt(sc.total)} at the prices on the Solar tab.</p>`;
-  $('#leg').innerHTML=Object.entries(T).map(([t,v])=>`<span><svg width="34" height="${t==='pv'?40:28}" viewBox="${t==='pv'?'-30 -60 60 120':t==='tank'?'-38 -38 76 76':t==='bore'?'-20 -18 40 50':'-28 -18 56 36'}">${sym({t,x:0,y:0},0,0)}</svg>${v.n}</span>`).join('')+(S.cab==='cir'?Object.values(CT).map(c=>`<span><svg width="28" height="10"><path d="M0 5h28" stroke="${c.col}" stroke-width="3"/></svg>${c.n} cable</span>`).join(''):`<span><svg width="28" height="10"><path d="M0 5h28" stroke="${CC[S.cc].L}" stroke-width="3"/></svg>Live</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="${CC[S.cc].N}" stroke-width="3"/></svg>Neutral</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="#2da44e" stroke-width="3"/><path d="M0 5h28" stroke="#ffd33d" stroke-width="3" stroke-dasharray="5 5"/></svg>Earth (green/yellow)</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="${CC[S.cc].N}" stroke-width="3"/><path d="M0 5h28" stroke="${CC[S.cc].L}" stroke-width="3" stroke-dasharray="3 9"/></svg>Switch wire, sleeved as live</span><span><svg width="28" height="12"><path d="M0 3h28" stroke="${CC[S.cc].S[0]}" stroke-width="2.5"/><path d="M0 9h28" stroke="${CC[S.cc].S[1]}" stroke-width="2.5"/></svg>Strappers (2-way switching)</span><span><svg width="28" height="12"><path d="M0 3h28" stroke="#d1242f" stroke-width="2.5"/><path d="M0 9h28" stroke="#111" stroke-width="2.5"/></svg>Solar DC + and −</span>`)+`<span><svg width="28" height="10"><path d="M0 5h28" stroke="#0a8f8f" stroke-width="5" opacity=".6"/></svg>Aircon pipe run</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="#00a3d9" stroke-width="5" opacity=".6"/></svg>Water pipe</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="#6e40c9" stroke-width="2" stroke-dasharray="5 4"/></svg>Photocell control</span>`;
+  $('#solSum').innerHTML=`<p style="margin:0">${sc.invN>1?sc.invN+' × ':''}${sc.inv} hybrid inverter (${sc.kva} kW), ${sc.use} × ${sc.pk*1000} W panels ${S.sol.pv} (${(sc.use*sc.pk).toFixed(1)} kWp), ${sc.mods} × ${S.sol.bat} battery (${sc.cap.toFixed(1)} kWh). Covers ${(sc.peak/1000).toFixed(2)} kW of essential loads using ${sc.kwh.toFixed(1)} kWh a day. Estimated K ${fmt(sc.total)} at the prices on the Solar tab.</p>`+(sc.use<sc.panels?`<p class="bad" style="margin:6px 0 0">The plan has ${sc.use} panels, and at least ${sc.panels} are needed${sc.panels===sc.panM&&sc.panM>sc.panE?' to give the inverter enough voltage':' for these loads'}.</p>`:sc.use>sc.panels?`<p class="note" style="margin:6px 0 0">These loads need at least ${sc.panels} panels. The ${sc.use} on the plan charge the battery faster and cover cloudy days.</p>`:'');
+  $('#leg').innerHTML=Object.entries(T).filter(([t])=>hasT(t)).map(([t,v])=>`<span><svg width="34" height="${t==='pv'?40:28}" viewBox="${t==='pv'?'-30 -60 60 120':t==='tank'?'-38 -38 76 76':t==='bore'?'-20 -18 40 50':'-28 -18 56 36'}">${sym({t,x:0,y:0},0,0)}</svg>${v.n}</span>`).join('')+(S.cab==='cir'?Object.values(CT).map(c=>`<span><svg width="28" height="10"><path d="M0 5h28" stroke="${c.col}" stroke-width="3"/></svg>${c.n} cable</span>`).join(''):`<span><svg width="28" height="10"><path d="M0 5h28" stroke="${CC[S.cc].L}" stroke-width="3"/></svg>Live</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="${CC[S.cc].N}" stroke-width="3"/></svg>Neutral</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="#2da44e" stroke-width="3"/><path d="M0 5h28" stroke="#ffd33d" stroke-width="3" stroke-dasharray="5 5"/></svg>Earth (green/yellow)</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="${CC[S.cc].N}" stroke-width="3"/><path d="M0 5h28" stroke="${CC[S.cc].L}" stroke-width="3" stroke-dasharray="3 9"/></svg>Switch wire, sleeved as live</span><span><svg width="28" height="12"><path d="M0 3h28" stroke="${CC[S.cc].S[0]}" stroke-width="2.5"/><path d="M0 9h28" stroke="${CC[S.cc].S[1]}" stroke-width="2.5"/></svg>Strappers (2-way switching)</span><span><svg width="28" height="12"><path d="M0 3h28" stroke="#d1242f" stroke-width="2.5"/><path d="M0 9h28" stroke="#111" stroke-width="2.5"/></svg>Solar DC + and −</span>`)+`<span><svg width="28" height="10"><path d="M0 5h28" stroke="#0a8f8f" stroke-width="5" opacity=".6"/></svg>Aircon pipe run</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="#00a3d9" stroke-width="5" opacity=".6"/></svg>Water pipe</span><span><svg width="28" height="10"><path d="M0 5h28" stroke="#6e40c9" stroke-width="2" stroke-dasharray="5 4"/></svg>Photocell control</span>`;
 }
 
 // ---------- 3D ----------
-let R3=null,PV=null;
+let R3=null,PV=null,V3=null; // V3: a picture for the client is being taken
 function attach3(box){if(R3.ren.domElement.parentNode!==box){box.innerHTML='';box.appendChild(R3.ren.domElement)}R3.box=box;R3.rs()}
 function cutPts(pts,fr){let L=0;for(let i=1;i<pts.length;i++)L+=pts[i].distanceTo(pts[i-1]);let rem=L*fr;const o=[pts[0]];for(let i=1;i<pts.length;i++){const d=pts[i].distanceTo(pts[i-1]);if(d>=rem){o.push(pts[i-1].clone().lerp(pts[i],d?rem/d:0));break}o.push(pts[i]);rem-=d}return o}
 const portrait=()=>{const b=$('#c3');return b.clientWidth<b.clientHeight};
@@ -1791,7 +1945,9 @@ const M=(c,o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:c,ro
 const TXC={};
 function canvasTex(k){const ck=k==='pv'?'pv:'+S.sol.pv:k;if(TXC[ck])return TXC[ck];const c=document.createElement('canvas'),W=256;c.width=W;c.height=k==='pv'?512:W;const x=c.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a);
   const noise=(base,n,amp)=>{x.fillStyle=base;x.fillRect(0,0,c.width,c.height);for(let i=0;i<n;i++){x.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${rnd(0,amp)})`;x.fillRect(rnd(0,W),rnd(0,c.height),rnd(1,3),rnd(1,3))}};
-  if(k==='grass'){noise('#6f9a4a',9000,.12);for(let i=0;i<1500;i++){x.strokeStyle=`rgba(${rnd(60,120)|0},${rnd(130,175)|0},${rnd(40,70)|0},.6)`;const a=rnd(0,W),b=rnd(0,W);x.beginPath();x.moveTo(a,b);x.lineTo(a+rnd(-2,2),b-rnd(3,7));x.stroke()}}
+  if(k.includes(':'))finTex(k,x,W);else if(k==='thatch')thatchTex(x,W);
+  else if(k==='tileG'){noise('#A9B0B6',5000,.06);x.strokeStyle='rgba(80,86,92,.6)';x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*W/4,0);x.lineTo(i*W/4,W);x.moveTo(0,i*W/4);x.lineTo(W,i*W/4);x.stroke()}}
+  else if(k==='grass'){noise('#6f9a4a',9000,.12);for(let i=0;i<1500;i++){x.strokeStyle=`rgba(${rnd(60,120)|0},${rnd(130,175)|0},${rnd(40,70)|0},.6)`;const a=rnd(0,W),b=rnd(0,W);x.beginPath();x.moveTo(a,b);x.lineTo(a+rnd(-2,2),b-rnd(3,7));x.stroke()}}
   else if(k==='tileL'||k==='tileS'){noise(k==='tileL'?'#e7e1d6':'#dfe6ea',4000,.05);x.strokeStyle='rgba(120,110,100,.55)';x.lineWidth=2;const n=k==='tileL'?4:8;for(let i=0;i<=n;i++){x.beginPath();x.moveTo(i*W/n,0);x.lineTo(i*W/n,W);x.moveTo(0,i*W/n);x.lineTo(W,i*W/n);x.stroke()}}
   else if(k==='wood'){for(let i=0;i<8;i++){x.fillStyle=`hsl(${rnd(26,32)},${rnd(38,48)}%,${rnd(36,46)}%)`;x.fillRect(i*32,0,32,W);for(let j=0;j<40;j++){x.strokeStyle='rgba(60,30,10,.18)';x.beginPath();const y=rnd(0,W);x.moveTo(i*32+1,y);x.bezierCurveTo(i*32+10,y+rnd(-4,4),i*32+22,y+rnd(-4,4),i*32+31,y);x.stroke()}x.fillStyle='rgba(40,20,5,.5)';x.fillRect(i*32,0,1.5,W);x.fillRect(i*32,rnd(0,W),32,1.5)}}
   else if(k==='brick'){x.fillStyle='#b9b2a3';x.fillRect(0,0,W,W);for(let r=0;r<12;r++)for(let i=-1;i<5;i++){x.fillStyle=`hsl(${rnd(12,20)},${rnd(45,58)}%,${rnd(32,42)}%)`;x.fillRect(i*64+(r%2?32:0)+2,r*21.3+2,60,17.3)}}
@@ -1845,11 +2001,13 @@ function shell(H,roofOn){
   if(has0)plane(b.w+1.2,b.h+1.2,TM('concrete',(b.w+1.2)/3,(b.h+1.2)/3),cx,-.012,cz);
   const fd=extDoors().sort((p,q)=>q.oz-p.oz)[0],gx=P.gx+P.gw/2,gz=P.y+P.h;
   if(fd){const pz=Math.min(fd.oz,gz),pv=(w,d,x,z)=>{if(w>.01&&d>.01)plane(w,d,TM('paving',w/1.2,d/1.2),x,-.008,z)};pv(1.4,Math.abs(gz-pz),gx,(gz+pz)/2);pv(Math.abs(gx-fd.ox)+1.4,1.4,(gx+fd.ox)/2,pz)}
-  S.house.forEach(r=>{const tx=has(r,'bed')?'wood':has(r,'bath','suite','shower','toilet','wc','kitchen')?'tileS':'tileL',sz=tx==='tileL'?2.4:1.2;plane(r.w,r.h,TM(tx,r.w/sz,r.h/sz,{roughness:tx==='wood'?.55:.3}),r.x+r.w/2,.005,r.y+r.h/2)});
-  const wm=M(0xf1ebde,{roughness:.95}),fr=M(0x2f3439,{roughness:.4,metalness:.5}),gl=M(0x9fc3d9,{transparent:true,opacity:.32,roughness:.05,metalness:.3});
+  S.house.forEach(r=>{const tx=has(r,'bed')?'wood':has(r,'bath','suite','shower','toilet','wc','kitchen')?'tileS':fin('floor'),sz=tx==='tileL'||tx==='tileG'?2.4:1.2;plane(r.w,r.h,TM(tx,r.w/sz,r.h/sz,{roughness:tx==='wood'?.55:.3}),r.x+r.w/2,.005,r.y+r.h/2)});
+  const wo=M(hexN(fin('wall')),{roughness:.95}),wi=M(hexN(fin('inw')),{roughness:.95}),wm=wi,nt=R3.nt,fr=M(0x2f3439,{roughness:.4,metalness:.5}),gl=nt?M(0xffe2b0,{transparent:true,opacity:.8,roughness:.4,emissive:0xffc872,emissiveIntensity:.95}):M(0x9fc3d9,{transparent:true,opacity:.32,roughness:.05,metalness:.3});
+  // the outside face of a wall has the outside colour, all other faces the inside colour
+  const wmAt=(o,at,m)=>{const a=o==='h'?roomAt(m,at-.3):roomAt(at-.3,m),b2=o==='h'?roomAt(m,at+.3):roomAt(at+.3,m),A=a==='Outside',B=b2==='Outside';if(!A&&!B)return wi;const f=[wi,wi,H>2?wi:wo,wi,wi,wi];if(o==='h'){f[0]=f[1]=wo;if(B)f[4]=wo;if(A)f[5]=wo}else{f[4]=f[5]=wo;if(B)f[0]=wo;if(A)f[1]=wo}return f};
   const hd=[],vd=[];S.house.forEach(r=>r.d.forEach(d=>{const q=doorSeg(r,d);(q.o==='h'?hd:vd).push(q)}));
   const isExt=(o,at,m)=>o==='h'?roomAt(m,at-.3)==='Outside'||roomAt(m,at+.3)==='Outside':roomAt(at-.3,m)==='Outside'||roomAt(at+.3,m)==='Outside';
-  const piece=(o,at,a,c,y0,y1,mat)=>{if(c-a<.005||y1-y0<.005)return;o==='h'?bx(c-a,y1-y0,tk,mat||wm,(a+c)/2,(y0+y1)/2,at):bx(tk,y1-y0,c-a,mat||wm,at,(y0+y1)/2,(a+c)/2)};
+  const piece=(o,at,a,c,y0,y1,mat)=>{if(c-a<.005||y1-y0<.005)return;o==='h'?bx(c-a,y1-y0,tk,mat||wmAt(o,at,(a+c)/2),(a+c)/2,(y0+y1)/2,at):bx(tk,y1-y0,c-a,mat||wmAt(o,at,(a+c)/2),at,(y0+y1)/2,(a+c)/2)};
   const done=new Set();
   const line=(o,at,a1,a2)=>{const key=o+at.toFixed(2)+':'+a1.toFixed(2)+':'+a2.toFixed(2);if(done.has(key))return;done.add(key);
     const gaps=(o==='h'?hd:vd).filter(q=>Math.abs(q.at-at)<.05).map(q=>[q.a,q.b]);
@@ -1864,63 +2022,218 @@ function shell(H,roofOn){
   if(H>2){const dw=TM('wood',.6,1.6,{roughness:.5}),dext=M(0x5a3a22,{roughness:.45});
     S.house.forEach(r=>r.d.forEach(d=>{if(d.w>1.5)return;const q=doorSeg(r,d),ext=extDoors().some(e=>e.g.o===q.o&&Math.abs(e.g.at-q.at)<.01&&Math.abs(e.g.a-q.a)<.01),lw=d.w-.06,pv=new THREE.Group(),leaf=new THREE.Mesh(new THREE.BoxGeometry(lw,2.04,.045),ext?dext:dw);
       leaf.position.set(lw/2+.01,1.02,0);leaf.castShadow=leaf.receiveShadow=true;pv.add(leaf);const hd2=new THREE.Mesh(new THREE.BoxGeometry(.12,.03,.09),M(0xc9ced4,{metalness:.8,roughness:.3}));hd2.position.set(lw-.08,1.0,0);pv.add(hd2);
-      const deg=Math.PI/180,th={N:-70,S:70,W:-20,E:-160}[d.s]*deg;if(q.o==='h')pv.position.set(q.a+.03,0,q.at);else pv.position.set(q.at,0,q.a+.03);pv.rotation.y=th;g.add(pv)}))}
+      const deg=Math.PI/180,th={N:-70,S:70,W:-20,E:-160}[d.s]*deg;if(q.o==='h')pv.position.set(q.a+.03,0,q.at);else pv.position.set(q.at,0,q.a+.03);pv.rotation.y=V3&&(V3.in||S.roof)?(q.o==='h'?0:-Math.PI/2):th;g.add(pv)}))}
   if(walk){const c=new THREE.Mesh(new THREE.PlaneGeometry(b.w,b.h),M(0xfbfaf6,{roughness:1,emissive:0x5a5852}));c.rotation.x=Math.PI/2;c.position.set(cx,H,cz);g.add(c)}
   else if(roofOn)bx(b.w,.03,b.h,M(0xf7f5f0,{transparent:true,opacity:.45}),cx,H+.02,cz);
   let RF=null;
   if(has0){const ax=b.w>=b.h?'x':'z',half=(ax==='x'?b.h:b.w)/2+.5,pitch=17*Math.PI/180,rise=half*Math.tan(pitch),sl=half/Math.cos(pitch);
     RF={ax,cx,cz,pitch,y:(x,z)=>H+(half-Math.abs(ax==='x'?z-cz:x-cx))*Math.tan(pitch),rot:(x,z)=>ax==='x'?{x:z<cz?-pitch:pitch,z:0}:{x:0,z:x<cx?pitch:-pitch}};
-    if(roofOn&&!walk){const op=PV?{transparent:true,opacity:.3}:{},rm=TM('ibr',(ax==='x'?b.w+1:b.h+1)/1.2,sl/1.2,{roughness:.45,metalness:.55,...op}),L=ax==='x'?b.w+1:b.h+1;
+    if(roofOn&&!walk){const op=PV?{transparent:true,opacity:.3}:{},rm=TM(fin('rk')+':'+fin('roof'),(ax==='x'?b.w+1:b.h+1)/(fin('rk')==='tile'?2:1.2),sl/(fin('rk')==='tile'?2:1.2),{roughness:fin('rk')==='tile'?.85:.5,metalness:fin('rk')==='tile'?0:.35,...op}),L=ax==='x'?b.w+1:b.h+1;
       [-1,1].forEach(sd=>{const m=new THREE.Mesh(new THREE.BoxGeometry(ax==='x'?L:sl,.05,ax==='x'?sl:L),rm);if(ax==='x'){m.position.set(cx,H+rise/2,cz+sd*half/2);m.rotation.x=sd<0?-pitch:pitch}else{m.position.set(cx+sd*half/2,H+rise/2,cz);m.rotation.z=sd<0?pitch:-pitch}m.castShadow=!PV;m.receiveShadow=true;g.add(m)});
-      const gm=new THREE.MeshStandardMaterial({color:0xf1ebde,side:THREE.DoubleSide,roughness:.95,...op});gm.color.convertSRGBToLinear();
+      const gm=new THREE.MeshStandardMaterial({color:hexN(fin('wall')),side:THREE.DoubleSide,roughness:.95,...op});gm.color.convertSRGBToLinear();
       (ax==='x'?[b.x,b.x+b.w]:[b.y,b.y+b.h]).forEach(e=>{const geo=new THREE.BufferGeometry(),v=ax==='x'?[e,H,cz-half+.5,e,H,cz+half-.5,e,H+rise-.5*Math.tan(pitch),cz]:[cx-half+.5,H,e,cx+half-.5,H,e,cx,H+rise-.5*Math.tan(pitch),e];geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();const t=new THREE.Mesh(geo,gm);t.castShadow=!PV;g.add(t)});
       ax==='x'?bx(L,.08,.22,M(0x3a4047,{metalness:.5,roughness:.4,...op}),cx,H+rise+.02,cz):bx(.22,.08,L,M(0x3a4047,{metalness:.5,roughness:.4,...op}),cx,H+rise+.02,cz)}}
-  const br=(o,at,a1,a2,gaps)=>segs(a1,a2,gaps).forEach(([a,c])=>{const L=c-a;o==='h'?bx(L,1.8,.23,TM('brick',L,1.8),(a+c)/2,.9,at):bx(.23,1.8,L,TM('brick',L,1.8),at,.9,(a+c)/2);o==='h'?bx(L+.04,.06,.3,M(0x9d988f),(a+c)/2,1.83,at):bx(.3,.06,L+.04,M(0x9d988f),at,1.83,(a+c)/2)});
+  const fk=fin('fence')==='brick'?'brick':'plas:'+fin('wall');
+  const br=(o,at,a1,a2,gaps)=>segs(a1,a2,gaps).forEach(([a,c])=>{const L=c-a;o==='h'?bx(L,1.8,.23,TM(fk,L,1.8),(a+c)/2,.9,at):bx(.23,1.8,L,TM(fk,L,1.8),at,.9,(a+c)/2);o==='h'?bx(L+.04,.06,.3,M(0x9d988f),(a+c)/2,1.83,at):bx(.3,.06,L+.04,M(0x9d988f),at,1.83,(a+c)/2)});
   br('h',P.y,P.x,P.x+P.w,[]);br('h',P.y+P.h,P.x,P.x+P.w,[[P.gx,P.gx+P.gw]]);br('v',P.x,P.y,P.y+P.h,[]);br('v',P.x+P.w,P.y,P.y+P.h,[]);
-  [P.gx,P.gx+P.gw].forEach(x=>bx(.42,2.1,.42,TM('brick',.42,2.1),x,1.05,P.y+P.h));
+  [P.gx,P.gx+P.gw].forEach(x=>bx(.42,2.1,.42,TM(fk,.42,2.1),x,1.05,P.y+P.h));
   {const gm=S.items.find(i=>i.t==='gmot'),open=S.sim&&gm&&S.on[gm.id]&&live(gm,circOf(circuits())[gm.id])>0,lw=P.gw/2-.22,gt=new THREE.MeshStandardMaterial({map:canvasTex('gate'),transparent:true,alphaTest:.5,side:THREE.DoubleSide,metalness:.6,roughness:.4});
     [0,1].forEach(k=>{const pv=new THREE.Group(),m=new THREE.Mesh(new THREE.PlaneGeometry(lw,1.7),gt);m.position.set(k?-lw/2:lw/2,0,0);m.castShadow=true;pv.add(m);pv.position.set(k?P.gx+P.gw-.21:P.gx+.21,.95,P.y+P.h);pv.rotation.y=open?(k?-1:1)*1.35:0;g.add(pv)})}
   if(S.items.some(i=>i.t==='efence')){const wm2=M(0xb8bec5,{metalness:.8,roughness:.3}),post=M(0x2d3238),q=.05,sides=[['h',P.y+q,P.x,P.x+P.w,[]],['h',P.y+P.h-q,P.x,P.x+P.w,[[P.gx,P.gx+P.gw]]],['v',P.x+q,P.y,P.y+P.h,[]],['v',P.x+P.w-q,P.y,P.y+P.h,[]]];
     sides.forEach(([o,at,a1,a2,gp])=>segs(a1,a2,gp).forEach(([a,c])=>{for(let k=0;k<6;k++){const y=1.93+k*.09;o==='h'?bx(c-a,.006,.006,wm2,(a+c)/2,y,at):bx(.006,.006,c-a,wm2,at,y,(a+c)/2)}for(let v=a;v<=c+.01;v+=3){o==='h'?bx(.03,.55,.03,post,Math.min(v,c),2.1,at):bx(.03,.55,.03,post,at,2.1,Math.min(v,c))}}))}
-  [[P.x+1.4,P.y+1.4],[P.x+P.w-1.4,P.y+1.4],[P.x+1.4,P.y+P.h-1.4],[P.x+P.w-1.4,P.y+P.h-1.4]].forEach(([x,z],i)=>{if(S.items.some(it=>Math.hypot(it.x-x,it.y-z)<2.3)||distRect({x,y:z},b)<1.2||Math.abs(x-gx)<2.5&&z>P.y+P.h-3)return;
+  [[P.x+1.4,P.y+1.4],[P.x+P.w-1.4,P.y+1.4],[P.x+1.4,P.y+P.h-1.4],[P.x+P.w-1.4,P.y+P.h-1.4]].forEach(([x,z],i)=>{if(S.furni.some(f=>f.t==='tree'||f.t==='palm')||S.items.some(it=>Math.hypot(it.x-x,it.y-z)<2.3)||distRect({x,y:z},b)<1.2||Math.abs(x-gx)<2.5&&z>P.y+P.h-3)return;
     const tr=new THREE.Mesh(new THREE.CylinderGeometry(.1,.15,2.2,8),M(0x6b4a2f));tr.position.set(x,1.1,z);tr.castShadow=true;g.add(tr);
     [[0,2.9,0,1.2],[.5,2.5,.3,.8],[-.4,2.6,-.3,.85]].forEach(([dx,y,dz,rr])=>{const c=new THREE.Mesh(new THREE.IcosahedronGeometry(rr,1),M(i%2?0x3f7a35:0x4c8a3c,{flatShading:true}));c.position.set(x+dx,y,z+dz);c.castShadow=true;g.add(c)})});
   return RF;
 }
-function furniture(H){
-  const fm={fab:M(0x5d7287),wh:M(0xf4f3ef,{roughness:.35}),wd:TM('wood',1,1,{roughness:.5}),dk:M(0x23282e,{roughness:.4}),bed:M(0xebe6dc),cov:M(0x8a3b3b),gr:M(0x2b2b2b,{roughness:.25}),cr:M(0xcfd6dc,{metalness:.8,roughness:.25}),cab:M(0xe6e1d6,{roughness:.5}),rug:M(0x9c6b4a,{roughness:1}),gls:M(0xbfd9e6,{transparent:true,opacity:.3,roughness:.05})};
-  const F={N:r=>({ox:r.x+r.w/2,oz:r.y,a:[1,0],n:[0,1],L:r.w}),S:r=>({ox:r.x+r.w/2,oz:r.y+r.h,a:[1,0],n:[0,-1],L:r.w}),W:r=>({ox:r.x,oz:r.y+r.h/2,a:[0,1],n:[1,0],L:r.h}),E:r=>({ox:r.x+r.w,oz:r.y+r.h/2,a:[0,1],n:[-1,0],L:r.h})};
-  const OPP={N:'S',S:'N',W:'E',E:'W'};
-  const fb=(r,sd,al,inw,wA,dI,h,y,m)=>{const f=F[sd](r),x=f.ox+f.a[0]*al+f.n[0]*inw,z=f.oz+f.a[1]*al+f.n[1]*inw;return f.a[0]?bx(wA,h,dI,m,x,y+h/2,z):bx(dI,h,wA,m,x,y+h/2,z)};
-  const doorOn=(r,sd)=>{const at=sd==='N'?r.y:sd==='S'?r.y+r.h:sd==='W'?r.x:r.x+r.w,o='NS'.includes(sd)?'h':'v',lo='NS'.includes(sd)?r.x:r.y,hi=lo+('NS'.includes(sd)?r.w:r.h);return allDoors().some(g=>g.o===o&&Math.abs(g.at-at)<.05&&g.b>lo&&g.a<hi)};
-  const pick=(r,pref)=>[pref,'N','S','W','E'].find(sd=>sd&&!doorOn(r,sd));
-  const depth=(r,sd)=>'NS'.includes(sd)?r.h:r.w;
-  S.house.forEach(r=>{const d0=r.d[0],opp=d0?OPP[d0.s]:'N';
-    if(has(r,'bed')){const sd=pick(r,opp);if(!sd)return;const L0=F[sd](r).L,bw=Math.min(1.5,L0-1),bl=Math.min(1.95,depth(r,sd)-.8);if(bw<.8)return;
-      fb(r,sd,0,bl/2+.04,bw+.08,bl,.3,0,fm.wd);fb(r,sd,0,bl/2+.05,bw,bl-.06,.2,.3,fm.bed);fb(r,sd,0,bl*.62,bw+.03,bl*.72,.05,.48,fm.cov);[-1,1].forEach(k=>fb(r,sd,k*bw/4,.32,bw/2-.1,.32,.12,.5,fm.wh));fb(r,sd,0,.04,bw+.12,.06,1,0,fm.wd);
-      if(L0>bw+1.6)[-1,1].forEach(k=>fb(r,sd,k*(bw/2+.34),.25,.42,.4,.5,0,fm.wd));
-      const sd2=['W','E','N','S'].find(q=>q!==sd&&q!==OPP[sd]&&!doorOn(r,q));if(sd2&&F[sd2](r).L>2.4)fb(r,sd2,F[sd2](r).L/2-.75,.3,1.2,.58,2.1,0,fm.cab);return}
-    if(has(r,'lounge','living','sitting')){const sd=pick(r,'W');if(!sd)return;const L=Math.min(2.4,F[sd](r).L-1);
-      fb(r,sd,0,.45,L,.85,.42,0,fm.fab);fb(r,sd,0,.11,L,.22,.48,.42,fm.fab);[-1,1].forEach(k=>fb(r,sd,k*(L/2-.11),.45,.22,.85,.22,.42,fm.fab));fb(r,sd,0,1.55,2.2,1.6,.01,.006,fm.rug);fb(r,sd,0,1.55,1,.5,.4,0,fm.wd);
-      const o=OPP[sd];if(!doorOn(r,o)){fb(r,o,0,.23,1.6,.42,.45,0,fm.wd);fb(r,o,0,.1,1.25,.05,.72,.62,fm.dk)}return}
-    if(has(r,'dining')){const lx=r.w>=r.h,tw=1.6,td=.9,cx=r.x+r.w/2,cz=r.y+r.h/2;lx?bx(tw,.04,td,fm.wd,cx,.74,cz):bx(td,.04,tw,fm.wd,cx,.74,cz);
-      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c])=>lx?bx(.06,.72,.06,fm.dk,cx+a*(tw/2-.08),.36,cz+c*(td/2-.08)):bx(.06,.72,.06,fm.dk,cx+c*(td/2-.08),.36,cz+a*(tw/2-.08)));
-      [-.5,0,.5].forEach(a=>[-1,1].forEach(c=>{const x=lx?cx+a:cx+c*(td/2+.3),z=lx?cz+c*(td/2+.3):cz+a;bx(.42,.05,.42,fm.wd,x,.45,z);lx?bx(.42,.45,.04,fm.wd,x,.7,z+c*.2):bx(.04,.45,.42,fm.wd,x+c*.2,.7,z)}));return}
-    if(has(r,'kitchen')){const sd=pick(r,opp);if(!sd)return;const L=F[sd](r).L-.1;fb(r,sd,0,.3,L,.6,.86,0,fm.cab);fb(r,sd,0,.31,L+.02,.63,.04,.86,fm.gr);fb(r,sd,-L/4,.33,.6,.42,.02,.9,fm.cr);fb(r,sd,0,.18,L,.35,.7,1.5,fm.cab);
-      const s2=['W','E','N','S'].find(q=>q!==sd&&q!==OPP[sd]&&!doorOn(r,q));if(s2){const f2=F[s2](r);fb(r,s2,-(f2.L/2-.45),.36,.7,.7,1.8,0,fm.wh)}return}
-    if(has(r,'bath','suite','shower','toilet','wc')){const sd=pick(r,opp);if(!sd)return;const L=F[sd](r).L;
-      fb(r,sd,-(L/2-.45),.36,.38,.5,.4,0,fm.wh);fb(r,sd,-(L/2-.45),.09,.42,.18,.4,.4,fm.wh);fb(r,sd,L/2-.4,.25,.5,.4,.14,.78,fm.wh);fb(r,sd,L/2-.4,.15,.16,.16,.78,0,fm.wh);
-      if(depth(r,sd)>2.4){const s2=OPP[sd];if(!doorOn(r,s2)&&L>1.8){fb(r,s2,L/2-.5,.5,.9,.9,.05,0,fm.wh);fb(r,s2,L/2-.5,1,.9,.02,1.9,.05,fm.gls)}}}
-  });
-}
+/*WSFURN*/
+// ---------- furniture, garden and the colours of the house ----------
+// Sizes in metres: w along the wall, d away from the wall, h height. A piece stands with its back to the wall. r: turned to the right in degrees.
+const FU={
+sofa3:{n:'Sofa, 3 seats',w:2.1,d:.92,h:.85,g:'Living',f:1},sofa2:{n:'Sofa, 2 seats',w:1.55,d:.92,h:.85,g:'Living',f:1},arm:{n:'Armchair',w:.95,d:.9,h:.85,g:'Living',f:1},corner:{n:'Corner sofa',w:2.7,d:1.75,h:.85,g:'Living',f:1},ctab:{n:'Coffee table',w:1.1,d:.6,h:.42,g:'Living'},tvu:{n:'TV and stand',w:1.8,d:.42,h:1.35,g:'Living'},rug:{n:'Rug',w:2.4,d:1.6,h:.02,g:'Living',f:1,lo:1},pic:{n:'Picture on the wall',w:1,d:.05,h:2,g:'Living',lo:1},plant:{n:'Pot plant',w:.45,d:.45,h:1.2,g:'Living'},shelf:{n:'Bookshelf',w:.95,d:.32,h:1.95,g:'Living'},
+bedk:{n:'Bed, king',w:1.85,d:2.1,h:1.1,g:'Bedroom',f:1},bedd:{n:'Bed, double',w:1.45,d:2.05,h:1.05,g:'Bedroom',f:1},beds:{n:'Bed, single',w:1,d:2.05,h:1,g:'Bedroom',f:1},side:{n:'Bedside table and lamp',w:.45,d:.4,h:.95,g:'Bedroom'},ward:{n:'Wardrobe',w:1.8,d:.6,h:2.2,g:'Bedroom'},dress:{n:'Dressing table',w:1.1,d:.45,h:1.6,g:'Bedroom'},desk:{n:'Desk and chair',w:1.2,d:.95,h:.95,g:'Bedroom'},
+din4:{n:'Table, 4 chairs',w:1.3,d:1.75,h:.9,g:'Kitchen'},din6:{n:'Table, 6 chairs',w:1.9,d:1.85,h:.9,g:'Kitchen'},kit:{n:'Kitchen units, 1.2 m',w:1.2,d:.62,h:2.2,g:'Kitchen',u:1},ksink:{n:'Kitchen units with sink',w:1.2,d:.62,h:2.2,g:'Kitchen',u:1},kisl:{n:'Kitchen island',w:1.8,d:1.25,h:.95,g:'Kitchen'},frid:{n:'Fridge',w:.75,d:.72,h:1.8,g:'Kitchen'},wash:{n:'Washing machine',w:.6,d:.6,h:.86,g:'Kitchen'},
+bath:{n:'Bath',w:1.7,d:.75,h:.56,g:'Bathroom'},show:{n:'Shower',w:.95,d:.95,h:2,g:'Bathroom'},wc:{n:'Toilet',w:.42,d:.7,h:.8,g:'Bathroom'},basin:{n:'Basin and mirror',w:.7,d:.48,h:1.9,g:'Bathroom'},
+car:{n:'Car',w:1.85,d:4.4,h:1.5,g:'Outside',f:1},carp:{n:'Carport',w:3.2,d:5.6,h:2.5,g:'Outside'},gset:{n:'Garden table, umbrella',w:2.6,d:2.6,h:2.5,g:'Outside'},braai:{n:'Braai stand',w:1.5,d:.75,h:2,g:'Outside'},bench:{n:'Garden bench',w:1.5,d:.55,h:.85,g:'Outside'},tree:{n:'Tree',w:2.4,d:2.4,h:4,g:'Outside'},palm:{n:'Palm',w:2.4,d:2.4,h:4.4,g:'Outside'},hedge:{n:'Hedge, 2 m',w:2,d:.5,h:.9,g:'Outside'},flow:{n:'Flower bed',w:2,d:.6,h:.35,g:'Outside'},pool:{n:'Swimming pool',w:6,d:3,h:.1,g:'Outside',lo:1},lapa:{n:'Lapa with thatch',w:3.6,d:3.6,h:3.6,g:'Outside'}};
+const FG=['Living','Bedroom','Kitchen','Bathroom','Outside'],FCOL=['#6F7F8E','#3F5A72','#4F6B5C','#B9AE9C','#2F3640','#8A4242','#F2EFE8','#7B6BA8'],FCN=['grey','blue','green','sand','black','red','white','violet'];
+const fById=id=>S.furni.find(f=>f.id===id),fTr=f=>{const a=(f.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return(x,y)=>[f.x+x*c-y*s,f.y+x*s+y*c]};
+const fBox=f=>{const t=FU[f.t],q=Math.abs(Math.round((f.r||0)/90))%2,w=q?t.d:t.w,h=q?t.w:t.d;return{x:f.x-w/2,y:f.y-h/2,w,h}};
+// the piece seen from above: ['r',x,y,w,h] boxes, ['c',x,y,r] circles, ['l',[points]] lines, in metres from its middle, back side up
+function fPlan(t){const{w,d}=FU[t],o=[],r=(x,y,a,b)=>o.push(['r',x,y,a,b]),c=(x,y,q)=>o.push(['c',x,y,q]),l=(...p)=>o.push(['l',p]),B=()=>r(-w/2,-d/2,w,d),ch=(x,y,s)=>{r(x-.21,y-.21,.42,.42);if(s==='N')l([x-.21,y-.16],[x+.21,y-.16]);if(s==='S')l([x-.21,y+.16],[x+.21,y+.16]);if(s==='W')l([x-.16,y-.21],[x-.16,y+.21]);if(s==='E')l([x+.16,y-.21],[x+.16,y+.21])};
+  const sofa=n=>{B();r(-w/2,-d/2,w,.22);r(-w/2,-d/2,.2,d);r(w/2-.2,-d/2,.2,d);for(let i=1;i<n;i++){const x=-w/2+.2+(w-.4)*i/n;l([x,-d/2+.22],[x,d/2])}},bed=p=>{B();const a=w/p-.12;for(let i=0;i<p;i++)r(-w/2+w/p*i+.06,-d/2+.12,a,.36);l([-w/2,-d/2+.62],[w/2,-d/2+.62]);l([w/2-.5,-d/2+.62],[w/2,-d/2+1.05])};
+  switch(t){case'sofa3':sofa(3);break;case'sofa2':sofa(2);break;case'arm':sofa(1);break;
+  case'corner':r(-w/2,-d/2,w,.92);r(-w/2,-d/2,w,.22);r(w/2-.92,-d/2,.92,d);r(w/2-.22,-d/2,.22,d);r(-w/2,-d/2,.2,.92);break;
+  case'bedk':case'bedd':bed(2);break;case'beds':bed(1);break;case'side':B();c(0,0,.11);break;
+  case'ward':B();l([0,-d/2],[0,d/2]);l([-w/2,-.05],[w/2,-.05]);break;case'tvu':B();r(-.65,-.06,1.3,.07);break;case'pic':B();break;case'rug':B();r(-w/2+.12,-d/2+.12,w-.24,d-.24);break;
+  case'plant':c(0,0,.13);c(0,0,.22);for(let i=0;i<6;i++){const a=i*Math.PI/3;l([0,0],[.22*Math.cos(a),.22*Math.sin(a)])}break;case'shelf':B();l([-w/2,-d/2],[w/2,d/2]);break;
+  case'dress':B();ch(0,d/2+.12,'S');break;case'desk':r(-w/2,-d/2,w,.6);ch(0,d/2-.25,'S');r(-.17,-d/2+.15,.34,.24);break;
+  case'din4':r(-.65,-.42,1.3,.84);ch(-.32,-.63,'N');ch(.32,-.63,'N');ch(-.32,.63,'S');ch(.32,.63,'S');break;
+  case'din6':r(-.95,-.46,1.9,.92);[-.62,0,.62].forEach(x=>{ch(x,-.7,'N');ch(x,.7,'S')});break;
+  case'kit':B();l([-w/2,d/2-.05],[w/2,d/2-.05]);l([0,-d/2],[0,d/2-.05]);break;case'ksink':B();r(-.42,-.2,.42,.36);r(.03,-.2,.38,.36);c(-.2,-.02,.03);break;
+  case'kisl':r(-w/2,-d/2,w,.9);c(-.4,d/2-.17,.16);c(.4,d/2-.17,.16);break;case'frid':B();l([-w/2,d/2-.08],[w/2,d/2-.08]);l([-w/2,-d/2],[w/2,d/2-.08]);l([w/2,-d/2],[-w/2,d/2-.08]);break;case'wash':B();c(0,.02,.2);break;
+  case'bath':B();r(-w/2+.08,-d/2+.08,w-.16,d-.16);c(-w/2+.25,0,.03);break;case'show':B();l([-w/2,-d/2],[w/2,d/2]);l([w/2,-d/2],[-w/2,d/2]);c(0,0,.05);break;
+  case'wc':r(-w/2,-d/2,w,.2);c(0,.1,.2);c(0,.12,.13);break;case'basin':B();c(0,.02,.17);c(0,-.14,.02);break;
+  case'car':r(-w/2,-d/2,w,d);r(-w/2+.14,-d/2+1.25,w-.28,1.95);l([-w/2+.14,-d/2+1.25],[-w/2+.3,-d/2+.95],[w/2-.3,-d/2+.95],[w/2-.14,-d/2+1.25]);break;case'carp':B();[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>r(a*(w/2-.1)-.06,b*(d/2-.1)-.06,.12,.12));l([-w/2,0],[w/2,0]);break;
+  case'gset':c(0,0,1.25);c(0,0,.5);ch(0,-.85,'N');ch(0,.85,'S');ch(-.85,0,'W');ch(.85,0,'E');break;case'braai':B();r(-.45,-.2,.9,.45);break;case'bench':B();l([-w/2,-d/2+.12],[w/2,-d/2+.12]);break;
+  case'tree':case'palm':c(0,0,w/2);c(0,0,.12);for(let i=0;i<8;i++){const a=i*Math.PI/4;l([.2*Math.cos(a),.2*Math.sin(a)],[w*.42*Math.cos(a),w*.42*Math.sin(a)])}break;
+  case'hedge':B();for(let i=1;i<8;i++)c(-w/2+w*i/8,(i%2?.06:-.06),.14);break;case'flow':B();for(let i=1;i<8;i++)c(-w/2+w*i/8,(i%2?.12:-.12),.07);break;case'pool':B();r(-w/2+.2,-d/2+.2,w-.4,d-.4);[-.5,0,.5].forEach(y=>l([-1.6,y],[-.8,y+.1],[0,y],[.8,y+.1],[1.6,y]));break;case'lapa':B();l([-w/2,-d/2],[w/2,d/2]);l([w/2,-d/2],[-w/2,d/2]);c(0,0,.5);break;default:B()}
+  return o}
+// on the plan of the page
+function furniSVG(F,sheet){if(S.fhide&&!sheet)return'';return S.furni.map(f=>{const T2=fTr(f),pt=(x,y)=>{const q=T2(x,y);return F(q[0]).toFixed(1)+' '+F(q[1]).toFixed(1)},sel=!sheet&&S.sel===f.id,cl=sel?'#00A5B2':'#8C9BAE',sw=sel?2.6:1.4;
+  return fPlan(f.t).map((p,i)=>{const fl=i?'none':'#fff';if(p[0]==='c'){const q=T2(p[1],p[2]);return`<circle cx="${F(q[0]).toFixed(1)}" cy="${F(q[1]).toFixed(1)}" r="${F(p[3]).toFixed(1)}" fill="${fl}" fill-opacity=".7" stroke="${cl}" stroke-width="${sw}"/>`}
+    const P=p[0]==='r'?[[p[1],p[2]],[p[1]+p[3],p[2]],[p[1]+p[3],p[2]+p[4]],[p[1],p[2]+p[4]]]:p[1];return`<path d="M${P.map(q=>pt(...q)).join('L')}${p[0]==='r'?'z':''}" fill="${p[0]==='r'?fl:'none'}" fill-opacity=".7" stroke="${cl}" stroke-width="${sw}" stroke-linejoin="round"/>`}).join('')}).join('')}
+const fHit=p=>[...S.furni].reverse().sort((a,b)=>(FU[b.t].lo?0:1)-(FU[a.t].lo?0:1)).find(f=>{const a=-(f.r||0)*Math.PI/180,dx=p.x-f.x,dy=p.y-f.y,x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a),t=FU[f.t];return Math.abs(x)<Math.max(.22,t.w/2)&&Math.abs(y)<Math.max(.22,t.d/2)});
+// a piece near a wall turns its back to it and moves against it
+const FREE=['ctab','rug','din4','din6','kisl','car','carp','gset','tree','palm','pool','lapa','plant','hedge','flow','bench'];
+function fSnap(f){if(FREE.includes(f.t))return;const r=roomObj(f.x,f.y);if(!r)return;const t=FU[f.t],g=.09,c=[[f.y-r.y,0],[r.x+r.w-f.x,90],[r.y+r.h-f.y,180],[f.x-r.x,270]].sort((a,b)=>a[0]-b[0])[0];if(c[0]>t.d/2+.55)return;f.r=c[1];
+  if(c[1]===0)f.y=r.y+t.d/2+g;if(c[1]===180)f.y=r.y+r.h-t.d/2-g;if(c[1]===90)f.x=r.x+r.w-t.d/2-g;if(c[1]===270)f.x=r.x+t.d/2+g;const hz=c[1]%180===0,lo=(hz?r.x:r.y)+t.w/2+g,hi=(hz?r.x+r.w:r.y+r.h)-t.w/2-g;if(hi>lo){if(hz)f.x=Math.min(hi,Math.max(lo,f.x));else f.y=Math.min(hi,Math.max(lo,f.y))}}
+// windows, where shell() cuts them: in the middle of every free piece of outside wall of 2.4 m or more
+function windowsOf(){const out=[],seen=new Set(),all=allDoors(),W=(o,at,a1,a2)=>{const q=o+at.toFixed(2)+a1.toFixed(2);if(seen.has(q))return;seen.add(q);segs(a1,a2,all.filter(g=>g.o===o&&Math.abs(g.at-at)<.05).map(g=>[g.a,g.b])).forEach(([s,e])=>{const L=e-s,m=(s+e)/2,A=o==='h'?[roomAt(m,at-.3),roomAt(m,at+.3)]:[roomAt(at-.3,m),roomAt(at+.3,m)];if(L>=2.4&&A.includes('Outside')){const w=Math.min(1.6,L-1.2);out.push({o,at,a:m-w/2,b:m+w/2})}})};
+  S.house.forEach(r=>{W('h',r.y,r.x,r.x+r.w);W('h',r.y+r.h,r.x,r.x+r.w);W('v',r.x,r.y,r.y+r.h);W('v',r.x+r.w,r.y,r.y+r.h)});return out}
+const inWindow=b=>windowsOf().some(g=>g.o==='h'?b.y<g.at+.3&&b.y+b.h>g.at-.3&&b.x<g.b&&b.x+b.w>g.a:b.x<g.at+.3&&b.x+b.w>g.at-.3&&b.y<g.b&&b.y+b.h>g.a);
+// ---------- furnish the house by itself ----------
+function autoFurni(){const out=[];let n=1;const doors=allDoors().map(g=>g.o==='h'?{x:g.a-.05,y:g.at-.85,w:g.b-g.a+.1,h:1.7}:{x:g.at-.85,y:g.a-.05,w:1.7,h:g.b-g.a+.1}),hit2=(a,b,m=0)=>a.x<b.x+b.w-m&&b.x<a.x+a.w-m&&a.y<b.y+b.h-m&&b.y<a.y+a.h-m,P=plot();
+  const add=(t,x,y,r=0,c)=>{const f={id:'a'+n++,t,x,y,r};if(c!=null)f.c=c;out.push(f);return f};
+  S.house.forEach((r,ri)=>{const used=[],R0={x:r.x,y:r.y,w:r.w,h:r.h},st=S.items.filter(i=>i.t==='stove'&&roomObj(i.x,i.y)===r).map(i=>({x:i.x-.3,y:i.y-.3,w:.6,h:.76})),g=.09,wl=S.items.filter(i=>(isSock(i.t)||isSw(i.t)&&i.t!=='pull'||['db','inv','cos','nvr','bell','tv','data','ac'].includes(i.t))&&roomObj(i.x,i.y)===r).map(i=>({x:i.x-.14,y:i.y-.14,w:.28,h:.28,k:i.t}));
+    const free=(b,lo)=>b.x>=r.x+g-.01&&b.y>=r.y+g-.01&&b.x+b.w<=r.x+r.w-g+.01&&b.y+b.h<=r.y+r.h-g+.01&&!doors.some(q=>hit2(b,q,.02))&&(lo||!used.some(q=>hit2(b,q,.01))&&!st.some(q=>hit2(b,q,.01)));
+    // at: where along the wall to begin, 0 left to 1 right
+    const put=(t,sides,at=.5,c,pad=0)=>{const T0=FU[t];for(const s of sides){const hz=s==='N'||s==='S',L=hz?r.w:r.h,rot={N:0,E:90,S:180,W:270}[s],lo=T0.w/2+g,hi=L-T0.w/2-g;if(hi<lo-.001)continue;const p0=lo+(hi-lo)*at;for(let k=0;k<=L/.1;k++){for(const q of k?[p0+k*.1,p0-k*.1]:[p0]){if(q<lo-.001||q>hi+.001)continue;const x=s==='W'?r.x+T0.d/2+g:s==='E'?r.x+r.w-T0.d/2-g:r.x+q,y=s==='N'?r.y+T0.d/2+g:s==='S'?r.y+r.h-T0.d/2-g:r.y+q,f={t,x,y,r:rot},b=fBox(f);if(!free(b))continue;if(['ward','shelf','dress','frid'].includes(t)&&(inWindow(b)||wl.some(q=>hit2(b,q)&&!(t==='frid'&&isSock(q.k)))))continue;const f2=add(t,x,y,rot,c);used.push(pad?{x:b.x-pad,y:b.y-pad,w:b.w+2*pad,h:b.h+2*pad}:b);return{...f2,s}}}}return null};
+    const mid=(t,x,y,rot=0,c)=>{const f={t,x,y,r:rot},b=fBox(f);if(!free(b,FU[t].lo))return null;if(!FU[t].lo)used.push(b);return add(t,x,y,rot,c)};
+    const pic=(x,y,rot)=>{if(!inWindow(fBox({t:'pic',x,y,r:rot}))&&!wl.some(q=>q.k==='ac'&&hit2(fBox({t:'pic',x,y,r:rot}),q)))add('pic',x,y,rot)};
+    const OP={N:'S',S:'N',W:'E',E:'W'},V={N:[0,1],S:[0,-1],W:[1,0],E:[-1,0]},d0=r.d[0]?r.d[0].s:null,far=d0?[OP[d0],...['N','S','W','E'].filter(s=>s!==OP[d0]&&s!==d0),d0]:['N','W','E','S'],A=r.w*r.h;
+    if(has(r,'bed')){const big=has(r,'master')||A>=17,t=big&&Math.min(r.w,r.h)>3?'bedk':A>9?'bedd':'beds',b=put(t,far,.5,[1,3,2,7,0][ri%5]);
+      if(b){const v=V[b.s],tx=Math.abs(v[1]),ty=Math.abs(v[0]),o=FU[t].w/2+.29,bk=FU[t].d/2-.2;[1,-1].forEach(k=>{if(t==='beds'&&k<0)return;mid('side',b.x+tx*o*k-v[0]*bk,b.y+ty*o*k-v[1]*bk,b.r)});if(A>11)mid('rug',b.x+v[0]*.55,b.y+v[1]*.55,b.r,3);pic(b.x-v[0]*(FU[t].d/2-.025),b.y-v[1]*(FU[t].d/2-.025),b.r)}
+      const w=put('ward',b?far.filter(s=>s!==b.s):far,.95);if(big)put('dress',b?far.filter(s=>s!==b.s):far,.3);else put('desk',b?far.filter(s=>s!==b.s):far,.2);return}
+    const liv=has(r,'lounge','living','sitting','tv room'),kit=has(r,'kitchen');
+    if(kit){const s0=st[0]&&S.items.find(i=>i.t==='stove'&&roomObj(i.x,i.y)===r),wall=s0?[[s0.y-r.y,'N'],[r.y+r.h-s0.y,'S'],[s0.x-r.x,'W'],[r.x+r.w-s0.x,'E']].sort((a,b)=>a[0]-b[0])[0][1]:far[0],hz='NS'.includes(wall);
+      // units left and right of the stove, against its wall
+      let sink=0;if(s0){for(const k of[-1,1]){let c=(hz?s0.x:s0.y)+k*(.305+.6);for(let j=0;j<4;j++){const x=hz?c:wall==='W'?r.x+.31+g:r.x+r.w-.31-g,y=hz?(wall==='N'?r.y+.31+g:r.y+r.h-.31-g):c,ok=mid(sink||j?'kit':'ksink',x,y,{N:0,E:90,S:180,W:270}[wall]);if(!ok)break;sink=1;c+=k*1.2}}}else{put('ksink',far,.4);put('kit',far,.7)}
+      const rest=['W','E','N','S'].filter(s=>s!==wall);put('frid',rest,'WE'.includes(wall)?0:wall==='S'?1:0);if(!liv&&r.w*r.h>13&&!S.house.some(q=>has(q,'dining')))mid('din4',r.x+r.w/2,r.y+r.h/2,r.w>=r.h?0:90);else if(!liv&&r.w*r.h>19)mid('kisl',r.x+r.w/2,r.y+r.h/2);if(!liv)put('wash',rest,.5)}
+    if(liv){const tvp=S.items.find(i=>i.t==='tv'&&roomObj(i.x,i.y)===r),pref=tvp?[[tvp.y-r.y,'N'],[r.y+r.h-tvp.y,'S'],[tvp.x-r.x,'W'],[r.x+r.w-tvp.x,'E']].sort((a,b)=>a[0]-b[0])[0][1]:null,ords=(pref?[pref]:[]).concat((r.w>=r.h?['E','W','N','S']:['N','S','E','W'])).filter((s,i,a)=>a.indexOf(s)===i);let tv=null;for(const s of ords){tv=put('tvu',[s],tvp&&s===pref?((('NS'.includes(s)?tvp.x-r.x:tvp.y-r.y))/('NS'.includes(s)?r.w:r.h)):.5);if(tv)break}
+      const s=tv?OP[tv.s]:far[0],hz='NS'.includes(s),dep=hz?r.h:r.w,al=tv?((hz?tv.x-r.x:tv.y-r.y)/(hz?r.w:r.h)):.5;let so=null;const v=V[s];
+      if(dep>4.4&&tv){const q=Math.min(dep-.6,3.7);so=mid('sofa3',tv.x+V[tv.s][0]*q,tv.y+V[tv.s][1]*q,{N:0,E:90,S:180,W:270}[s],1)}
+      if(!so)so=put('sofa3',[s,...far],al,1)||put('sofa2',far,.5,1);
+      if(so){const vv=V[so.s||s]||v,cx=so.x+vv[0]*1.05,cy=so.y+vv[1]*1.05;mid('rug',cx,cy,so.r,3);mid('ctab',cx,cy,so.r);const tx=Math.abs(vv[1]),ty=Math.abs(vv[0]);for(const k of[1,-1]){const ax=cx+tx*1.55*k+vv[0]*.1,ay=cy+ty*1.55*k+vv[1]*.1,rot=tx?(k>0?90:270):(k>0?180:0);if(mid('arm',ax,ay,rot,3)&&k===1&&A<20)break}
+        if(!so.s){}else pic(so.x-vv[0]*.44,so.y-vv[1]*.44,so.r)}
+      put('shelf',far,.05);if(A>14||!kit)put('plant',far,1);if(kit)mid('din4',r.x+r.w/2,r.y+r.h*.62)}
+    if(has(r,'dining')&&!liv){const big=Math.max(r.w,r.h)>3.4&&Math.min(r.w,r.h)>2.7;mid(big?'din6':'din4',r.x+r.w/2,r.y+r.h/2,r.w>=r.h?0:90)||mid('din4',r.x+r.w/2,r.y+r.h/2,r.w>=r.h?0:90);put('shelf',far,.5);put('plant',far,1)}
+    if(has(r,'bath','suite','shower','toilet','wc')){const small=A<3.2;put('wc',far,small?.5:.1);if(!has(r,'toilet','wc')){if(has(r,'bath')&&!has(r,'suite')&&A>5)put('bath',far,1)||put('show',far,1);else put('show',far,1)}put('basin',[...far.slice(1),far[0]],.5)}
+    if(has(r,'study','office')){put('desk',far,.5);put('shelf',far,1);put('plant',far,0)}if(has(r,'corridor','passage','hall')&&Math.max(r.w,r.h)>5)put('plant',r.w>=r.h?['E','W']:['S','N'],.1);if(has(r,'veranda','stoep','porch'))mid('gset',r.x+r.w/2,r.y+r.h/2)});
+  // outside: a car behind the gate and plants along the wall, away from everything electrical
+  const b=bbox(),near=(x,y,q)=>S.items.some(i=>Math.hypot(i.x-x,i.y-y)<q&&!roomObj(i.x,i.y))||x<P.x+.5||x>P.x+P.w-.5||y<P.y+.4||y>P.y+P.h-.4;
+  if(S.house.length){const gx=P.gx+P.gw/2,dr=extDoors().sort((a,c)=>c.oz-a.oz)[0],sd=dr&&dr.ox<gx?1:-1;[...[3.6,4.4,5.2,2.8].flatMap(o=>[sd,-sd].map(q=>[gx+q*o,b.y+b.h+1.35,90]))].some(([x,y,rot])=>{const c=fBox({t:'car',x,y,r:rot}),q={x:c.x-.25,y:c.y-.2,w:c.w+.5,h:c.h+.4};if(q.x<P.x+.3||q.x+q.w>P.x+P.w-.3||q.y+q.h>P.y+P.h-.1||S.items.some(i=>!roomObj(i.x,i.y)&&i.t!=='light'&&i.t!=='cctv'&&hit2({x:i.x-.25,y:i.y-.25,w:.5,h:.5},q)))return false;add('car',x,y,rot,6);return true});
+    for(let x=P.x+3;x<P.x+P.w-2.5;x+=2.6)if(!near(x,P.y+.65,1)&&out.filter(f=>f.t==='flow'||f.t==='hedge').length<5)add(Math.round(x)%2?'hedge':'flow',x,P.y+.65,0);
+    for(const d of[-1,1]){if(!dr)break;const hz=dr.g.o==='h',q=hz?[(dr.g.a+dr.g.b)/2+d*1.5,dr.oz>dr.g.at?dr.g.at+.35:dr.g.at-.35]:[dr.ox>dr.g.at?dr.g.at+.35:dr.g.at-.35,(dr.g.a+dr.g.b)/2+d*1.5];if(!near(q[0],q[1],.55)&&!roomObj(...q))add('plant',q[0],q[1])}}
+  return out}
+const furniNow=()=>S.furni.length?S.furni:autoFurni();
+// ---------- choices of a piece that is tapped ----------
+function openFurni(f){const t=FU[f.t];$('#popT').textContent=t.n;$('#popS').textContent=`${roomAt(f.x,f.y)} · ${t.w} × ${t.d} m, ${t.h} m high`;const B=.3,vw=t.w+2*B,vh=t.d+2*B,q=Math.min(400/vw,190/vh);
+  $('#popSvg').setAttribute('viewBox',`0 0 400 ${Math.round(vh*q)}`);$('#popSvg').innerHTML=`<g transform="translate(200 ${vh*q/2}) scale(${q})" fill="#fff" stroke="#55627A" stroke-width="${1.6/q}">`+fPlan(f.t).map(p=>p[0]==='c'?`<circle cx="${p[1]}" cy="${p[2]}" r="${p[3]}"/>`:p[0]==='r'?`<rect x="${p[1]}" y="${p[2]}" width="${p[3]}" height="${p[4]}"/>`:`<path fill="none" d="M${p[1].map(z=>z.join(' ')).join('L')}"/>`).join('')+'</g>';
+  $('#popN').innerHTML=`<div class="bar" style="margin:4px 0 8px"><button data-fa="l">Turn left</button><button data-fa="r">Turn right</button><button data-fa="d">Copy</button><button data-fa="x">Remove</button></div>`+(t.f?`<div class="opt"><b>Colour</b><div class="bar" style="margin:6px 0 2px">${FCOL.map((c,i)=>`<button data-fc="${i}" aria-pressed="${(f.c||0)===i}"><i style="display:inline-block;width:16px;height:16px;border-radius:4px;background:${c};border:1px solid var(--line2);vertical-align:-3px;margin-right:6px"></i>${FCN[i]}</button>`).join('')}</div></div>`:'');
+  $('#popN').dataset.f=f.id;$('#pop').hidden=false;$('#popX').focus()}
+$('#pop').addEventListener('click',e=>{const b=e.target.closest('[data-fa],[data-fc]');if(!b)return;const f=fById(+$('#popN').dataset.f);if(!f)return;push();if(b.dataset.fc!=null){f.c=+b.dataset.fc;draw();openFurni(f);return}
+  const a=b.dataset.fa;if(a==='l')f.r=((f.r||0)+345)%360;if(a==='r')f.r=((f.r||0)+15)%360;if(a==='x'){S.furni=S.furni.filter(q=>q!==f);S.sel=null;closePop();toast('Removed. Undo brings it back')}if(a==='d'){const q={...f,id:uid++,x:f.x+.4,y:f.y+.4};S.furni.push(q);S.sel=q.id;closePop();toast('Copied. Drag the copy to its place')}draw()});
+// a tall piece in front of a socket or a switch is a mistake that a client sees on the first day
+function checkFurni(out){if(!S.furni.length)return;const tall=S.furni.filter(f=>FU[f.t].h>1.3&&!FU[f.t].lo&&!['carp','tree','palm','lapa','gset'].includes(f.t)&&!FU[f.t].u&&f.t!=='tvu');S.items.forEach(i=>{if(!(isSock(i.t)||isSw(i.t)||i.t==='db'||i.t==='inv')||!roomObj(i.x,i.y)||i.t==='pull')return;const f=tall.find(f=>{const b=fBox(f);return roomObj(f.x,f.y)===roomObj(i.x,i.y)&&i.x>b.x-.12&&i.x<b.x+b.w+.12&&i.y>b.y-.12&&i.y<b.y+b.h+.12&&!(f.t==='frid'&&isSock(i.t))});if(f)out.push({id:i.id,lv:'warn',m:`${T[i.t].n} is behind the ${FU[f.t].n.toLowerCase()} in ${roomAt(i.x,i.y)}: move one of them`})})}
+// ---------- 3D models ----------
+const RBC={},FMC={},fM=(c,o={})=>{const q=c+JSON.stringify(o);return FMC[q]||(FMC[q]=M(typeof c==='string'?parseInt(c.slice(1),16):c,o))},fTM=(t,a,b,o={})=>{const q=t+a+','+b+JSON.stringify(o);return FMC[q]||(FMC[q]=TM(t,a,b,o))};
+// a box with soft edges
+function rbG(w,h,d,r){r=Math.min(w/2.01,h/2.01,d/2.01,r);const q=[w,h,d,r].map(v=>v.toFixed(3)).join();if(RBC[q])return RBC[q];const s=5,g=new THREE.BoxGeometry(1,1,1,s,s,s).toNonIndexed(),P=g.attributes.position.array,N=g.attributes.normal.array,b=[w/2-r,h/2-r,d/2-r],hf=.5/s;for(let i=0;i<P.length;i+=3){const p=[P[i],P[i+1],P[i+2]],n=p.map(v=>v-Math.sign(v)*hf),l=Math.hypot(...n)||1;for(let j=0;j<3;j++){const u=n[j]/l;P[i+j]=b[j]*Math.sign(p[j])+u*r;N[i+j]=u}}return RBC[q]=g}
+function cyG(a,b,h,s=20){const q='c'+[a,b,h,s].join();return RBC[q]||(RBC[q]=new THREE.CylinderGeometry(a,b,h,s))}
+function furni3(f,H,nt){const t=FU[f.t],{w,d}=t,g=new THREE.Group();g.position.set(f.x,.01,f.y);g.rotation.y=-(f.r||0)*Math.PI/180;
+  const ad=(geo,m,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(rx||ry||rz)o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=!m.transparent;o.receiveShadow=true;g.add(o);return o},R=(a,h,b,r,m,x,y,z,rx,ry,rz)=>ad(rbG(a,h,b,r),m,x,y,z,rx,ry,rz),B=(a,h,b,m,x,y,z,rx,ry,rz)=>R(a,h,b,.004,m,x,y,z,rx,ry,rz),C=(a,b,h,m,x,y,z,rx,ry,rz,s)=>ad(cyG(a,b,h,s),m,x,y,z,rx,ry,rz);
+  const col=FCOL[f.c||0],fab=fM(col,{roughness:.95}),wd=fTM('wood',.8,.8,{roughness:.5}),wh=fM('#F4F3EF',{roughness:.3}),dk=fM('#23282E',{roughness:.4}),st=fM('#C3CAD1',{metalness:.75,roughness:.3}),cab=fM('#EDEAE3',{roughness:.45}),stone=fM('#2F343A',{roughness:.22}),glass=fM('#BFD9E6',{transparent:true,opacity:.26,roughness:.05}),leaf=fM('#3E7A3A',{roughness:.8}),leaf2=fM('#569447',{roughness:.8}),acc=fM('#E8E2D6',{roughness:.95}),lamp=fM(nt?'#FFE7B8':'#F6F0E2',nt?{emissive:0xffcf80,emissiveIntensity:1.1}:{roughness:.8});
+  const legs=(a,b,h,m,q=.05)=>[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>B(q,h,q,m,i*(a/2-q),h/2,j*(b/2-q))),chair=(x,z,ry)=>{const c=new THREE.Group();c.position.set(x,0,z);c.rotation.y=ry;const p=(a,h,b,r,m,X,Y,Z)=>{const o=new THREE.Mesh(rbG(a,h,b,r),m);o.position.set(X,Y,Z);o.castShadow=o.receiveShadow=true;c.add(o)};p(.44,.07,.44,.03,acc,0,.46,0);p(.42,.44,.05,.02,acc,0,.74,-.2);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>p(.035,.44,.035,.005,wd,i*.18,.22,j*.18));g.add(c)};
+  const sofa=(W,D,n,x0=0,L=1,Rr=1)=>{R(W,.24,D,.05,fab,x0,.23,0);R(W-.1,.55,.22,.08,fab,x0,.55,-D/2+.12);if(L)R(.19,.42,D,.07,fab,x0-W/2+.095,.4,0);if(Rr)R(.19,.42,D,.07,fab,x0+W/2-.095,.4,0);const q=(W-.38)/n;for(let i=0;i<n;i++){const x=x0-W/2+.19+q*(i+.5);R(q-.015,.17,D-.3,.06,fab,x,.42,.1);R(q-.03,.38,.16,.07,fab,x,.66,-D/2+.29,-.16)}[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([i,j])=>B(.05,.11,.05,dk,x0+i*(W/2-.1),.055,j*(D/2-.1)))};
+  const units=sink=>{B(w,.1,d-.08,dk,0,.05,-.04);B(w,.76,d-.02,cab,0,.48,-.01);R(w+.005,.04,d+.03,.008,stone,0,.88,.005);[-1,1].forEach(i=>{B(w/2-.012,.72,.012,cab,i*w/4,.48,d/2-.004);B(.16,.012,.02,st,i*w/4,.79,d/2+.012)});B(w,.55,.012,fM('#E3E8EC',{roughness:.2}),0,1.18,-d/2+.006);B(w,.7,.34,cab,0,1.83,-d/2+.17);[-1,1].forEach(i=>{B(w/2-.012,.68,.012,cab,i*w/4,1.83,-d/2+.345);B(.16,.012,.02,st,i*w/4,1.53,-d/2+.36)});if(sink){R(.5,.02,.4,.03,fM('#AEB6BE',{metalness:.7,roughness:.25}),-.15,.893,.02);R(.42,.02,.32,.03,fM('#6E7780',{metalness:.6,roughness:.35}),-.15,.899,.02);C(.012,.012,.26,st,-.15,1.03,-.2);C(.01,.01,.16,st,-.15,1.155,-.13,Math.PI/2)}else{C(.05,.06,.1,fM('#8FA6B8',{roughness:.4}),.3,.95,-.1);R(.26,.2,.16,.03,st,-.25,1,-.12)}};
+  const cloud=(L,m)=>L.forEach(([x,y,z,r],i)=>{const k='ic'+r,o=ad(RBC[k]||(RBC[k]=new THREE.IcosahedronGeometry(r,2)),m[i%m.length],x,y,z);o.scale.y=.86});
+  switch(f.t){
+  case'sofa3':sofa(w,d,3);R(.38,.38,.12,.06,acc,-w/2+.42,.66,.02,-.25,.3);R(.36,.36,.12,.06,fM('#3F5A72',{roughness:.95}),w/2-.42,.66,.02,-.25,-.3);break;case'sofa2':sofa(w,d,2);R(.36,.36,.12,.06,acc,w/2-.4,.66,.02,-.25,-.3);break;case'arm':sofa(w,d,1);break;
+  case'corner':{const z0=-d/2+.46;R(w,.24,.92,.05,fab,0,.23,z0);R(w-.1,.55,.22,.08,fab,0,.55,z0-.34);R(.19,.42,.92,.07,fab,-w/2+.095,.4,z0);for(let i=0;i<3;i++){const q=(w-.4)/3,x=-w/2+.2+q*(i+.5);R(q-.015,.17,.62,.06,fab,x,.42,z0+.1);R(q-.03,.38,.16,.07,fab,x,.66,z0-.17,-.16)}R(.92,.24,d-.92,.05,fab,w/2-.46,.23,z0+.46+(d-.92)/2);R(.9,.17,d-.94,.06,fab,w/2-.46,.42,z0+.46+(d-.92)/2);R(.4,.4,.12,.06,acc,-.2,.68,z0,-.25);break}
+  case'ctab':R(w,.045,d,.015,wd,0,.4,0);B(w-.14,.025,d-.12,wd,0,.16,0);legs(w-.04,d-.04,.38,dk,.035);R(.26,.03,.19,.005,fM('#3F5A72'),-.2,.44,.04,0,.2);C(.05,.035,.1,wh,.25,.47,0);cloud([[.25,.56,0,.075]],[leaf2]);break;
+  case'tvu':R(w,.36,d,.015,wd,0,.26,0);B(w-.1,.07,d-.08,dk,0,.04,0);[-1,0,1].forEach(i=>B(w/3-.03,.28,.012,fM('#F0ECE4',{roughness:.4}),i*w/3,.26,d/2+.002));R(1.36,.78,.045,.012,fM('#0D1117',{roughness:.25}),0,.93,-.05);B(1.3,.72,.006,fM('#16324F',{roughness:.12,emissive:0x0b2238,emissiveIntensity:nt?1.6:.5}),0,.935,-.025);B(.5,.02,.2,dk,0,.455,-.05);B(.7,.07,.08,dk,0,.49,.1);break;
+  case'rug':R(w,.016,d,.006,fM(col,{roughness:1}),0,.009,0);B(w-.24,.004,d-.24,fM('#DAD5CA',{roughness:1}),0,.018,0);B(w-.4,.004,d-.4,fM(col,{roughness:1}),0,.02,0);break;
+  case'pic':B(w,.68,.03,dk,0,1.62,0);B(w-.07,.61,.01,fM('#F2EFE8'),0,1.62,.017);B(w-.3,.38,.01,fM('#5C8197',{roughness:.7}),0,1.62,.021);B(w-.3,.13,.011,fM('#3F6B4E',{roughness:.7}),0,1.495,.0215);ad(cyG(.055,.055,.006),fM('#F0D27A'),w/2-.3,1.72,.026,Math.PI/2);break;
+  case'plant':C(.17,.12,.32,wh,0,.16,0);C(.15,.15,.02,fM('#4A3526'),0,.32,0);for(let i=0;i<13;i++){const a=i*2.4,k=i/13,o=ad(RBC.leaf||(RBC.leaf=new THREE.SphereGeometry(.5,8,6)),i%2?leaf:leaf2,Math.cos(a)*(.08+.13*k),.5+.45*(1-k)+.1*(i%3),Math.sin(a)*(.08+.13*k));o.scale.set(.09,.62,.025);o.rotation.set(Math.sin(a)*(.35+.6*k),-a,-Math.cos(a)*(.35+.6*k))}break;
+  case'shelf':[-1,1].forEach(i=>B(.025,t.h,d,wd,i*(w/2-.0125),t.h/2,0));B(w,t.h,.012,wd,0,t.h/2,-d/2+.006);for(let i=0;i<6;i++){const y=.06+i*.375;B(w-.04,.022,d,wd,0,y,0);if(i<5){let x=-w/2+.06;for(let j=0;x<w/2-.12&&j<14;j++){const a=.028+((i*7+j*5)%4)*.008,hh=.2+((i*3+j*7)%5)*.02;if((i+j)%9!==5)B(a,hh,.2,fM(['#3F5A72','#8A4242','#D9D3C6','#4F6B5C','#2F3640','#B9AE9C','#6B5C8F'][(i*5+j*3)%7],{roughness:.8}),x+a/2,y+.011+hh/2,.02);x+=a+.004}}}break;
+  case'bedk':case'bedd':case'beds':{const pil=f.t==='beds'?1:2;R(w,1.05,.1,.04,fab,0,.55,-d/2+.05);R(w-.04,.24,d-.1,.02,wd,0,.2,.04);R(w-.1,.24,d-.16,.07,wh,0,.42,.04);R(w-.03,.13,d*.66,.06,fab,0,.51,d*.16);R(w-.02,.05,.36,.025,acc,0,.585,-d*.1);const pw=(w-.16)/pil;for(let i=0;i<pil;i++){R(pw-.06,.15,.42,.07,wh,-w/2+.08+pw*(i+.5),.62,-d/2+.36,.28)}if(pil>1)R(.5,.32,.13,.06,acc,0,.72,-d/2+.6,-.5);R(w-.01,.03,.42,.015,fM('#DAD5CA',{roughness:1}),0,.587,d*.33);break}
+  case'side':R(w,.44,d,.015,wd,0,.26,0);B(w-.05,.16,.01,cab,0,.36,d/2+.004);B(w-.05,.16,.01,cab,0,.17,d/2+.004);C(.06,.07,.02,dk,0,.49,0);C(.012,.012,.2,st,0,.6,0);C(.09,.13,.18,lamp,0,.78,0);if(nt)glowAt(g,0,.8,0,.9);break;
+  case'ward':B(w,t.h,d-.02,cab,0,t.h/2,-.01);[-1,0,1].forEach(i=>{const m=i?cab:fM('#C9DCE6',{roughness:.06,metalness:.55});B(w/3-.012,t.h-.14,.016,m,i*w/3,t.h/2+.03,d/2-.002);B(.014,.5,.02,st,i*w/3+(i>0?-1:1)*(w/6-.05),1.1,d/2+.016)});break;
+  case'dress':R(w,.04,d,.01,wd,0,.76,0);B(w-.06,.13,d-.05,cab,0,.67,0);legs(w-.04,d-.04,.62,wd,.04);ad(cyG(.36,.36,.02,40),fM('#D5E4EC',{roughness:.05,metalness:.55}),0,1.25,-d/2+.03,Math.PI/2);R(.42,.42,.36,.08,acc,0,.24,d/2+.1);C(.025,.025,.12,fM('#7B6BA8'),.35,.84,0);C(.02,.02,.09,fM('#8A4242'),.28,.825,.05);break;
+  case'desk':R(w,.035,.6,.01,wd,0,.74,-d/2+.3);[-1,1].forEach(i=>B(.03,.72,.56,wd,i*(w/2-.03),.36,-d/2+.3));B(.34,.018,.24,st,0,.767,-d/2+.3);B(.34,.22,.012,dk,0,.875,-d/2+.2,-.18);C(.05,.08,.02,dk,.42,.77,-d/2+.16);C(.01,.01,.3,dk,.42,.92,-d/2+.16);C(.05,.08,.09,lamp,.38,1.07,-d/2+.2,0,0,.5);chair(0,d/2-.25,Math.PI);break;
+  case'din4':case'din6':{const six=f.t==='din6',W=six?1.9:1.3,D=six?.92:.84;R(W,.045,D,.012,wd,0,.74,0);legs(W-.08,D-.08,.72,wd,.07);(six?[-.62,0,.62]:[-.32,.32]).forEach(x=>{chair(x,-(D/2+.2),0);chair(x,D/2+.2,Math.PI);C(.12,.1,.012,wh,x,.77,-D/2+.18);C(.12,.1,.012,wh,x,.77,D/2-.18)});C(.13,.07,.07,fM('#8FA6B8',{roughness:.3}),0,.8,0);cloud([[-.04,.86,.02,.045],[.05,.86,0,.045],[0,.87,-.05,.045]],[fM('#8FB04A'),fM('#B8323A'),fM('#D9C24A')]);break}
+  case'kit':units(0);break;case'ksink':units(1);break;
+  case'kisl':B(w-.1,.1,.72,dk,0,.05,-d/2+.45);B(w-.06,.78,.78,cab,0,.49,-d/2+.45);R(w,.05,.92,.012,stone,0,.905,-d/2+.46);[-.42,.42].forEach(x=>{C(.17,.17,.05,acc,x,.68,d/2-.2);C(.02,.02,.66,st,x,.34,d/2-.2);C(.18,.18,.015,st,x,.01,d/2-.2)});C(.12,.08,.07,wh,.4,.965,-d/2+.4);cloud([[.4,1.03,-d/2+.4,.06]],[fM('#8FB04A')]);break;
+  case'frid':R(w,t.h,d-.04,.02,st,0,t.h/2,-.02);B(w-.01,.012,.02,dk,0,1.15,d/2-.035);B(.02,.5,.035,fM('#7C8792',{metalness:.7,roughness:.3}),-w/2+.07,1.45,d/2-.01);B(.02,.6,.035,fM('#7C8792',{metalness:.7,roughness:.3}),-w/2+.07,.8,d/2-.01);break;
+  case'wash':R(w,t.h,d-.03,.02,wh,0,t.h/2,-.015);ad(cyG(.2,.2,.03,30),st,0,.42,d/2-.02,Math.PI/2);ad(cyG(.155,.155,.035,30),fM('#24303B',{roughness:.12}),0,.42,d/2-.017,Math.PI/2);B(w-.06,.1,.012,fM('#DDE3E8'),0,.77,d/2-.028);C(.03,.03,.02,st,.17,.77,d/2-.018,Math.PI/2);break;
+  case'bath':R(w,.54,d,.06,wh,0,.27,0);R(w-.18,.06,d-.18,.05,fM('#CFE3EC',{roughness:.12}),0,.53,0);C(.015,.015,.16,st,-w/2+.12,.62,0);C(.012,.012,.14,st,-w/2+.18,.69,0,0,0,Math.PI/2);break;
+  case'show':R(w,.07,d,.02,wh,0,.035,0);[[0,d/2,w,.012],[w/2,0,.012,d]].forEach(([x,z,a,b])=>{B(a,1.9,b,glass,x,1.02,z);B(a+.01,.03,b+.01,st,x,1.97,z)});C(.01,.01,1.1,st,-w/2+.12,1.5,-d/2+.05);C(.1,.1,.02,st,-w/2+.2,2.04,-d/2+.2);C(.01,.01,.2,st,-w/2+.16,2.05,-d/2+.12,Math.PI/2);R(.12,.12,.04,.02,st,-w/2+.12,1.05,-d/2+.05);break;
+  case'wc':R(w,.36,.18,.03,wh,0,.6,-d/2+.1);R(.26,.36,.36,.08,wh,0,.18,-.05);{const o=ad(cyG(.2,.14,.2,28),wh,0,.33,.1);o.scale.z=1.28;const s=ad(cyG(.205,.205,.03,28),wh,0,.445,.1);s.scale.z=1.28;const l=ad(cyG(.2,.2,.02,28),fM('#FAFAF8',{roughness:.2}),0,.47,.1);l.scale.z=1.28}C(.02,.02,.02,st,0,.79,-d/2+.1);break;
+  case'basin':B(w,.5,d-.04,wd,0,.55,-.02);R(w+.02,.05,d,.015,wh,0,.83,0);{const o=ad(cyG(.2,.15,.09,28),wh,0,.88,.02);o.scale.x=1.15;const i=ad(cyG(.17,.12,.02,28),fM('#C9D8DF',{roughness:.2}),0,.92,.02);i.scale.x=1.15}C(.012,.012,.16,st,0,.94,-.17);C(.01,.01,.12,st,0,1.01,-.12,Math.PI/2);R(w-.06,.75,.02,.01,fM('#D5E4EC',{roughness:.05,metalness:.55}),0,1.5,-d/2+.015);B(w-.2,.04,.05,lamp,0,1.94,-d/2+.03);break;
+  case'car':{const bd=fM(col,{roughness:.22,metalness:.4}),gl=fM('#1B2733',{roughness:.08,metalness:.3}),ty=fM('#15181C',{roughness:.9});R(w,.5,d,.2,bd,0,.58,0);R(w-.06,.22,d-.25,.1,bd,0,.8,.02);R(w-.24,.5,2.15,.2,gl,0,1.12,.22);R(w-.32,.06,1.55,.03,bd,0,1.385,.25);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>{ad(cyG(.33,.33,.22,26),ty,i*(w/2-.1),.33,j*1.35,0,0,Math.PI/2);ad(cyG(.2,.2,.23,16),st,i*(w/2-.095),.33,j*1.35,0,0,Math.PI/2)});[-1,1].forEach(i=>{R(.34,.12,.06,.03,fM('#F5F8FB',{roughness:.1}),i*(w/2-.3),.68,-d/2+.03);R(.3,.1,.05,.02,fM('#A01F28',{roughness:.2}),i*(w/2-.27),.72,d/2-.03);R(.16,.1,.08,.03,bd,i*(w/2+.05),1,-.55)});B(w-.7,.14,.03,dk,0,.55,-d/2+.0);B(.5,.12,.02,wh,0,.42,-d/2-.005);break}
+  case'carp':[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>B(.09,2.35,.09,dk,i*(w/2-.1),1.17,j*(d/2-.2)));B(w,.05,d,fTM('ibr',3,5,{roughness:.45,metalness:.55}),0,2.42,0,0,0,.04);B(w,.12,.05,dk,0,2.36,-d/2+.05,0,0,.04);B(w,.12,.05,dk,0,2.36,d/2-.05,0,0,.04);plane3(g,w,d,fTM('paving',3,5),.004);break;
+  case'gset':C(.5,.5,.03,wd,0,.72,0,0,0,0,32);C(.035,.035,2.2,st,0,1.1,0);{const o=ad(RBC.umb||(RBC.umb=new THREE.ConeGeometry(1.25,.42,8)),fM('#F2EFE8',{roughness:.95,side:2}),0,2.28,0);o.castShadow=true}chair(0,-.85,0);chair(0,.85,Math.PI);chair(-.85,0,Math.PI/2);chair(.85,0,-Math.PI/2);break;
+  case'braai':{const bk=fTM('brick',1.5,.8);B(w,.75,d,bk,0,.375,0);R(w+.06,.06,d+.06,.01,fM('#9D988F'),0,.78,0);B(.12,.7,d,bk,-w/2+.35,1.15,0);B(.12,.7,d,bk,w/2-.35,1.15,0);B(w-.7,.7,.1,bk,0,1.15,-d/2+.05);B(w-.55,.12,d,bk,0,1.55,0);B(.4,.6,.35,bk,0,1.9,-.1);B(w-.85,.02,d-.2,dk,0,.98,.05);break}
+  case'bench':for(let i=0;i<4;i++)B(w,.03,.1,wd,0,.44,-.17+i*.12);for(let i=0;i<3;i++)B(w,.09,.025,wd,0,.58+i*.12,-d/2+.05,-.15);[-1,1].forEach(i=>{B(.05,.44,.45,dk,i*(w/2-.15),.22,0);B(.05,.5,.05,dk,i*(w/2-.15),.65,-d/2+.03,-.15)});break;
+  case'tree':C(.09,.16,2.1,fM('#6B4A2F',{roughness:1}),0,1.05,0);cloud([[0,2.95,0,1.05],[.62,2.55,.25,.72],[-.58,2.6,-.2,.76],[.1,2.5,-.62,.68],[-.15,2.45,.62,.66],[.25,3.45,-.1,.66]],[leaf,leaf2]);break;
+  case'palm':for(let i=0;i<9;i++)C(.1-.004*i,.115-.004*i,.42,fM(i%2?'#8A6B4A':'#7A5C3E',{roughness:1}),.02*i,.2+.4*i,0,0,0,-.04);for(let i=0;i<11;i++){const a=i*Math.PI*2/11,o=new THREE.Group();o.position.set(.18,3.72,0);o.rotation.y=a;for(let j=0;j<5;j++){const q=new THREE.Mesh(rbG(.36,.012,.3-.045*j,.005),i%2?leaf:leaf2);q.position.set(.2+.31*j,.2+.16*j-.085*j*j,0);q.rotation.z=.45-.32*j;q.castShadow=true;o.add(q)}g.add(o)}break;
+  case'hedge':R(w,.8,.46,.16,leaf,0,.42,0);cloud([[-.7,.62,.05,.26],[-.25,.66,-.03,.27],[.2,.63,.05,.26],[.68,.66,-.04,.27]],[leaf,leaf2]);break;
+  case'flow':B(w,.1,d,fM('#4A3526',{roughness:1}),0,.05,0);B(w+.08,.13,.05,fM('#9D988F'),0,.065,d/2+.02);for(let i=0;i<22;i++){const x=-w/2+.1+(i*.618%1)*(w-.2),z=-d/2+.1+(i*.382%1)*(d-.2);cloud([[x,.18,z,.085]],[i%2?leaf:leaf2]);const o=ad(RBC.fl||(RBC.fl=new THREE.SphereGeometry(.04,8,6)),fM(['#D94F70','#F2C6D2','#F7F4EA','#8E6BC2','#E9CF4F'][i%5],{roughness:.8}),x+.02,.27+(i%3)*.02,z)}break;
+  case'pool':B(w,.09,d,fM('#E4E0D7',{roughness:.7}),0,.03,0);B(w-.5,.02,d-.5,fM('#2FA7C9',{roughness:.04,metalness:.25,emissive:0x0a4a5c,emissiveIntensity:nt?1.2:.35}),0,.08,0);[0,1,2].forEach(i=>B(.5,.05,.05,st,w/2-.15,.25+i*.22,-.25,0,Math.PI/2));break;
+  case'lapa':{const th=fTM('thatch',4,2,{roughness:1});[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j])=>C(.07,.08,2.2,fM('#6B4A2F',{roughness:1}),i*(w/2-.3),1.1,j*(d/2-.3)));const o=ad(RBC.lp||(RBC.lp=new THREE.ConeGeometry(2.85,1.55,4)),th,0,2.95,0,0,Math.PI/4);plane3(g,w,d,fTM('paving',3,3),.006);C(.55,.55,.04,wd,0,.72,0,0,0,0,28);C(.05,.05,.7,dk,0,.35,0);chair(0,-.95,0);chair(0,.95,Math.PI);chair(-.95,0,Math.PI/2);chair(.95,0,-Math.PI/2);break}
+  }
+  R3.g.add(g);return g}
+function plane3(g,w,d,m,y){const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);f.rotation.x=-Math.PI/2;f.position.y=y;f.receiveShadow=true;g.add(f)}
+// soft light around a lamp, and the pool of light it throws on the floor
+let GLOW=null;function glowTex(){if(GLOW)return GLOW;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,140,1)');g.addColorStop(.25,'rgba(255,184,96,.5)');g.addColorStop(.6,'rgba(255,164,76,.15)');g.addColorStop(1,'rgba(255,150,60,0)');x.fillStyle=g;x.fillRect(0,0,128,128);GLOW=new THREE.CanvasTexture(c);GLOW.encoding=THREE.sRGBEncoding;return GLOW}
+function glowAt(g,x,y,z,s,o=.85){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:o}));m.position.set(x,y,z);m.scale.set(s,s,1);g.add(m)}
+function poolAt(x,y,z,s,o=.5,wall){const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:o}));if(wall)m.rotation.y=wall;else m.rotation.x=-Math.PI/2;m.position.set(x,y,z);R3.g.add(m)}
+function furniture(H,nt){furniNow().forEach(f=>{if(FU[f.t]&&(!S.low||FU[f.t].h<1.4||!roomObj(f.x,f.y)))furni3(f,H,nt)});if(!S.low)curtains(H)}
+// curtains at the windows of the rooms where people sit and sleep
+function curtains(H){windowsOf().forEach(w=>{const m=(w.a+w.b)/2,h=w.o==='h',inn=[-1,1].find(k=>{const r=h?roomObj(m,w.at+k*.3):roomObj(w.at+k*.3,m);return r&&has(r,'bed','lounge','living','sitting','dining','study')});if(!inn)return;const c=fM('#D6CFC1',{roughness:1}),rail=fM('#55606B',{metalness:.5,roughness:.4}),o=w.at+inn*.13,W=.34;
+  const P=(a,y,wd,hh,t,mt)=>{const q=new THREE.Mesh(rbG(h?wd:t,hh,h?t:wd,.02),mt);q.position.set(h?a:o,y,h?o:a);q.castShadow=q.receiveShadow=true;R3.g.add(q)};P(m,2.24,w.b-w.a+.7,.025,.025,rail);[w.a-.12,w.b+.12].forEach((e,i)=>{for(let j=0;j<4;j++)P(e+(i?1:-1)*(-.12+j*.08),1.17,.075,2.1,j%2?.06:.045,c)})})}
+// ---------- colours of the house ----------
+const FIN={wall:{n:'Outside walls',d:'#F1EBDE',o:[['#F1EBDE','cream'],['#FFFFFF','white'],['#D9DEE3','light grey'],['#8C959E','grey'],['#DCCDB4','sand'],['#B7C4B1','sage green'],['#C5D3DE','light blue']]},inw:{n:'Inside walls',d:'#F6F3EC',o:[['#F6F3EC','warm white'],['#FFFFFF','white'],['#DFE4E8','light grey'],['#E6DCCB','sand'],['#CFDCE4','light blue'],['#D5DFD0','light green']]},
+roof:{n:'Roof',d:'#59616A',o:[['#59616A','charcoal'],['#7E2F28','brick red'],['#2F5B45','green'],['#2F4F75','blue'],['#A9B2BA','silver'],['#5A4334','brown']]},rk:{n:'Roof kind',d:'ibr',o:[['ibr','IBR sheets'],['tile','Tiles']]},floor:{n:'Floor of the living rooms',d:'tileL',o:[['tileL','light tiles'],['tileG','grey tiles'],['wood','wood']]},fence:{n:'Wall fence',d:'brick',o:[['brick','face brick'],['plas','plastered and painted']]}};
+const fin=q=>S.fin[q]||FIN[q].d,hexN=c=>parseInt(c.slice(1),16);
+function finTex(k,x,W){const[kk,hx]=k.split(':'),[r,g,b]=[1,3,5].map(i=>parseInt(hx.slice(i,i+2),16)),f=(m,a=1)=>`rgba(${[r,g,b].map(v=>Math.max(0,Math.min(255,v*m|0))).join()},${a})`;
+  if(kk==='ibr'){for(let i=0;i<8;i++){const q=x.createLinearGradient(i*32,0,i*32+32,0);q.addColorStop(0,f(.68));q.addColorStop(.35,f(1.22));q.addColorStop(.5,f(1.02));q.addColorStop(1,f(.68));x.fillStyle=q;x.fillRect(i*32,0,32,W)}}
+  if(kk==='tile'){for(let j=0;j<8;j++)for(let i=0;i<8;i++){const q=x.createLinearGradient(i*32,0,i*32+32,0),m=.92+Math.random()*.16;q.addColorStop(0,f(.62*m));q.addColorStop(.4,f(1.2*m));q.addColorStop(1,f(.7*m));x.fillStyle=q;x.fillRect(i*32,j*32,32,32);x.fillStyle='rgba(0,0,0,.38)';x.fillRect(i*32,j*32+28,32,4)}}
+  if(kk==='plas'){x.fillStyle=hx;x.fillRect(0,0,W,W);for(let i=0;i<5000;i++){x.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*.05})`;x.fillRect(Math.random()*W,Math.random()*W,2,2)}}}
+function thatchTex(x,W){x.fillStyle='#8B7650';x.fillRect(0,0,W,W);for(let i=0;i<5200;i++){x.strokeStyle=`hsla(${38+Math.random()*8},${28+Math.random()*16}%,${28+Math.random()*36}%,.75)`;const a=Math.random()*W,b=Math.random()*W;x.beginPath();x.moveTo(a,b);x.lineTo(a+Math.random()*4-2,b+12+Math.random()*14);x.stroke()}for(let j=1;j<5;j++){x.fillStyle='rgba(40,28,12,.35)';x.fillRect(0,j*51,W,5)}}
+// ---------- lamps in 3D, each kind as it looks ----------
+function lamp3(it,on,H){const g=R3.g,low=S.low,q=lsOf(it),nt=R3.nt,top=low?1.12:H,lm=M(on?0xfff3c4:0xf4f4f0,{emissive:on?0xffd27a:0,emissiveIntensity:on?1.4:0,roughness:.3}),dk=fM('#2F3439',{roughness:.4,metalness:.4}),st=fM('#C3CAD1',{metalness:.75,roughness:.3}),out=!roomObj(it.x,it.y),C=(a,b,h,m,x,y,z,s=24)=>{const o=new THREE.Mesh(cyG(a,b,h,s),m);o.position.set(x,y,z);o.castShadow=m!==lm;g.add(o);return o},glow=(x,y,z,s,p,fy=.03)=>{if(!on)return;if(nt){glowAt(g,x,y,z,s);if(p)poolAt(x,fy,z,p,out?.62:.5)}};
+  if(out){if(q==='post'){C(.03,.04,.95,dk,it.x,.48,it.y,12);C(.08,.06,.2,lm,it.x,1.05,it.y);C(.11,.02,.05,dk,it.x,1.18,it.y);glow(it.x,1.05,it.y,1.3,3.4);return}
+    const b=bbox(),px=Math.min(Math.max(it.x,b.x),b.x+b.w),pz=Math.min(Math.max(it.y,b.y),b.y+b.h),dx=Math.sign(+(it.x-px).toFixed(3)),dz=Math.sign(+(it.y-pz).toFixed(3)),y=low?1:q==='flood'?2.45:2.2,hw=dx||dz,X=hw?px+dx*.08:it.x,Z=hw?pz+dz*.08:it.y;
+    if(q==='flood'){const o=bx(dz?.3:.07,.2,dz?.07:.3,dk,X+dx*.12,y,Z+dz*.12),o2=bx(dz?.26:.02,.16,dz?.02:.26,lm,X+dx*.16,y-.01,Z+dz*.16);[o,o2].forEach(m=>{if(dz)m.rotation.x=dz*.5;else m.rotation.z=-dx*.5});C(.03,.03,.05,M(0xffffff),X+dx*.1,y-.17,Z+dz*.1,12);glow(X+dx*.25,y,Z+dz*.25,1.6,8.5);return}
+    if(q==='wall'){C(.055,.055,.24,lm,X+dx*.05,y-.1,Z+dz*.05,18);bx(dz?.1:.03,.3,dz?.03:.1,dk,X-dx*.01,y-.1,Z-dz*.01)}else bx(dz?.26:.1,.13,dz?.1:.26,lm,X,y,Z);
+    glow(X+dx*.12,y,Z+dz*.12,1.25,5);if(on&&nt&&hw)poolAt(X-dx*.005,y-.1,Z-dz*.005,2.6,.55,dz?(dz>0?0:Math.PI):(dx>0?Math.PI/2:-Math.PI/2));return}
+  const p=q==='down'?2.6:q==='chand'||q==='strip'?6:4.4;
+  if(q==='pend'){C(.006,.006,.7,dk,it.x,top-.35,it.y,6);C(.07,.2,.2,on?lm:fM('#F2EFE8',{side:2,roughness:.7}),it.x,top-.78,it.y);glow(it.x,top-.85,it.y,1.2,p);return}
+  if(q==='chand'){C(.01,.01,.5,st,it.x,top-.25,it.y,8);C(.03,.05,.16,st,it.x,top-.56,it.y);for(let i=0;i<8;i++){const a=i*Math.PI/4,x=it.x+.34*Math.cos(a),z=it.y+.34*Math.sin(a),r=new THREE.Mesh(cyG(.008,.008,.34,6),st);r.position.set(it.x+.17*Math.cos(a),top-.6,it.y+.17*Math.sin(a));r.rotation.z=Math.PI/2;r.rotation.y=-a;g.add(r);C(.018,.018,.1,lm,x,top-.54,z,10)}glow(it.x,top-.55,it.y,2,p);return}
+  if(q==='tube'){const r=roomObj(it.x,it.y),hz=!r||r.w>=r.h;bx(hz?1.2:.07,.05,hz?.07:1.2,lm,it.x,top-.04,it.y);glow(it.x,top-.1,it.y,1.7,p);return}
+  if(q==='strip'){const r=roomObj(it.x,it.y);if(r){const i=.28;[[r.w-2*i,.03,r.x+r.w/2,r.y+i],[r.w-2*i,.03,r.x+r.w/2,r.y+r.h-i]].forEach(([a,b,x,z])=>bx(a,.02,b,lm,x,top-.06,z));[[r.h-2*i,r.x+i],[r.h-2*i,r.x+r.w-i]].forEach(([a,x])=>bx(.03,.02,a,lm,x,top-.06,r.y+r.h/2))}glow(it.x,top-.2,it.y,1.2,p+1.5);return}
+  if(q==='wall'){const w=nearWallN(it,.12),y=low?1:1.9;C(.05,.05,.22,lm,w.x,y,w.z,16);glow(w.x+w.nx*.1,y,w.z+w.nz*.1,1.2,2.6);return}
+  const r=q==='down'?.055:q==='panel'?.19:.1;C(r,r,q==='panel'?.045:.03,lm,it.x,top-.02,it.y,28);if(q==='bulb'){C(.05,.05,.04,wh3(),it.x,top-.03,it.y,16);C(.035,.03,.1,lm,it.x,top-.1,it.y,14)}glow(it.x,top-.12,it.y,q==='down'?.8:1.2,p)}
+const wh3=()=>fM('#F4F3EF',{roughness:.3});
+// ---------- the list of parts: electrical or furniture ----------
+let S0PM='el';
+function drawPal(){const el=S0PM==='el';$('#pal').innerHTML=(el?PGR.map(([n,ts])=>[n,ts.map(t=>[t,T[t].col,T[t].n])]):FG.map(g=>[g,Object.entries(FU).filter(([,v])=>v.g===g).map(([t,v])=>['f:'+t,'#8C9BAE',v.n])])).map(([n,a])=>`<div class="pg"><b>${n}</b>${a.map(([t,c,l])=>`<button data-t="${t}" aria-pressed="${S.tool===t}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>`).join('');$$('#pmode [data-pm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===S0PM));$('#furnBar').hidden=el;$('#fHide').setAttribute('aria-pressed',!S.fhide)}
+$('#pmode').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;S0PM=b.dataset.pm;S.tool=null;S.sel=null;drawPal();draw()};
+$('#fAuto').onclick=()=>{push();S.furni=autoFurni().map(f=>({...f,id:uid++}));draw();toast(`${S.furni.length} pieces placed. Drag them, or tap one to turn it or change its colour`)};
+$('#fClr').onclick=()=>{if(!S.furni.length)return toast('No furniture on the plan');push();S.furni=[];draw();toast('Furniture removed from the plan. Undo brings it back')};
+$('#fHide').onclick=()=>{S.fhide=!S.fhide;$('#fHide').setAttribute('aria-pressed',!S.fhide);draw()};
+// colours of the house, under the 3D view
+function drawFin(){$('#finBox').innerHTML=Object.entries(FIN).map(([k0,v])=>`<div class="opt"><b>${v.n}</b><div class="bar" style="margin:6px 0 2px">${v.o.map(([c,n])=>`<button data-fk="${k0}" data-fv="${c}" aria-pressed="${fin(k0)===c}">${c[0]==='#'?`<i style="display:inline-block;width:18px;height:18px;border-radius:4px;background:${c};border:1px solid var(--line2);vertical-align:-4px;margin-right:6px"></i>`:''}${n}</button>`).join('')}</div></div>`).join('')}
+$('#finBox').onclick=e=>{const b=e.target.closest('[data-fk]');if(!b)return;S.fin[b.dataset.fk]=b.dataset.fv;drawFin();build3();save()};
+const V3HIDE=['geyser','photo','erod','nvr'];
+/*/WSFURN*/
 function richItem(it,on,roofOn,RF,H){
-  const g=R3.g,low=S.low;
+  const g=R3.g,low=S.low;if(richMore(it,on,H))return true;
   if(['switch','sw2','swi','socket'].includes(it.t)&&roomObj(it.x,it.y)){const w=nearWallN(it,.075),sock=it.t==='socket',pl=bx(sock?.146:.086,.086,.012,M(0xf7f7f3,{roughness:.35}),w.x,T[it.t].h,w.z);pl.rotation.y=w.ry;
     if(sock)[-1,1].forEach(k=>{const d=bx(.045,.035,.006,M(0x2c3035),w.x+w.tx*k*.035+w.nx*.007,T[it.t].h-.008,w.z+w.tz*k*.035+w.nz*.007);d.rotation.y=w.ry});
     const rk=bx(sock?.012:.03,sock?.018:.045,.012,M(on?0xFFD93B:0xe9e9e4,{roughness:.3}),w.x+(sock?w.tx*.058:0)+w.nx*.009,T[it.t].h+(sock?.025:0),w.z+(sock?w.tz*.058:0)+w.nz*.009);rk.rotation.y=w.ry;return true}
-  if(it.t==='light'){const out=!roomObj(it.x,it.y),mat=M(on?0xfff3c4:0xf4f4f0,{emissive:on?0xffd27a:0,emissiveIntensity:on?1.4:0,roughness:.3});
-    if(out){const b=bbox(),px=Math.min(Math.max(it.x,b.x),b.x+b.w),pz=Math.min(Math.max(it.y,b.y),b.y+b.h),dx=Math.sign(it.x-px),dz=Math.sign(it.y-pz);bx(dz?.26:.1,.13,dz?.1:.26,mat,px+dx*.08,low?1:2.2,pz+dz*.08);return true}
-    const c=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.045,24),mat);c.position.set(it.x,(low?1.12:H)-.03,it.y);g.add(c);return true}
+  if(it.t==='light'){lamp3(it,on,H);return true}
   if(it.t==='db'||it.t==='inv'||it.t==='meter'){const w=nearWallN(it,it.t==='db'?.13:.15),sz={db:[.42,.5,.11],inv:[.4,.55,.17],meter:[.32,.45,.16]}[it.t],m=bx(sz[0],sz[1],sz[2],M(it.t==='meter'?0xd0d7de:0xf4f4f2,{roughness:.4,metalness:.1}),w.x,T[it.t].h,w.z);m.rotation.y=w.ry;
     const d=bx(it.t==='db'?.36:.16,it.t==='db'?.02:.09,.005,M(it.t==='db'?0x9aa3ad:0x14232b,{roughness:.3}),w.x+w.nx*(sz[2]/2+.003),T[it.t].h+(it.t==='db'?.12:.1),w.z+w.nz*(sz[2]/2+.003));d.rotation.y=w.ry;
     if(it.t==='inv'){const sc=solCalc(),fz=sz[2]/2+.006,fy=w.nx*fz,lab=(id,sub,W,H,px,py,pz,dz)=>{return nzPlate(id,sub,W,H,px+w.nx*dz,py,pz+w.nz*dz,Math.atan2(w.nx,w.nz))};
@@ -1954,19 +2267,19 @@ function walkStart(n){const r=S.house.find(q=>q.n===n);if(!r)return;const cx=r.x
 
 function build3(){
   if(!R3)return;clear3();
-  const nt=(S.sim&&night())||(PV&&PV.power);R3.sc.background=nt?new THREE.Color(0x0b1626):skyTex();R3.sc.fog=new THREE.Fog(nt?0x0b1626:0xdfeef7,60,220);R3.hemi.intensity=nt?.22:.75;R3.hemi.color.set(nt?0x8aa0c8:0xdfefff);R3.dl.intensity=nt?.08:1.15;
+  const nt=V3?V3.nt:(S.sim&&night())||(PV&&PV.power);R3.nt=nt;R3.sc.background=nt?new THREE.Color(0x0b1626):skyTex();R3.sc.fog=new THREE.Fog(nt?0x0b1626:0xdfeef7,60,220);R3.hemi.intensity=nt?.22:.75;R3.hemi.color.set(nt?0x8aa0c8:0xdfefff);R3.dl.intensity=nt?.08:1.15;if(V3&&!nt){R3.hemi.intensity=V3.in?1.08:.92;R3.dl.intensity=V3.in?.55:1.25}R3.dl.color.set(nt?0x9fb4dc:0xfff4e0);
   if(S.est3&&!PV)return buildEstate3();
   const roofOn=PV?PV.roof:S.roof,g=R3.g,H=S.low?1.1:2.7,wm=M(0xf4f1ea),fm=M(0xa08f7a),P=plot(),b=bbox();
   R3.t.set(b.x+b.w/2,0,b.y+b.h/2);
   {const sel=$('#bWalk'),opts=S.house.filter(r=>!has(r,'corridor','passage')).map(r=>r.n);if(sel.options.length!==opts.length+1)sel.innerHTML='<option value="">Walk inside…</option>'+opts.map(n=>`<option>${esc(n)}</option>`).join('')}
-  const RF=shell(H,roofOn&&!S.walk);if(S.furn!==false&&!PV)furniture(H);
-  {const dl=R3.dl,e=Math.max(P.w,P.h)*.8+4,cam=dl.shadow.camera;cam.left=cam.bottom=-e;cam.right=cam.top=e;cam.near=1;cam.far=120;cam.updateProjectionMatrix();dl.position.set(b.x+b.w/2+9,32,b.y+b.h/2-16);dl.target.position.set(b.x+b.w/2,0,b.y+b.h/2)}
+  const RF=shell(H,roofOn&&!S.walk);if((S.furn!==false||V3)&&!PV)furniture(H,nt);
+  {const dl=R3.dl,e=Math.max(P.w,P.h)*.8+4,cam=dl.shadow.camera;cam.left=cam.bottom=-e;cam.right=cam.top=e;cam.near=1;cam.far=120;cam.updateProjectionMatrix();dl.position.set(b.x+b.w/2+(V3?V3.sx||-14:9),V3?24:32,b.y+b.h/2+(V3?V3.sz||20:-16));dl.target.position.set(b.x+b.w/2,0,b.y+b.h/2)}
   const cs=circuits(),m=circOf(cs);
-  const mk=(it,col)=>{const w=['light','geyser','pv','tank','bore','gen','acout','erod','stove'].includes(it.t)||!roomObj(it.x,it.y)?{x:it.x,z:it.y}:nearWall(it),sp=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),M(col,{emissive:0x006A72}));sp.position.set(w.x,Math.min(T[it.t].h||.3,2.6)||.3,w.z);g.add(sp)};
-  const bk=it=>{if(it.t==='light'){const c=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.05,12),M(0x8c959f));c.position.set(it.x,2.68,it.y);g.add(c);return}const w=nearWall(it),bo=bx(it.t==='socket'?.16:.1,.1,.05,M(0x6e7781),w.x,T[it.t].h||1.2,w.z);bo.rotation.y=w.ry};
-  S.items.forEach(it=>{const n0=g.children.length;tagItem(it,n0);
+  const mk=(it,col)=>{const w=['light','fan','smoke','wifi','geyser','pv','tank','bore','boost','gen','acout','erod','stove'].includes(it.t)||!roomObj(it.x,it.y)?{x:it.x,z:it.y}:nearWall(it),sp=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),M(col,{emissive:0x006A72}));sp.position.set(w.x,Math.min(T[it.t].h||.3,2.6)||.3,w.z);g.add(sp)};
+  const bk=it=>{if(['light','fan','smoke'].includes(it.t)){const c=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.05,12),M(0x8c959f));c.position.set(it.x,2.68,it.y);g.add(c);return}const w=nearWall(it),bo=bx(it.t==='socket'?.16:.1,.1,.05,M(0x6e7781),w.x,T[it.t].h||1.2,w.z);bo.rotation.y=w.ry};
+  S.items.forEach(it=>{const n0=g.children.length;tagItem(it,n0);if(V3&&V3.clean&&V3HIDE.includes(it.t))return;
     if(PV){const st=PV.item(it);if(st==='hide')return;if(st==='mark'){mk(it,0x00A5B2);return}if(st==='box'){if(['geyser','stove'].includes(it.t)){mk(it,0x00A5B2);return}bk(it);return}}
-    const t=T[it.t],cid=m[it.id],on=PV?!!(PV.power&&it.t==='light'):S.sim&&(isSw(it.t)?S.swpos[it.id]:it.t==='gen'?S.genOn:live(it,cid)>0);
+    const t=T[it.t],cid=m[it.id],on=V3?V3.nt&&['light','ac'].includes(it.t):PV?!!(PV.power&&it.t==='light'):S.sim&&(isSw(it.t)?S.swpos[it.id]:it.t==='gen'?S.genOn:live(it,cid)>0);
     if(richItem(it,on,roofOn&&!S.walk,RF,H))return;
     if(it.t==='light'){const s=new THREE.Mesh(new THREE.SphereGeometry(on?.2:.13,16,12),M(on?0xffd54a:0xf2f2f2,{emissive:on?0xffb300:0x000000}));s.position.set(it.x,S.low?1.3:2.6,it.y);g.add(s);return}
     if(it.t==='pv'){if(!roofOn)return;const p=bx(1.1,.05,2.3,M(0x1d3b6e,{emissive:0x0a1a33}),it.x,3.9,it.y);p.rotation.x=-.2;return}
@@ -2007,14 +2320,14 @@ function build3(){
   if(on3('cab'))strapGroups().forEach(gp=>{const C=CC[S.cc],hx=x=>parseInt(x.slice(1),16),y=S.low?1.2:2.85;for(let j=1;j<gp.length;j++){const a=nearWall(gp[j-1],.18),c=nearWall(gp[j],.18);C.S.forEach((col,k2)=>{const o=k2?.05:-.05;line([new THREE.Vector3(a.x+o,1.2,a.z+o),new THREE.Vector3(a.x+o,y,a.z+o),new THREE.Vector3(c.x+o,y,a.z+o),new THREE.Vector3(c.x+o,y,c.z+o),new THREE.Vector3(c.x+o,1.2,c.z+o)],hx(col),1,0,PF('cab'))})}});
   if(S.w3||PV){const db=S.items.find(i=>i.t==='db');if(db){const y=S.low?1.2:2.85,dw=nearWall(db,.18);
     cs.forEach(c=>{const V=(a,b,cc)=>new THREE.Vector3(a,b,cc),pts=[V(dw.x,1.6,dw.z),V(dw.x,y,dw.z)];let cur={x:dw.x,y:dw.z};
-      route(c.items,{x:dw.x,y:dw.z}).forEach(p=>{const q=['light','geyser'].includes(p.t)||!roomObj(p.x,p.y)?{x:p.x,z:p.y}:nearWall(p,.18);pts.push(V(q.x,y,cur.y),V(q.x,y,q.z),V(q.x,Math.min(T[p.t].h,y),q.z),V(q.x,y,q.z));cur={x:q.x,y:q.z}});
+      route(c.items,{x:dw.x,y:dw.z}).forEach(p=>{const q=CEIL.includes(p.t)||!roomObj(p.x,p.y)?{x:p.x,z:p.y}:nearWall(p,.18);pts.push(V(q.x,y,cur.y),V(q.x,y,q.z),V(q.x,Math.min(T[p.t].h,y),q.z),V(q.x,y,q.z));cur={x:q.x,y:q.z}});
       const op=S.sim&&S.cb[c.id]===false?.2:1;if(on3('cond'))line(pts,0x8c959f,.6,.075,PF('cond'));if(!on3('cab'))return;
       if(S.cab==='cir'&&!PV)line(pts,c.col,op);else{const C=CC[S.cc],h=x=>parseInt(x.slice(1),16);[[h(phCol(c.id)),-.05],[h(C.N),0],[0x2da44e,.05]].forEach(([col,o])=>line(pts.map(v=>V(v.x+o,v.y,v.z+o)),col,op,0,PF('cab')))}})}}
-  if(PV&&PV.chase!=null){const wl=S.items.filter(i=>roomObj(i.x,i.y)&&['switch','sw2','swi','socket','db','inv','cos','ac'].includes(i.t));wl.forEach(it=>{if((PV.ord[it.id]??0)>PV.chase)return;const w=nearWall(it,.075),hh=T[it.t].h,ch=bx(.07,2.8-hh,.02,M(0x4a4f55),w.x,(2.8+hh)/2,w.z);ch.rotation.y=w.ry})}
-  if(PV&&PV.test!=null){const pts=S.items.filter(i=>T[i.t].c).sort((a,b)=>PV.ord[a.id]-PV.ord[b.id]),k=Math.floor(PV.test*pts.length);pts.forEach((it,j)=>{if(j>k)return;const w=it.t==='light'||!roomObj(it.x,it.y)?{x:it.x,z:it.y}:nearWall(it,.2),sp=new THREE.Mesh(new THREE.SphereGeometry(j===k?.16:.1,12,8),M(j===k?0xFFD93B:0x2ecc71,{emissive:j===k?0xffa000:0x1a9a4a}));sp.position.set(w.x,Math.min(T[it.t].h,2.6)+.3,w.z);g.add(sp)})}
-  if(S.walk&&nt){S.items.filter(i=>i.t==='light'&&live(i,m[i.id])>0).sort((a,c)=>Math.hypot(a.x-S.walk.x,a.y-S.walk.z)-Math.hypot(c.x-S.walk.x,c.y-S.walk.z)).slice(0,6).forEach(i=>{const pl=new THREE.PointLight(0xffd9a8,1.6,9,2);pl.position.set(i.x,H-.25,i.y);g.add(pl)})}
-  if(S.walk&&nt)R3.hemi.intensity=.12;
-  if(!S.walk)flushLines(segBy);
+  if(PV&&PV.chase!=null){const wl=S.items.filter(i=>roomObj(i.x,i.y)&&['switch','sw2','swi','socket','socket1','spur','shaver','bell','xfan','db','inv','cos','ac'].includes(i.t));wl.forEach(it=>{if((PV.ord[it.id]??0)>PV.chase)return;const w=nearWall(it,.075),hh=T[it.t].h,ch=bx(.07,2.8-hh,.02,M(0x4a4f55),w.x,(2.8+hh)/2,w.z);ch.rotation.y=w.ry})}
+  if(PV&&PV.test!=null){const pts=S.items.filter(i=>T[i.t].c).sort((a,b)=>PV.ord[a.id]-PV.ord[b.id]),k=Math.floor(PV.test*pts.length);pts.forEach((it,j)=>{if(j>k)return;const w=CEIL.includes(it.t)||!roomObj(it.x,it.y)?{x:it.x,z:it.y}:nearWall(it,.2),sp=new THREE.Mesh(new THREE.SphereGeometry(j===k?.16:.1,12,8),M(j===k?0xFFD93B:0x2ecc71,{emissive:j===k?0xffa000:0x1a9a4a}));sp.position.set(w.x,Math.min(T[it.t].h,2.6)+.3,w.z);g.add(sp)})}
+  if(S.walk&&nt){S.items.filter(i=>i.t==='light'&&(V3||live(i,m[i.id])>0)).sort((a,c)=>Math.hypot(a.x-S.walk.x,a.y-S.walk.z)-Math.hypot(c.x-S.walk.x,c.y-S.walk.z)).slice(0,6).forEach(i=>{const pl=new THREE.PointLight(0xffd9a8,V3?.85:1.6,9,2);pl.position.set(i.x,H-.25,i.y);g.add(pl)})}
+  if(S.walk&&nt)R3.hemi.intensity=V3?.3:.12;
+  if(!S.walk&&!(V3&&V3.clean))flushLines(segBy);
   R3.place();
 }
 function buildEstate3(){
@@ -2045,6 +2358,72 @@ $('#bW3').onclick=()=>{S.w3=!S.w3;setP('#bW3',S.w3);build3()};
 $('#bTop').onclick=()=>{if(!R3)return;R3.ph=.05;R3.th=Math.PI/2;R3.place()};
 $('#bIso').onclick=()=>{if(!R3)return;R3.ph=.95;R3.th=.9;R3.place()};
 
+/*WSSHEETS*/
+// ---------- drawing sheets in millimetres ----------
+// One list of lines, circles and texts becomes a picture on the screen, a PDF, a PNG and an AutoCAD file (DXF). Nothing is sent anywhere: the files are made on the phone.
+const tW=(()=>{const a='278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number),b='278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'.split(' ').map(Number);
+  return(s,h,bold)=>{let w=0;for(const c of s){const n=c.charCodeAt(0)-32;w+=n>=0&&n<95?(bold?b:a)[n]:c==='·'||c==='’'?278:c==='²'||c==='³'?333:c==='—'?1000:556}return w*h/1000}})();
+// writes text in lines that fit a width (mm)
+function shWrap(t,w,h,b){const out=[];String(t).split('\n').forEach(p=>{let l='';p.split(/\s+/).forEach(q=>{const n=l?l+' '+q:q;if(l&&tW(n,h,b)>w){out.push(l);l=q}else l=n});out.push(l)});return out}
+function SH(w,h,o={}){const P=[],A=(k,q)=>{P.push({k,l:me.lay,...q});return me},me={w,h,P,lay:'0',scale:0,...o,
+  on(l){me.lay=l;return me},
+  line(pts,q={}){return A('p',{pts,c:'#0B132B',w:.18,...q})},
+  poly(pts,q={}){return A('p',{pts,z:1,c:'#0B132B',w:.18,...q})},
+  rect(x,y,a,b,q={}){return A('p',{pts:[[x,y],[x+a,y],[x+a,y+b],[x,y+b]],z:1,c:'#0B132B',w:.18,...q})},
+  circ(x,y,r,q={}){return A('c',{x,y,r,c:'#0B132B',w:.18,...q})},
+  arc(x,y,r,a0,a1,q={}){const n=Math.max(3,Math.ceil(Math.abs(a1-a0)/12)),t=i=>(a0+(a1-a0)*i/n)*Math.PI/180;return me.line([...Array(n+1)].map((_,i)=>[x+r*Math.cos(t(i)),y+r*Math.sin(t(i))]),q)},
+  // a soft bow from one point to another, as wires are drawn on a layout
+  bow(a,b,f=.16,q={}){const mx=(a[0]+b[0])/2-(b[1]-a[1])*f,my=(a[1]+b[1])/2+(b[0]-a[0])*f,pts=[];for(let i=0;i<=10;i++){const t=i/10,u=1-t;pts.push([u*u*a[0]+2*u*t*mx+t*t*b[0],u*u*a[1]+2*u*t*my+t*t*b[1]])}return me.line(pts,q)},
+  text(x,y,s,q={}){return A('t',{x,y,s:String(s),h:2.5,a:'start',c:'#0B132B',...q})},
+  para(x,y,s,wd,q={}){const hh=q.h||2.5,L=shWrap(s,wd,hh,q.b);L.forEach((l,i)=>me.text(x,y+i*hh*1.38,l,q));return y+L.length*hh*1.38},
+  img(x,y,a,b,src){return A('i',{x,y,w:a,h:b,src})},
+  // table: cols [{w,t,a}], rows of cells (text or {t,b,c,f}). Gives back the y under the table
+  table(x,y,cols,rows,q={}){const hh=q.h||2.3,pd=q.p||1.1,X=[x];cols.forEach(c=>X.push(X[X.length-1]+c.w));const lh=hh*1.3,row=(cells,head,f)=>{const L=cells.map((c,i)=>{const t=c&&typeof c==='object'?c.t:c;return shWrap(t??'',cols[i].w-2*pd,hh,head||(c&&c.b))}),n=Math.max(...L.map(l=>l.length)),H=Math.max(q.rh||0,n*lh+pd*1.4);if(head||f)me.rect(x,y,X[X.length-1]-x,H,{c:null,f:head?'#0B132B':f});
+      cells.forEach((c,i)=>{const o2=c&&typeof c==='object'?c:{},al=cols[i].a||'start',tx=al==='end'?X[i+1]-pd:al==='middle'?(X[i]+X[i+1])/2:X[i]+pd,y0=y+(H-L[i].length*lh)/2+hh*.98;L[i].forEach((l,j)=>me.text(tx,y0+j*lh,l,{h:hh,a:al,b:head||o2.b,c:head?'#FFFFFF':o2.c||'#0B132B'}))});
+      y+=H;me.line([[x,y],[X[X.length-1],y]],{c:'#B8C3D2',w:.12})};
+    const y0=y;if(cols.some(c=>c.t))row(cols.map(c=>c.t||''),1);rows.forEach((r,i)=>row(r,0,q.zebra&&i%2?'#F5F7FA':null));if(q.grid!==false){X.forEach(v=>me.line([[v,y0],[v,y]],{c:'#B8C3D2',w:.12}));me.rect(x,y0,X[X.length-1]-x,y-y0,{w:.2})}return y}};
+  return me}
+const n2=v=>+v.toFixed(3);
+function shSVG(o,cls=''){const e=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  return`<svg class="${cls}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${o.w} ${o.h}" font-family="Helvetica,Arial,Liberation Sans,sans-serif"><rect width="${o.w}" height="${o.h}" fill="#fff"/>`+o.P.map(p=>{const st=p.c?` stroke="${p.c}" stroke-width="${p.w}"${p.d?` stroke-dasharray="${p.d.join(' ')}"`:''} stroke-linejoin="round" stroke-linecap="${p.d?'butt':'round'}"`:'';
+    if(p.k==='p')return`<path d="M${p.pts.map(q=>n2(q[0])+' '+n2(q[1])).join('L')}${p.z?'z':''}" fill="${p.f||'none'}"${p.o?` fill-opacity="${p.o}"`:''}${st}/>`;
+    if(p.k==='c')return`<circle cx="${n2(p.x)}" cy="${n2(p.y)}" r="${n2(p.r)}" fill="${p.f||'none'}"${st}/>`;
+    if(p.k==='t')return`<text x="${n2(p.x)}" y="${n2(p.y)}" font-size="${p.h}" text-anchor="${p.a}"${p.b?' font-weight="700"':''} fill="${p.c}"${p.r?` transform="rotate(${p.r} ${n2(p.x)} ${n2(p.y)})"`:''}>${e(p.s)}</text>`;
+    if(p.k==='i')return`<image x="${n2(p.x)}" y="${n2(p.y)}" width="${n2(p.w)}" height="${n2(p.h)}" href="${p.src}" preserveAspectRatio="xMidYMid slice"/>`;return''}).join('')+'</svg>'}
+// PDF, written by hand: vector lines, the standard fonts Helvetica and Helvetica Bold, and JPEG pictures
+const PDFC={'Ω':'ohm','≥':'>=','≤':'<=','✓':'ok','✗':'x','″':'"','⅜':'3/8','⅝':'5/8','→':'->','−':'-','₂':'2'},PDFW={'–':150,'—':151,'‘':145,'’':146,'“':147,'”':148,'•':149,'…':133,'™':153,'€':128};
+function shPDF(sheets){const K=72/25.4,enc=new TextEncoder(),parts=[],off=[];let len=0;const W=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);len+=u.length},obj=(n,b)=>{off[n]=len;W(n+' 0 obj\n');b();W('\nendobj\n')};
+  const col=(c,s)=>{const v=parseInt(c.slice(1),16);return[(v>>16&255)/255,(v>>8&255)/255,(v&255)/255].map(q=>n2(q)).join(' ')+(s?' RG ':' rg ')};
+  const str=s=>{let r='';for(const ch0 of s)for(const ch of PDFC[ch0]||ch0){const c=PDFW[ch]||ch.charCodeAt(0);r+=c>255?'?':c<32||c>126||'()\\'.includes(ch)?'\\'+c.toString(8).padStart(3,'0'):ch}return r};
+  const imgs=[],N=sheets.length;W('%PDF-1.4\n%\u00e2\u00e3\n');const base=5,page=i=>base+i*2;let next=base+N*2;
+  const body=(o)=>{let r='1 j 1 J ',used=[];const X=v=>n2(v*K),Y=v=>n2((o.h-v)*K);
+    o.P.forEach(p=>{if(p.k==='t'){const w=tW(p.s,p.h,p.b),dx=p.a==='middle'?-w/2:p.a==='end'?-w:0,a=-(p.r||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);r+=`BT ${col(p.c)}/F${p.b?2:1} ${n2(p.h*K)} Tf ${n2(c)} ${n2(s)} ${n2(-s)} ${n2(c)} ${n2((p.x+dx*c)*K)} ${n2((o.h-p.y+dx*s)*K)} Tm (${str(p.s)}) Tj ET\n`;return}
+      if(p.k==='i'){if(!p.src)return;let q=imgs.find(z=>z.src===p.src);if(!q){q={src:p.src,n:next++,id:imgs.length};imgs.push(q)}used.push(q);
+        const bx=[X(p.x),n2((o.h-p.y-p.h)*K),n2(p.w*K),n2(p.h*K)],[iw,ih]=jpegSize(q),s=Math.max(p.w/iw,p.h/ih),W2=iw*s,H2=ih*s;r+=`q ${bx.join(' ')} re W n ${n2(W2*K)} 0 0 ${n2(H2*K)} ${n2((p.x-(W2-p.w)/2)*K)} ${n2((o.h-p.y-p.h-(H2-p.h)/2)*K)} cm /I${q.id} Do Q\n`;return}
+      if(p.c)r+=col(p.c,1)+n2(p.w*K)+' w ';r+=p.d?`[${p.d.map(v=>n2(v*K)).join(' ')}] 0 d 0 J `:'[] 0 d 1 J ';if(p.f)r+=(p.o?`/G${Math.round(p.o*10)} gs `:'')+col(p.f);
+      if(p.k==='p')r+=p.pts.map((q,i)=>`${X(q[0])} ${Y(q[1])} ${i?'l':'m'} `).join('')+(p.z?'h ':'');else{const z=p.r*.5523,x=p.x,y=p.y,R=p.r,q=(a,b)=>X(a)+' '+Y(b)+' ';r+=q(x+R,y)+'m '+q(x+R,y+z)+q(x+z,y+R)+q(x,y+R)+'c '+q(x-z,y+R)+q(x-R,y+z)+q(x-R,y)+'c '+q(x-R,y-z)+q(x-z,y-R)+q(x,y-R)+'c '+q(x+z,y-R)+q(x+R,y-z)+q(x+R,y)+'c h '}
+      r+=(p.f&&p.c?'B':p.f?'f':p.c?'S':'n')+(p.f&&p.o?' /G10 gs':'')+'\n'});return{r,used}};
+  obj(1,()=>W('<</Type/Catalog/Pages 2 0 R>>'));obj(3,()=>W('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'));obj(4,()=>W('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'));
+  sheets.forEach((o,i)=>{const{r,used}=body(o),b=enc.encode(r);obj(page(i),()=>W(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${n2(o.w*K)} ${n2(o.h*K)}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>/ExtGState<<${[1,2,3,4,5,6,7,8,9,10].map(q=>`/G${q}<</ca ${q/10}>>`).join('')}>>${used.length?`/XObject<<${[...new Set(used)].map(q=>`/I${q.id} ${q.n} 0 R`).join('')}>>`:''}>>/Contents ${page(i)+1} 0 R>>`));obj(page(i)+1,()=>{W(`<</Length ${b.length}>>stream\n`);W(b);W('\nendstream')})});
+  obj(2,()=>W(`<</Type/Pages/Kids[${sheets.map((_,i)=>page(i)+' 0 R').join(' ')}]/Count ${N}>>`));
+  imgs.forEach(q=>obj(q.n,()=>{const[w,h]=jpegSize(q);W(`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${q.b.length}>>stream\n`);W(q.b);W('\nendstream')}));
+  const x0=len;W(`xref\n0 ${next}\n0000000000 65535 f \n`);for(let i=1;i<next;i++)W(String(off[i]).padStart(10,'0')+' 00000 n \n');W(`trailer<</Size ${next}/Root 1 0 R>>\nstartxref\n${x0}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+function jpegSize(q){if(q.s)return q.s;const t=atob(q.src.split(',')[1]),b=q.b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i);let i=2;while(i<b.length){if(b[i]!==255){i++;continue}const m=b[i+1];if(m>=0xC0&&m<=0xC3)return q.s=[b[i+7]*256+b[i+8],b[i+5]*256+b[i+6]];i+=2+b[i+2]*256+b[i+3]}return q.s=[4,3]}
+// AutoCAD file: format R12, which every CAD program opens. The whole sheet is multiplied by the scale, so 1 unit = 1 mm in the real house
+function shDXF(o){const f=o.scale||1,L=[],w=(...a)=>L.push(...a),Y=y=>n2((o.h-y)*f),X=x=>n2(x*f),lays=[...new Set(o.P.map(p=>p.l))],COL={'A-WALL':7,'A-DOOR':8,'A-FURN':9,'A-DIMS':3,'A-TEXT':7,'E-LIGHT':2,'E-SWITCH':4,'E-POWER':5,'E-APPL':1,'E-SOLAR':3,'E-EARTH':3,'P-WATER':4,'M-AIRCON':4,'E-SECURITY':6,'E-DATA':5,'E-CIRCUIT':8,'SHEET':7},u=s=>[...s].map(c=>c.charCodeAt(0)>126?'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'):c).join('');
+  w(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$EXTMIN',10,0,20,0,9,'$EXTMAX',10,X(o.w),20,n2(o.h*f),0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LTYPE',70,2,0,'LTYPE',2,'CONTINUOUS',70,0,3,'Solid',72,65,73,0,40,0,0,'LTYPE',2,'DASHED',70,0,3,'Dashed',72,65,73,2,40,n2(3*f),49,n2(2*f),49,n2(-f),0,'ENDTAB',0,'TABLE',2,'LAYER',70,lays.length);
+  lays.forEach(l=>w(0,'LAYER',2,l,70,0,62,COL[l]||7,6,'CONTINUOUS'));w(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
+  o.P.forEach(p=>{const lt=p.d?[6,'DASHED']:[];if(p.k==='p'){if(p.f&&p.f!=='#FFFFFF'&&!p.o&&(p.pts.length===3||p.pts.length===4)){const q=p.pts,z=[q[0],q[1],q[3]||q[2],q[2]];w(0,'SOLID',8,p.l);z.forEach((v,i)=>w(10+i,X(v[0]),20+i,Y(v[1])));if(!p.c)return}if(!p.c)return;w(0,'POLYLINE',8,p.l,...lt,66,1,70,p.z?1:0,10,0,20,0);p.pts.forEach(v=>w(0,'VERTEX',8,p.l,10,X(v[0]),20,Y(v[1])));w(0,'SEQEND',8,p.l)}
+    else if(p.k==='c')w(0,'CIRCLE',8,p.l,10,X(p.x),20,Y(p.y),40,n2(p.r*f));
+    else if(p.k==='t'&&p.s&&p.c!=='#FFFFFF')w(0,'TEXT',8,p.l,10,X(p.x),20,Y(p.y),40,n2(p.h*.72*f),1,u(p.s),50,-(p.r||0),72,p.a==='middle'?1:p.a==='end'?2:0,11,X(p.x),21,Y(p.y))});
+  w(0,'ENDSEC',0,'EOF');return new Blob([L.join('\n')+'\n'],{type:'application/dxf'})}
+// picture of a sheet, for WhatsApp
+function shPNG(o,px=2600){return new Promise((ok,no)=>{const im=new Image,s=shSVG(o).replace('<svg ',`<svg width="${px}" height="${Math.round(px*o.h/o.w)}" `);im.onload=()=>{const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*o.h/o.w);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('no picture')),'image/png')};im.onerror=()=>no(new Error('no picture'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+// hands a file to the person: the share window of the phone when it can take files, else a download
+const fileName=t=>{const j=S.job&&JOBS[S.job]&&JOBS[S.job].client;return('NAZON '+(j?j+' ':'')+t).replace(/[^\w .-]+/g,' ').replace(/ +/g,' ').trim()};
+async function giveFile(blob,name,share){const f=new File([blob],name,{type:blob.type});if(share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);toast(share?'Saved in your downloads. Send it from there.':name+' saved')}
+/*/WSSHEETS*/
 /*WSCON*/
 // ---------- connections: moving wiring diagrams ----------
 // Every wire has a current in amperes that comes from a small calculation of the running system. The dots move with it:
@@ -2511,7 +2890,7 @@ CXS.sock=['Sockets',()=>scSockets()];CXS.light=['Lights',()=>scLights()];CXS.gey
 // ---- aircon ----
 function scAircon(){
   const st=CX.st.ac=Object.assign({on:true,iso:true,run:true,T:31,set:24},CX.st.ac||{}),c=cxCirc('A'),z=cxNew(400,600),ok=()=>st.on!==false&&st.iso!==false&&st.run,Pw=()=>ok()?Math.max(120,Math.min(1200,120+(st.T-st.set)*420)):0,Io=()=>ok()?Math.max(0,Pw()-40)/230:0,I=()=>ok()?Pw()/230:0,g=()=>ok()?2+Pw()/300:0,f=cxFeed(z,17,22,c,st,I);
-  z.t(136,34,`Circuit ${c.id}: aircon 12,000 BTU, ${c.mcb} A breaker`,{a:'start',s:11,b:700});z.t(136,50,c.cab,{a:'start',s:10.5,c:'#55627A'});z.t(136,78,()=>st.T.toFixed(1)+' °C',{a:'start',s:24,b:700});z.t(136,96,()=>!ok()?'off, the room warms up':st.T>st.set+.6?`cooling down to ${st.set} °C, ${cxW(Pw())}`:`holding ${st.set} °C with only ${cxW(Pw())}`,{a:'start',s:10.5,c:'#55627A'});
+  z.t(136,34,`Circuit ${c.id}: aircon ${fmt(btuOf(c.items&&c.items[0]||{}))} BTU, ${c.mcb} A breaker`,{a:'start',s:11,b:700});z.t(136,50,c.cab,{a:'start',s:10.5,c:'#55627A'});z.t(136,78,()=>st.T.toFixed(1)+' °C',{a:'start',s:24,b:700});z.t(136,96,()=>!ok()?'off, the room warms up':st.T>st.set+.6?`cooling down to ${st.set} °C, ${cxW(Pw())}`:`holding ${st.set} °C with only ${cxW(Pw())}`,{a:'start',s:10.5,c:'#55627A'});
   const ix=20,iy=150;cxIso(z,ix,iy,st,I,'20 A double-pole switch','Beside the indoor unit, where a person who services it can see it. It cuts live and neutral.');
   z.wire('L0','L',[f.L,[40,iy+18]],{st:2,i:I,w:3});z.wire('E0','E',[f.E,[ix+46,f.E[1]+30],[ix+46,iy+40]],{st:2,w:2.4});z.wire('N0','N',[[ix+72,iy+18],[ix+72,f.b+10],[f.N[0],f.b+10],f.N],{st:2,i:I,w:3});
   // indoor unit
@@ -2533,7 +2912,7 @@ function scAircon(){
   z.i('in','Indoor unit',()=>`<p class="now">Room ${st.T.toFixed(1)} °C, set to ${st.set} °C</p><p>The fan blows room air over a cold coil. Heat goes into the gas, water drops from the air and runs out through the drain. Fit it about 2.2 m high on an outside wall, so the pipes are short.</p>`,st.run?'Remote control: off':'Remote control: on');z.tap.in=()=>{st.run=!st.run};
   z.i('out','Outdoor unit',()=>`<p class="now">${cxA(Io())}, compressor ${ok()?'running':'stopped'}</p><p>${d}</p><p>It needs free air around it: 30 cm behind it and 1 m or more in front.</p>`);
   z.i('tbi','Terminals of the indoor unit',cxTab([['L, N, E','supply from the 20 A switch'],['1 (L)','live to the outdoor unit'],['2 (N)','neutral to the outdoor unit'],['3 (S)','signal: the two units talk through this wire'],['E','earth']])+'<p>Same number to same number: 1 to 1, 2 to 2, 3 to 3. If 2 and 3 are swapped, the units show a communication error. Some makes feed the outdoor unit first: look at the drawing inside the cover.</p>');z.i('tbo','Terminals of the outdoor unit','<p>1, 2, 3 and earth come from the indoor unit on one 4-core cable. No joints on the way.</p>');
-  z.i('po','Service valves and copper pipes','<p>Thin pipe: liquid gas to the indoor unit. Thick pipe: cool gas back to the compressor. For 12,000 BTU they are 1/4 and 3/8 inch.</p><ul><li>Cover each pipe with its own insulation</li><li>Flare the ends and tighten with a torque wrench</li><li>Pull a vacuum for 20 to 30 minutes <b>before</b> you open the valves</li></ul><p>New units have R32 gas, which can burn. Only somebody trained should open the gas side.</p>');
+  z.i('po','Service valves and copper pipes','<p>Thin pipe: liquid gas to the indoor unit. Thick pipe: cool gas back to the compressor. Up to 12,000 BTU they are ¼ and ⅜ inch, bigger units have thicker ones.</p><ul><li>Cover each pipe with its own insulation</li><li>Flare the ends and tighten with a torque wrench</li><li>Pull a vacuum for 20 to 30 minutes <b>before</b> you open the valves</li></ul><p>New units have R32 gas, which can burn. Only somebody trained should open the gas side.</p>');
   z.title='Aircon';z.lead='The breaker feeds the indoor unit, and a 4-core cable goes on to the outdoor unit. Watch the gas go round in the copper pipes, and the current fall when the room is cool.';z.ctl=`<button data-c="run" aria-pressed="${st.run}">${st.run?'Switch the aircon off':'Switch the aircon on'}</button><span class="stp"><button data-c="t-" aria-label="Colder">−</button><b>Set ${st.set} °C</b><button data-c="t+" aria-label="Warmer">+</button></span><button data-c="hot">Warm the room up</button>`;z.act={run:z.tap.in,'t-':()=>{st.set=Math.max(18,st.set-1)},'t+':()=>{st.set=Math.min(28,st.set+1)},hot:()=>{st.T=33}};
   z.tick=dt=>{const cool=Math.max(0,Pw()-60)*3.2;st.T+=((34-st.T)*190-cool)/9000*dt*1.6;st.T=Math.max(st.set-.2,Math.min(34,st.T))};
   z.leg=[...cxLegAC(),['#C9A400','Signal'],['#C08E6C','Copper pipes with gas'],['#8CCBEA','Drain water']];z.steps=[['Make it dead',`${c.id} off, locked, tested.`],['Board to the double-pole switch',`${c.cab}: live, neutral, earth.`],['Switch to the indoor unit','Live to L, neutral to N, earth to E.'],['Indoor to outdoor','4-core cable through the wall: 1 to 1, 2 to 2, 3 to 3, earth to earth.'],['Pipes and drain','Two insulated copper pipes and the drain through the same hole. The hole and the drain fall towards the outside, so the water runs out.'],['Vacuum, then power','Vacuum first, then open the valves, then look for leaks with soap water. Only then switch on.']];
@@ -2606,13 +2985,13 @@ function scGen(){
 CXS.ac=['Aircon',()=>scAircon()];CXS.pump=['Borehole pump',()=>scPump()];CXS.gen=['Generator',()=>scGen()];
 /*/WSCON*/
 // boot
-window.claude?.hot?.snapshot?.(()=>({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site}));
-const load=d=>{if(d.house)S.house=d.house;S.items=d.items||[];uid=d.uid||1000;if(d.sol)S.sol=Object.assign(clone(SOL0),d.sol);if(d.est)S.est=d.est;if(d.prices)S.prices=d.prices;if(d.q){S.q=Object.assign(S.q,d.q);S.q.sec=Object.assign({elec:true,solar:true,water:true,ac:true,backup:true,sec:true},S.q.sec);S.q.lab=Object.assign({sec:0},S.q.lab)}S.cabOv=d.cabOv||{};S.cs=Object.assign({},CS0,d.cs||{});S.site=Object.assign({rows:{}},clone(d.site||{}));if(d.supply)S.supply=d.supply;S.phOv=d.phOv||{}};
+window.claude?.hot?.snapshot?.(()=>({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site,...xOut()}));
+const load=d=>{if(d.house)S.house=d.house;S.items=d.items||[];uid=d.uid||1000;if(d.sol)S.sol=Object.assign(clone(SOL0),d.sol);if(d.est)S.est=d.est;if(d.prices)S.prices=d.prices;if(d.q){S.q=Object.assign(S.q,d.q);S.q.sec=Object.assign({elec:true,solar:true,water:true,ac:true,backup:true,sec:true},S.q.sec);S.q.lab=Object.assign({sec:0},S.q.lab)}S.cabOv=d.cabOv||{};S.cs=Object.assign({},CS0,d.cs||{});S.site=Object.assign({rows:{}},clone(d.site||{}));S.supply=d.supply==='3ph'?'3ph':'1ph';S.phOv=d.phOv||{};xIn(d)};
 const start=d=>{try{const cj=localStorage.getItem('nazon-cur-job');if(cj&&JOBS[cj])S.job=cj}catch(e){}
   if(d&&d.items)load(d);
   else{let v=null;try{v=JSON.parse(localStorage.getItem('nazon-wiring-v2'))}catch(e){}
     if(v&&v.items){load(v);if(!S.items.some(i=>['tank','bore','photo'].includes(i.t)))extras();if((v.ver||0)<3)protect();if((v.ver||0)<4)fixBoard();if((v.ver||0)<5&&!hasT('nvr'))security()}else autoDesign()}
-  fit();draw();
+  drawPal();fit();draw();
 };
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

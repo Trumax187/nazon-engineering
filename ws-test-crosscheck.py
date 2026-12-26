@@ -23,6 +23,7 @@ def volts(db,seq,loop,amps,mv):
         at=p
     eff=sum(l*s for l,s in segs);return mv*amps*(eff*1.05+1)/1000,max(reach)*1.05+1
 bad=n=0
+PUMPQ=math.sqrt((7.5*230)**2-1100**2)  # reactive power of the pump: 7.5 A on its plate, 1.1 kW
 def close(what,a,b,t=1e-6):
     global bad
     if abs(a-b)>t*max(1,abs(b)):
@@ -32,10 +33,12 @@ for k,D in enumerate(json.load(open(sys.argv[1] if len(sys.argv)>1 else '/tmp/ws
     it={i['id']:i for i in D['items']};db=next(i for i in D['items'] if i['t']=='db');mt=next(i for i in D['items'] if i['t']=='meter');cfg=D['cs'];three=D['supply']=='3ph'
     load={r['id']:sum(WATT[it[i]['t']] for i in r['ids'])*DIV[r['c']] for r in D['rows']};md=sum(load.values());close('demand',D['md'],md)
     if three:
-        ph=[0,0,0]
-        for w in sorted(load.values(),reverse=True): ph[ph.index(min(ph))]+=w
-        amps=max(ph)/230
-    else: amps=md/230
+        ph=[0,0,0];qv=[0,0,0]
+        for r,w in sorted(load.items(),key=lambda q:-q[1]):
+            j=ph.index(min(ph));ph[j]+=w
+            if r[0]=='P': qv[j]+=PUMPQ
+        amps=max(math.hypot(a,b) for a,b in zip(ph,qv))/230
+    else: amps=math.hypot(md,PUMPQ*sum(r['c']=='P' for r in D['rows']))/230
     close(f'{k} amps',D['a'],amps,1e-6)
     main=next((m for m in(40,63,80,100,125) if m>=amps*1.15),125);close('main',D['main'],main)
     F=FEED3 if three else FEED1;fz=next((z for z in(16,25,35,50) if F[z]*CA[cfg['amb']]>=main),50);close('feed',D['feed'],fz)

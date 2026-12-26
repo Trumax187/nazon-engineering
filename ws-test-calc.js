@@ -53,7 +53,7 @@ for(const p of Object.keys(W.PRESETS))for(const join of['loop','jb'])for(const a
   ok(t+': Ib ≤ In ≤ Iz wherever it says pass',rows.every(({c,r})=>!r.pass||(r.ib<=c.mcb&&c.mcb<=r.iz)));
   ok(t+': breakers listed = circuits',get(/^MCB/).reduce((s,x)=>s+x.q,0)===cs.length);
   ok(t+': sockets listed = sockets drawn',get(/^13 A double/)[0].q===S.items.filter(i=>i.t==='socket').length);
-  ok(t+': enough board ways',+get(/^Distribution board/)[0].n.match(/(\d+)-way/)[1]>=cs.length);
+  ok(t+': enough board ways',get(/^Distribution board/).reduce((q,x)=>q+ +x.n.match(/(\d+)-way/)[1]-6,0)>=cs.length,get(/^Distribution board/).map(x=>x.n));ok(t+': an inverter house has two boards, each with an RCD',!S.items.some(i=>i.t==='inv')||get(/^Distribution board/).length===2&&get(/^RCD/).length===2);ok(t+': battery cable, battery breaker and bonding are in the list',get(/battery cable/).length===2&&get(/^Battery breaker/).length===1&&get(/bonding cable/).length===1);
   ok(t+': RCD ≥ main switch',+get(/^RCD/)[0].n.match(/(\d+) A 30/)[1]>=W.demand(cs).main);
   ok(t+': live and neutral lengths match',['1.5','2.5'].every(z=>get(new RegExp('^'+z.replace('.','\\.')+' mm² single-core, red'))[0].q===get(new RegExp('^'+z.replace('.','\\.')+' mm² single-core, black'))[0].q));
   ok(t+': no quantity is zero, negative or missing',b.every(x=>x.q>0&&isFinite(x.q)));
@@ -61,7 +61,16 @@ for(const p of Object.keys(W.PRESETS))for(const join of['loop','jb'])for(const a
 
 // 9. Solar: hand-worked energy sum
 reset();S.house=W.clone(W.PRESETS['4-bedroom']);W.autoDesign();S.sol=W.clone(S.sol);S.sol.pv='NZ-PV-550';S.sol.bat='NZ-BAT-5K';S.sol.inv='';S.sol.sun=5.5;S.sol.bk=10;S.sol.rows=[{on:true,n:'Fridge',w:150,q:1,h:10},{on:true,n:'Lights',w:10,q:20,h:5},{on:false,n:'Geyser',w:3000,q:1,h:2}];let so=W.solCalc();
-near('energy 1.5 + 1.0 kWh',so.kwh,2.5,1e-9);near('peak 350 W, geyser left off',so.peak,350,1e-9);ok('panels: 2.5 / (5.5 × 0.75) = 0.61 kWp → 2 × 550 W',so.panels===2,so.panels);ok('inverter ≥ 1.25 × peak',so.kva*1000>=437.5);ok('battery ≥ what is needed',so.cap>=so.batt);
+near('energy 1.5 + 1.0 kWh',so.kwh,2.5,1e-9);near('peak 350 W, geyser left off',so.peak,350,1e-9);ok('panels for the energy: 2.5 / (5.5 × 0.75) = 0.61 kWp → 2 × 550 W',so.panE===2,so.panE);ok('the 5 kW inverter needs 120 V when hot: 41.96 × (1 − 0.0035 × 45) = 35.35 V each → 4 panels',so.panM===4&&so.panels===4,so.panels);ok('one number of panels everywhere: what is on the plan',so.use===S.items.filter(i=>i.t==='pv').length&&Math.abs(so.kwp-so.use*.55)<1e-9,so.use);ok('inverter ≥ 1.25 × peak',so.kva*1000>=437.5);ok('battery ≥ what is needed',so.cap>=so.batt);
+
+// 9b. Pump in the demand: 1.1 kW at 7.5 A is 1725 VA, so 1329 var. Same current in the schedule and in the cable check
+reset();put('db',0,0);put('bore',10,0);put('geyser',1,1);d=W.demand(W.circuits());near('pump and geyser: √(4100² + 1328.8²) ÷ 230',d.a,Math.hypot(4100,Math.sqrt(1725*1725-1100*1100))/230,1e-6);W.circuits().forEach(c=>near('one design current: '+c.id,c.a,W.sizeCalc(c,parseFloat(c.cab)).ib,1e-9));
+reset();put('db',0,0);put('stove',4,3);near('stove in the schedule: with diversity',W.circuits()[0].a,14.826);
+// 9c. Aircon size from the room: 5 × 4 m × 650 = 13,000 BTU → 18,000
+reset();S.house=[{n:'Lounge',x:0,y:0,w:5,h:4,d:[]}];put('ac',2,.15);let ar=W.acRuns()[0];ok('room needs 18,000 BTU',ar.btu===18000&&ar.small&&ar.size===12000);S.items[0].btu=18000;ar=W.acRuns()[0];ok('chosen size counts',!ar.small&&W.circuits()[0].w===1900&&W.boq().some(x=>x.n==='Split aircon 18k BTU (indoor + outdoor)'&&x.q===1));S.items[0].btu=24000;ok('24,000 BTU gets a 20 A breaker',W.circuits()[0].mcb===20);
+reset();S.house=W.clone(W.PRESETS['4-bedroom']);W.autoDesign();ok('auto design picks aircons that fit the rooms',W.acRuns().every(a=>!a.small),W.acRuns().map(a=>[a.room,a.btu,a.size]));ok('auto design has a smoke alarm and extractor fans',S.items.some(i=>i.t==='smoke')&&S.items.some(i=>i.t==='xfan'));ok('auto design has no placement errors',!W.checks().some(q=>q.lv==='bad'),W.checks());
+// 9d. Second building
+reset();put('db',0,0);put('sub',20,5);r=chk('B1').r;ok('sub-board: 32 A on 6 mm² armoured',W.circuits()[0].mcb===32&&r.it===49,r.it);ok('its cable is in the list',W.boq().some(x=>/armoured cable \(sub-board\)/.test(x.n)));
 
 // 10. Site check sums, and jobs keep their own numbers
 reset();S.house=W.clone(W.PRESETS['3-bedroom']);W.autoDesign();const red=W.siteRows().find(x=>/^2.5 mm² single-core, red/.test(x.n));S.site.rows[red.n]={b:String(red.q+50),l:'20'};let sr=W.siteRows().find(x=>x.n===red.n);
