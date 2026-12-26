@@ -8,7 +8,7 @@ rd = lambda n: open(D + n, encoding='utf8').read().strip('\n')
 p = D + 'wiring-studio.html'
 s = open(p, encoding='utf8').read()
 for name, a, b in (('ws-connections.css', '/*WSCSS*/', '/*/WSCSS*/'), ('ws-connections.js', '/*WSCON*/', '/*/WSCON*/'),
-                   ('ws-parts.js', '/*WSPARTS*/', '/*/WSPARTS*/'),
+                   ('ws-parts.js', '/*WSPARTS*/', '/*/WSPARTS*/'), ('ws-floors.js', '/*WSFLOOR*/', '/*/WSFLOOR*/'),
                    ('ws-furniture.js', '/*WSFURN*/', '/*/WSFURN*/'), ('ws-sheets.js', '/*WSSHEETS*/', '/*/WSSHEETS*/'),
                    ('ws-drawings.js', '/*WSDRAW*/', '/*/WSDRAW*/'), ('ws-records.js', '/*WSREC*/', '/*/WSREC*/'), ('ws-client.js', '/*WSCLI*/', '/*/WSCLI*/')):
     code = rd(name)

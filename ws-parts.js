@@ -16,7 +16,7 @@ wifi:{n:'Wi-Fi access point',w:0,c:'',h:2.65,col:'#0969da'},
 boost:{n:'Booster pump 0.75 kW',w:750,c:'P',h:.3,col:'#4D7C0F'},
 sub:{n:'Sub-board (cottage, workshop)',w:5000,c:'B',h:1.6,col:'#0F6E7C'}});
 CT.B={n:'Sub-board',per:1,mcb:32,cab:'6 mm² armoured (SWA)',col:'#0F6E7C',div:.6};
-const DROP2=Object.assign({},{socket1:2.4,sockx:2.2,spur:1.6,shaver:1.3,fan:.3,xfan:.6,smoke:.3,bell:1.3,icom:1.3,alarm:1.2,pir:.5,boost:.5,sub:1.1});
+const DROP2=Object.assign({},{socket1:2.4,sockx:2.2,spur:1.6,shaver:1.3,fan:.3,xfan:.6,smoke:.3,bell:1.3,icom:1.3,alarm:1.2,pir:.5,boost:.5,sub:1.1,up:3.2});
 T.ac.n='Aircon indoor unit';
 const PGR=[['Lights',['light','switch','sw2','swi','pull','photo','fan']],['Sockets',['socket','socket1','sockx','spur','shaver','data','tv','wifi']],['Appliances',['geyser','stove','ac','acout','xfan','smoke','bell']],['Supply',['meter','cos','db','sub','erod','gen']],['Solar',['pv','inv']],['Water',['bore','tank','boost']],['Security',['cctv','nvr','efence','gmot','icom','alarm','pir']]];
 // kinds of light. w: watts of the lamp, lm: light it gives, own: counted with its own watts and not with the 60 W allowance of a lamp holder
@@ -26,7 +26,7 @@ const ACB={9000:{w:1000,p:'¼″ + ⅜″'},12000:{w:1300,p:'¼″ + ⅜″'},18
 const GEY={2:{l:100},3:{l:150},4:{l:200}},kwOf=it=>GEY[it.kw]?it.kw:3;
 const PUMPI={bore:7.5,boost:5.2};
 // watts of one part as it was chosen
-function wOf(it){if(it.t==='ac')return ACB[btuOf(it)].w;if(it.t==='geyser')return kwOf(it)*1000;if(it.t==='light'){const l=LS[it.k];return l?l.own?l.w:Math.max(60,l.w):60}if(it.t==='sub'&&it.w>0)return it.w;return T[it.t].w}
+function wOf(it){if(it.t==='ac')return ACB[btuOf(it)].w;if(it.t==='geyser')return kwOf(it)*1000;if(it.t==='light'){const l=LS[it.k];return l?l.own?l.w:Math.max(60,l.w):60}if(it.t==='sub'&&it.w>0)return it.w;if(it.t==='up')return upW();return T[it.t].w}
 const isSock=t=>t==='socket'||t==='socket1'||t==='sockx',isSWA=c=>/SWA/.test(c.cab),CEIL=['light','geyser','fan','smoke','wifi'];
 const swaCab=c=>c.c==='P'||c.c==='B';
 // the choices of a part, shown when it is tapped
@@ -49,6 +49,7 @@ function symMore(it,on,x,y){const c=T[it.t].col,W=on?c:'var(--paper)',I=on?'#fff
   case'pir':return`<path d="M${x-9} ${y-6}h18l-5 13h-8z" fill="${W}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
   case'wifi':return`<circle cx="${x}" cy="${y}" r="10" fill="#ddf4ff" stroke="${c}" stroke-width="2"/><path d="M${x-6} ${y-1}q6 -6 12 0M${x-3.5} ${y+2}q3.500 -3.500 7 0" fill="none" stroke="${c}" stroke-width="1.8"/><circle cx="${x}" cy="${y+5}" r="1.4" fill="${c}"/>`;
   case'boost':return`<circle cx="${x}" cy="${y}" r="13" fill="${W}" stroke="${c}" stroke-width="2"/>`+tx('BP',10);
+  case'up':return`<rect x="${x-18}" y="${y-11}" width="36" height="22" rx="3" fill="#fff" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/><text x="${x}" y="${y+4}" font-size="11" text-anchor="middle" font-weight="800" fill="${c}">UP</text>`;
   case'sub':return`<rect x="${x-18}" y="${y-11}" width="36" height="22" rx="3" fill="${c}" stroke="#0B132B" stroke-width="2"/><text x="${x}" y="${y+4}" font-size="11" text-anchor="middle" font-weight="800" fill="#fff">DB2</text>`}
   return''}
 // the light on the plan shows its kind
@@ -76,6 +77,7 @@ pir:(it,c,cs,C,f)=>({...generic(it,[{l:'6-core alarm cable from the panel',c:['#
 wifi:(it,c,cs,C,f)=>({...generic(it,[{l:'Cat6 from the recorder or a PoE switch',c:['#0969da']}],[],'Wi-Fi access point'),notes:'<p>One data cable brings both the network and the power. In the middle of the house on the ceiling it reaches about 10 to 15 m through brick walls. The Computer Science Lab shows how to plan Wi-Fi.</p>'}),
 boost:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A type C':'MCB'}`,c:[C.L,C.N,'E']}],[{l:'Water to the house, 3 bar',c:['#00a3d9']}],'Booster pump 0.75 kW'),notes:`<p>${f}. A tank on a 4 m stand gives only 0.4 bar. For a good shower or a pressure geyser this pump lifts it to about 3 bar. It starts by itself when a tap opens.</p><p>Fit a non-return valve and protection against running dry.</p>`}),
 sub:(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}, ${c?c.cab:''}`,c:[C.L,C.N,'E']}],[{l:'Its own circuits',c:[C.L,C.N,'E']}],'Board of the second building'),notes:`<p>${f}. A small board of its own for a cottage, a workshop or a shop on the plot, with a main switch, an RCD and its breakers.</p><ul><li>Armoured cable, 0.6 m deep, with warning tape 0.3 m above it.</li><li>More than a few metres away it gets its own earth rod.</li></ul>`})};
+DET2.up=(it,c,cs,C,f)=>({...generic(it,[{l:`From ${c?c.id+' '+c.mcb+' A':'MCB'}, ${c?c.cab:''}`,c:[C.L,C.N,'E']}],[{l:'Circuits upstairs',c:[C.L,C.N,'E']}],'Board upstairs'),notes:`<p>${f}. The cable goes up through the slab to the board upstairs, which stands right above this mark. Its size follows the demand upstairs: about ${(upW()/1000).toFixed(1)} kW.</p><p>Move the board on the plan of the upper floor, and this mark moves with it.</p>`});
 // rules for placing the new parts
 function checkMore(i,{E,W,o,wet,inR,wallD,its}){const n=T[i.t].n;switch(i.t){
   case'socket1':case'spur':if(wet(i))E(i,'No 13 A outlet in a bathroom: fit a shaver socket or move it out');if(!o&&wallD(i)>.3)W(i,`${n} must be on a wall`);if(o)W(i,'Outside, use the outdoor socket IP66');break;
@@ -94,6 +96,9 @@ function autoMore(add){const its=S.items,free=q=>!its.some(i=>Math.hypot(i.x-q.x
   const corr=S.house.find(r=>has(r,'corridor','passage','hall'));if(corr){const hz=corr.w>=corr.h,q=[.38,.62,.25,.75].map(f=>hz?{x:corr.x+corr.w*f,y:corr.y+corr.h/2}:{x:corr.x+corr.w/2,y:corr.y+corr.h*f}).find(p=>free(p));if(q)add('smoke',q.x,q.y)}
   S.house.filter(r=>has(r,'bath','suite','shower','toilet','wc','kitchen')).forEach(r=>{const c=[['N',r.x+r.w*.3,r.y+.2,0,-.5],['S',r.x+r.w*.3,r.y+r.h-.2,0,.5],['W',r.x+.2,r.y+r.h*.3,-.5,0],['E',r.x+r.w-.2,r.y+r.h*.3,.5,0]].find(q=>roomAt(q[1]+q[3],q[2]+q[4])==='Outside');if(c&&free({x:c[1],y:c[2]}))add('xfan',c[1],c[2])});
   const f=extDoors().sort((a,b)=>b.oz-a.oz)[0];if(f){const g=f.g,hz=g.o==='h',W=hz?(f.oz>g.at?g.at-.15:g.at+.15):(f.ox>g.at?g.at-.15:g.at+.15);for(const d of[.6,.9,1.2,1.5,1.8,2.1]){const p=[g.b+d,g.a-d].map(v=>hz?{x:v,y:W}:{x:W,y:v}).find(p=>roomObj(p.x,p.y)&&free(p)&&!inOpening(p));if(p){add('bell',p.x,p.y);break}}}
+  fitSizes()}
+// lamps strong enough for each room, and aircons of the right size
+function fitSizes(){const its=S.items;
   // the lamp that gives each room enough light
   S.house.forEach(r=>{const L=its.filter(i=>i.t==='light'&&roomObj(i.x,i.y)===r),q=LUXT(r)*r.w*r.h*.9/L.length;L.forEach(i=>{if(q>806)i.k=has(r,'dining')&&q<=1050?'pend':q<=2160?'panel':'chand'})});
   its.filter(i=>i.t==='ac').forEach(i=>{const r=acRuns().find(q=>q.ac===i);if(r)i.btu=r.btu})}
@@ -112,12 +117,13 @@ function richMore(it,on,H){const g=R3.g,low=S.low,box=(w,o,W,Hh,D,m,y)=>{const b
   case'bell':case'icom':case'alarm':{const o=roomObj(it.x,it.y),w=o?nearWallN(it,.085):{x:it.x,z:it.y,ry:0,nx:0,nz:1},s={bell:[.14,.2,.05],icom:[.13,.22,.05],alarm:[.26,.3,.09]}[it.t],y=T[it.t].h;if(!o)bx(.1,1.35,.1,M(0x3a4550),it.x,.67,it.y);box(w,0,...s,it.t==='icom'?M(0x1b2430,{roughness:.3}):wh(),y);if(it.t==='icom')box({...w,x:w.x+(w.nx||0)*.027,z:w.z+(w.nz||0)*.027},0,.09,.07,.004,M(0x8fc7e6,{emissive:0x245a74}),y+.04);return true}
   case'pir':{const w=nearWallN(it,.1),y=low?1:2.2;box(w,0,.06,.11,.05,wh(),y);return true}
   case'boost':{const a=cy(.14,.14,.4,M(0x2563a8,{roughness:.4}),it.x,.24,it.y);a.rotation.z=Math.PI/2;cy(.2,.2,.34,M(0x3b82c4,{roughness:.45}),it.x+.45,.28,it.y);bx(1,.05,.4,M(0x9d988f),it.x+.2,.03,it.y);return true}
+  case'up':return true;
   case'sub':{const o=roomObj(it.x,it.y);if(o){const w=nearWallN(it,.13);box(w,0,.34,.4,.1,wh(),1.6);return true}
     bx(4,2.5,3,M(0xefe7d8,{roughness:.95}),it.x,1.25,it.y-1.75);const r=bx(4.6,.08,3.6,TM('ibr',4,3,{roughness:.45,metalness:.55}),it.x,2.62,it.y-1.75);r.rotation.x=.07;bx(.85,2,.05,M(0x5a3a22),it.x-.9,1,it.y-.24);bx(1.1,.9,.03,M(0x9fc3d9,{roughness:.05,metalness:.3}),it.x+.9,1.5,it.y-.235);bx(.34,.4,.12,wh(),it.x,1.6,it.y-.18);return true}
   }return false}
 function outWall(it){const b=bbox(),px=Math.min(Math.max(it.x,b.x),b.x+b.w),pz=Math.min(Math.max(it.y,b.y),b.y+b.h),nx=Math.sign(+(it.x-px).toFixed(3)),nz=Math.sign(+(it.y-pz).toFixed(3));return{x:px+nx*.12,z:pz+nz*.12,nx,nz,ry:nz?0:Math.PI/2}}
 // what this and the other separate files keep with a job: furniture, colours of the house, test results, title block of the drawings, client view
-const XST={furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({})},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
+const XST={fl:()=>null,furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({})},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
 // the price list of the person: a price typed once on the Materials tab is used for every other house on this phone, until another one is typed
 const PBK='nazon-ws-prices',bkKey=n=>n.replace(/^AC\d+ /,'AC ');let BOOK={};try{BOOK=JSON.parse(localStorage.getItem(PBK))||{}}catch(e){}
 const bookPr=n=>+BOOK[bkKey(n)]||0,bookPut=(n,v)=>{if(v>0)BOOK[bkKey(n)]=v;else delete BOOK[bkKey(n)];try{localStorage.setItem(PBK,JSON.stringify(BOOK))}catch(e){}};
