@@ -1,0 +1,5 @@
+/* the window in which one room is changed */
+#pop.rm #popSvg{background:#fff;max-height:min(210px,27vh)}#pop.rm .rm1{grid-template-columns:1fr 1fr}#pop.rm .gdf{margin-top:0}#pop.rm .gdf input,#pop.rm .gdf select{min-height:44px}
+#reS{border:1px solid var(--line);border-radius:10px;padding:4px 12px;margin:12px 0 0;background:var(--bg2)}#reS>div{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:7px 0;font-size:14px}#reS>div+div{border-top:1px solid var(--line)}
+.rmg{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}#reM p{margin:8px 0 0;font-size:14px}#reD{margin:12px 0 0}#reD summary{cursor:pointer;font-weight:600;min-height:32px}.rmd{padding:6px 0 10px;border-top:1px solid var(--line)}
+#pop.rm .rmb{position:sticky;bottom:-16px;background:var(--paper);margin:12px -16px -16px;padding:10px 16px 14px;border-top:1px solid var(--line)}.rmb .pri{flex:1 1 120px}.rmb button{min-height:46px}.rmb button:disabled{opacity:.45;cursor:not-allowed}

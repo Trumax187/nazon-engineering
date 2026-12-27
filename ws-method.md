@@ -89,10 +89,19 @@ Files: `ws-works.js` (sums), `ws-works-plan.js` (plan, examples, steps), `ws-wor
 
 Not worked out: tripping curves of large breakers, harmonics, lightning protection, areas with danger of explosion (filling stations, dust in large mills), supply at 33 kV. **A registered engineer must check and sign every big building.**
 
-## Tests: run all seven after every change
+## Changing one room
+
+`ws-room.js`. A tap on a room shows the button Edit (two quick taps open the window at once). It works in every step and on every floor.
+
+- **Name and use are two things.** `r.n` is the name that stands on the plan and the drawings. `r.u` is what the room is used as, and is only there when the name does not say it. Light, switches, sockets and all checks follow the use (`has()` reads `r.u` first). Two rooms of one floor cannot have the same name, because a switch finds its lights by the name of the room.
+- **Size.** 3.6, 3,6 and 3600 all mean 3.6 m. The rooms beside it can move along, give or take the space, or stay. "Move along" first tries to shift them without changing their size. When that would tear two rooms apart that share a wall, the whole line of walls moves instead, and the window says which rooms change with it.
+- Points and furniture up to 40 cm from a wall stay at that wall, the others keep their place in proportion. Doors less than 1 m from a corner stay at that corner. Solar panels stay together. Nothing changes before Save, and Undo takes it back.
+
+## Tests: run all eight after every change
 
     node ws-test-calc.js
     node ws-test-works.js
+    node ws-test-room.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -105,6 +114,7 @@ Not worked out: tripping curves of large breakers, harmonics, lightning protecti
 
 - `ws-test-path.js`: 437 checks of the path of a job with 67 houses drawn without doors: every room can be reached, every room gets its light, switch and sockets, nothing stands in a doorway or on another point, the pipe follows the order of the hand, cables that are too thin for the way are found, and the job is the same after it is saved and opened.
 - `ws-test-works.js`: 9,415 checks of the big buildings: 7 examples, each with 6 kinds of supply, cable and heat. The numbers of the tables fit the resistance of copper, the sums of every board and every cable are worked out a second time, every fault trips something, every area has enough light, every circuit stands in the cable schedule, on a board diagram and on a door chart, all materials are counted, and the job is the same after it is saved and opened.
+- `ws-test-room.js`: 49,728 checks of changed rooms: all example houses and big buildings with 535 random new sizes. No room lies over another, rooms that share a wall still share it, every point stays in its room and at its wall, no door is lost, and a room with a name of its own gets the same light, switches and sockets as before.
 - `ws-test-connections.js`: 407,252 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
