@@ -24,7 +24,7 @@ Zambia has its own rules for this work: **ZS 791, Wiring of premises (Code of pr
 | Supply cable, RCD, changeover | Sized from the main switch | BS 7671 Table 4D1A |
 | Sockets on each circuit | Tries 8 down to 3, with thicker cable only where needed. Keeps the fewest circuits with cable cost within 15% of the cheapest | App rule |
 
-Not checked: selectivity, socket floor area, motor starting dip, lightning protection beyond the surge arrester.
+Not checked for houses: selectivity, socket floor area, motor starting dip, lightning protection beyond the surge arrester.
 
 ## Connections: the moving diagrams
 
@@ -62,9 +62,37 @@ Faults, heating, cooling, pumping and the day run faster or slower than in reali
 - Ticks for cables, connections and power are a checklist for practice and for the job. They do not replace the measurements on the page Tests.
 - The button All tools leaves the path and shows every page. Jobs from before this version open at the house plan and keep their points.
 
-## Tests: run all six after every change
+## Big buildings: shops, schools, offices, workshops, factories
+
+A new job asks: house or flat, or a big building. For a big building the same 11 steps work with other parts and other sums (`S.wk` in the job). Up to nine floors. Seven example buildings can be loaded and changed.
+
+| Step | Rule | Source |
+|---|---|---|
+| Motor current | Typical current at 400 V for each kW. The plate of the motor comes first | IEC 60947-4-1, table of motor currents |
+| Load of a board | Kilowatts × share of the time in use × share of the circuits that run together: 0.9 for 2 or 3 circuits, 0.8 for 4 or 5, 0.7 for 6 to 9, 0.6 for 10 and more. Lights count in full. Boards behind it are added with the same shares. Real and reactive power are added at a right angle. Never less than the largest load alone | Schneider Electrical Installation Guide, after IEC 61439 |
+| Sockets of 32 A | 35% of their current at one time | App rule |
+| Main breaker of a board | Load + room for growth (25%, can be changed), and at least 1.6 × the largest breaker behind it, so that the nearest one trips first | Common rule |
+| Cable | Copper, 4 cores, armoured, PVC 70 °C or XLPE 90 °C. Table rating × heat × grouping ≥ breaker. For motors: ≥ 1.25 × motor current, because the overload relay protects the cable | BS 7671 tables 4D4A, 4E4A, 4B1, 4C1 |
+| Voltage lost | From the supply to the end of the cable. Supply from ZESCO at 400 V: 3% for lights, 5% for the rest. Own transformer: 6% and 8% | BS 7671 Appendix 4 |
+| Start of a motor | 7.2 × its current direct, a third of that in star-delta, 3.5 × with a soft starter, 1.1 × with a speed drive. The voltage may fall by 15% at most | Common values |
+| Short circuit | Transformer: 1.05 × rating ÷ (√3 × 400 V × impedance), 4% up to 630 kVA, 5% up to 1,000, then 6%. The cables behind it are added. Breakers are chosen above that | IEC 60909, simple form |
+| Earth fault | 0.95 × 230 V ÷ impedance of the loop must trip the breaker: 10 × type C, 20 × type D. When it is too small, an RCD of 30 or 300 mA or a leakage relay is added | BS 7671 regulation 411 |
+| Transformer | Load + room for growth, next size up | Common sizes 50 to 2,000 kVA |
+| Power factor | Above 100 kVA it must be 0.92 or more. The capacitors are chosen for 0.95 | Zambian distribution grid code 2.6.4.1 |
+| Earth of a substation | 10 Ω or less | Zambian distribution grid code 2.6.2.1.1 |
+| Light | Lumens × use of the room × 0.8 ÷ area. Wanted: 500 lux in offices, 300 in workshops and classrooms, 200 in toilets, 150 in stores, 100 in warehouses and corridors | EN 12464-1 |
+| Escape | Emergency lights in every area from 60 m² and on the ways out, signs above the exits, 3 hours | BS 5266 |
+| Generator | Load × 1.1, and large enough that the voltage falls by less than 20% when the largest motor starts | Common rule |
+| Solar without batteries | 6 m² of roof for 1 kW, 60% of the roof, 5.5 hours of sun, 22% losses | App model |
+
+Files: `ws-works.js` (sums), `ws-works-plan.js` (plan, examples, steps), `ws-works-ui.js` (page Power design, tests, materials), `ws-works-draw.js` (sheets, record of tests, building book), `ws-works-3d.js`, `ws-works-start.js` (moving starters).
+
+Not worked out: tripping curves of large breakers, harmonics, lightning protection, areas with danger of explosion (filling stations, dust in large mills), supply at 33 kV. **A registered engineer must check and sign every big building.**
+
+## Tests: run all seven after every change
 
     node ws-test-calc.js
+    node ws-test-works.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -76,7 +104,8 @@ Faults, heating, cooling, pumping and the day run faster or slower than in reali
 - `ws-test-drawings.js`: 1,896 checks of 38 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
 
 - `ws-test-path.js`: 437 checks of the path of a job with 67 houses drawn without doors: every room can be reached, every room gets its light, switch and sockets, nothing stands in a doorway or on another point, the pipe follows the order of the hand, cables that are too thin for the way are found, and the job is the same after it is saved and opened.
-- `ws-test-connections.js`: 401,691 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. No mismatches on 26 December 2026.
+- `ws-test-works.js`: 9,415 checks of the big buildings: 7 examples, each with 6 kinds of supply, cable and heat. The numbers of the tables fit the resistance of copper, the sums of every board and every cable are worked out a second time, every fault trips something, every area has enough light, every circuit stands in the cable schedule, on a board diagram and on a door chart, all materials are counted, and the job is the same after it is saved and opened.
+- `ws-test-connections.js`: 407,252 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
 

@@ -14,6 +14,8 @@ function check(z,tag){
       else{const q=Object.keys(joint).find(k=>{const[x,y]=k.split(',').map(Number);return Math.hypot(x-p[0],y-p[1])<.6})||p.join(',');(joint[q]=joint[q]||{v:0,n:0,w:[]}).v+=v;joint[q].n++;joint[q].w.push(w.id)}})}
   // a leak goes back to the supply through the ground. With three phases the currents are turned against each other, so sizes do not simply add up at the neutral
   if(CX.sc==='db'){net.src=(net.src||0)+(net.rod||0);net.rod=0;if(S.supply==='3ph'){delete net.src;delete net.nb}}
+  // three phases: at the motor, in the star point and where the line divides, the sizes do not simply add up
+  if(CX.sc==='dol'||CX.sc==='sd'){delete net.mot;delete net.K3;[['b2','n1'],['b3','n2']].forEach(([a,b])=>{const f=q=>(z.wi.find(w=>w.id===q)||{i:()=>0}).i();t(f(a)===f(b)||CX.sc==='dol',`${tag}: coil current of ${a} comes back`)});['t1','t2','l1','l2','A2','A3'].forEach(q=>delete net[q]);Object.values(joint).forEach(j=>{if(j.w.some(w=>/^[qpd]\d/.test(w)))j.v=0})}
   for(const[k,v]of Object.entries(net))t(Math.abs(v)<1e-6,`${tag}: current into and out of "${k}" (${v.toFixed(4)} A left over)`);
   // switches, breakers and the meter: also every pole for itself
   for(const[k,v]of Object.entries(pole))t(Math.abs(v)<1e-6,`${tag}: pole "${k}" (${v.toFixed(4)} A left over)`);
@@ -69,6 +71,11 @@ for(const lv of[.1,.29,.5,.96])for(const o of[[true,true],[false,true],[true,fal
 {CX.st.pump={on:true,auto:true,lv:.2,run:false,t:9,tap:false};CX.sc='pump';let z=CXS.pump[1]();for(let i=0;i<900;i++)if(z.tick(.05))z=CXS.pump[1]();t(CX.st.pump.lv>=.95&&!CX.st.pump.run,'pump: fills the tank and stops')}
 for(const pos of[0,1,2])for(let a=0;a<32;a++)run('gen',1,()=>{CX.st.gen={pos,grid:!!(a&1),gen:!!(a&2),w:[!!(a&4),!!(a&8),!!(a&16)],main:a!==21};return{more:z=>{t(!(flow(z,'zL')&&flow(z,'bL')),'generator: never both sources');if(pos!==0)t(flow(z,'zL')===0,'generator: nothing to or from ZESCO unless on I')}}});
 {CX.st.gen={pos:2,grid:false,gen:true,w:[true,true,true],main:true};CX.sc='gen';let z=CXS.gen[1]();for(let i=0;i<90;i++)if(z.tick(.05))z=CXS.gen[1]();t(CX.st.gen.gen===false,'generator: more than 4 kW stops it')}
+// motor starters: hold themselves, stop, trip, and never start by themselves
+for(const k of['dol','sd']){const Z=()=>{CX.sc=k;return CXS[k][1]()},go=(z,s)=>{for(let i=0;i<s/.05;i++)if(z.tick(.05))z=Z();return z},st=()=>CX.st[k];CX.st={};let z=Z();t(flow(z,'s0')===0,k+': no current before the start');z.act.go();z=Z();check(z,k);const i0=flow(z,'s0');z=go(z,1);check(z,k);t(st().run&&flow(z,'s0')>0,k+': holds itself');
+  let both=0,star=0,delta=0;for(let i=0;i<300;i++){if(z.tick(.05))z=Z();const a=flow(z,'y0')!==0,b=flow(z,'d0')>0;if(a&&b)both=1;star=star||a;delta=delta||b;if(i%25===0)check(z,k)}if(k==='sd')t(star&&delta&&!both,'sd: first star, then delta, never both');const I=flow(z,'s0');t(st().sp>.95&&!st().trip,k+': reaches full speed without a trip');t(i0/I>(k==='sd'?1.8:6)&&i0/I<(k==='sd'?2.8:8),`${k}: starts with ${(i0/I).toFixed(1)} times the running current`);
+  z.act.cut();z=Z();t(flow(z,'s0')===0,k+': dead in a power cut');z.act.cut();z=go(Z(),2);t(!st().run&&flow(z,'s0')===0,k+': does not start by itself after a power cut');z.act.go();z=go(Z(),15);z.tap.S2();z=Z();t(flow(z,'s0')===0&&!st().run,k+': emergency stop');z.act.go();t(!st().run,k+': does not start while the emergency stop is pressed');z.tap.S2();z=Z();t(!st().run,k+': turning it back does not start it');
+  z.act.go();z=go(Z(),15);z.act.blk();z=Z();let s=0;while(!st().trip&&s<60){if(z.tick(.05))z=Z();s+=.05}t(st().trip&&s>2&&s<30,`${k}: a blocked motor trips the relay after ${s.toFixed(0)} s`);t(flow(Z(),'s0')===0,k+': tripped means no current');check(Z(),k);z=go(Z(),20);z.tap.F1();t(!st().trip&&!st().run,k+': reset does not start it')}
 // without a plan the diagrams must still open
 S.items=[];CX.st={};for(const k of Object.keys(CXS)){CX.sc=k;try{check(CXS[k][1](),k+' without a plan')}catch(e){t(false,k+' without a plan: '+e.message)}}
 console.log(`${ok} passed, ${bad} failed`);process.exit(bad?1:0);

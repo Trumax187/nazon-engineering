@@ -247,7 +247,7 @@ function cxLoop(t){CX.raf=0;if($('#conn').hidden||!CX.z)return;const dt=Math.min
   if(CX.run&&CX.z.tick&&CX.z.tick(dt))cxRender();else if(!CX.run&&CX.z.tick)CX.z.tick(0);
   if(t-CX.dynT>160){CX.dynT=t;cxDyn();if(CX.sc==='solar'&&CX.st.solar.day){const r=$('#cxH');if(r)r.value=CX.st.solar.h}}
   cxPaint(CX.run?dt:0);CX.raf=requestAnimationFrame(cxLoop)}
-function drawConn(){$('#cxPick').innerHTML=Object.entries(CXS).map(([k,v])=>`<button data-sc="${k}" aria-pressed="${CX.sc===k}">${v[0]}</button>`).join('');cxRender();if(!CX.raf){CX.last=performance.now();CX.raf=requestAnimationFrame(cxLoop)}}
+function drawConn(){const own=isW()?['dol','sd']:Object.keys(CXS);if(!own.includes(CX.sc)){CX.sc=own[0];CX.sel=null;CX.step=-1}$('#cxPick').innerHTML=Object.entries(CXS).filter(([k])=>own.includes(k)).map(([k,v])=>`<button data-sc="${k}" aria-pressed="${CX.sc===k}">${v[0]}</button>`).join('');cxRender();if(!CX.raf){CX.last=performance.now();CX.raf=requestAnimationFrame(cxLoop)}}
 function openConn(sc){CX.sc=sc;CX.sel=null;CX.step=-1;const b=$('nav button[data-tab=conn]');b.click();b.scrollIntoView&&b.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0)}
 $('#cxPick').addEventListener('click',e=>{const k=e.target.dataset.sc;if(!k)return;CX.sc=k;CX.sel=null;CX.step=-1;drawConn()});
 $('#cxCtl').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const f=CX.z.act[b.dataset.c];if(f){f();cxRender()}});
