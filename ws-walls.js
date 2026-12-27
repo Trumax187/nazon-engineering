@@ -28,7 +28,7 @@ function wlAdd(L){L=L.map(l=>l.map(c2));const D=drAbs(),N=wlNet(wlSegs().concat(
   F.forEach(f=>{f.m=pMid(f.pts,IS.filter(H=>pArea(H)<f.ar-.01&&H.every(c=>pIn(f.pts,c[0],c[1])||f.pts.some((a,i)=>ptSeg(c[0],c[1],a,f.pts[(i+1)%f.pts.length])<.01))));const r=roomObj(f.m.x,f.m.y);if(r)by.set(r,[...(by.get(r)||[]),f]);else fresh.push(f)});
   by.forEach((fs,r)=>{const A=pArea(rPts(r)),b=rBox(r),
     // is the room still whole, with something new standing in it?
-    all=AF.find(f=>{const X=f.pts.map(c=>c[0]),Y=f.pts.map(c=>c[1]);return Math.abs(f.ar-A)<.006*A+.01&&Math.abs(Math.min(...X)-b.x)<.02&&Math.abs(Math.min(...Y)-b.y)<.02&&Math.abs(Math.max(...X)-b.x-b.w)<.02&&Math.abs(Math.max(...Y)-b.y-b.h)<.02});fs=fs.filter(f=>f!==all);if(!all){fs.sort((a,b)=>b.ar-a.ar);rSet(r,fs[0].pts);fs.slice(1).forEach(f=>{const q=rSet({n:wlName(),d:[]},f.pts);S.house.push(q);made.push(q)})}else fs.forEach(f=>{const q=rSet({n:wlName(),d:[]},f.pts);S.house.push(q);made.push(q)})});
+    all=AF.find(f=>{const X=f.pts.map(c=>c[0]),Y=f.pts.map(c=>c[1]);return Math.abs(f.ar-A)<.08&&Math.abs(Math.min(...X)-b.x)<.02&&Math.abs(Math.min(...Y)-b.y)<.02&&Math.abs(Math.max(...X)-b.x-b.w)<.02&&Math.abs(Math.max(...Y)-b.y-b.h)<.02});fs=fs.filter(f=>f!==all);if(!all){fs.sort((a,b)=>b.ar-a.ar);rSet(r,fs[0].pts);fs.slice(1).forEach(f=>{const q=rSet({n:wlName(),d:[]},f.pts);S.house.push(q);made.push(q)})}else fs.forEach(f=>{const q=rSet({n:wlName(),d:[]},f.pts);S.house.push(q);made.push(q)})});
   fresh.forEach(f=>{const q=rSet({n:wlName(),d:[]},f.pts);S.house.push(q);made.push(q)});
   S.wl=(S.wl||[]).concat(L);wlTidy();wlIsl();return{made,lost:drPut(D)}}
 // takes a piece of wall away. What it kept apart becomes one room, and a room without this wall is open
