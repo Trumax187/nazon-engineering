@@ -1,8 +1,8 @@
 // Written by nz-app-build.py from nz-app-worker-base.js. Do not change it by hand. Upload it together with wiring-studio.html.
 // NAZON Engineering Lab and Wiring Studio: the part of the app that keeps the files on the device, so that the page opens at once and works without internet.
-const FILES={"wiring-studio.html":["ca0bf3421dab4822",666867],"ws-icon-192.png":["a296b1b4890c77a3",5702]},ID='ws',HOME='wiring-studio.html';
+const FILES={"wiring-studio.html":["e571da14b90b6aad",671117],"ws-icon-192.png":["a296b1b4890c77a3",5702],"nz-lib-three.js":["9274bbcec8d96168",603445],"nz-lib-pdf.js":["5b5799e6f8c68066",320004],"nz-lib-pdf-worker.js":["feabdf309770ed24",1087212],"nz-font-archivo.woff2":["8f704806dbedeaae",34928],"nz-font-inter.woff2":["7607354f1c7c3aff",48368]},ID='ws',HOME='wiring-studio.html';
 const MINE=`nazon-${ID}-files`,FAR=`nazon-${ID}-far-1`,LOOSE=HOME+'?loose',BASE=new URL('./',self.location).href,key=p=>`${BASE}${p}?h=${FILES[p][0]}`;
-const TYPE={html:'text/html; charset=utf-8',png:'image/png'},sum=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
+const TYPE={html:'text/html; charset=utf-8',png:'image/png',js:'text/javascript; charset=utf-8',woff2:'font/woff2'},sum=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
 const pack=(p,b)=>new Response(b,{headers:{'content-type':TYPE[p.split('.').pop()]||'application/octet-stream','content-length':b.byteLength}});
 // a file of exactly this version: first the usual way, which costs nothing if the browser has it already, then past all stores on the way
 async function grab(p){for(const[u,o]of[[BASE+p,{}],[key(p),{cache:'reload'}]]){const r=await fetch(u,o);if(!r.ok)continue;const b=await r.arrayBuffer();if(await sum(b)===FILES[p][0])return pack(p,b)}throw new Error('This is not the file of this version: '+p)}

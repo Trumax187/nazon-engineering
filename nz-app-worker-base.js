@@ -3,7 +3,7 @@
 // The browser runs the worker beside the page. Each app has its own worker, its own store and its own address, so neither they nor the Computer Science Lab touch each other.
 const FILES={},ID='',HOME='';
 const MINE=`nazon-${ID}-files`,FAR=`nazon-${ID}-far-1`,LOOSE=HOME+'?loose',BASE=new URL('./',self.location).href,key=p=>`${BASE}${p}?h=${FILES[p][0]}`;
-const TYPE={html:'text/html; charset=utf-8',png:'image/png'},sum=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
+const TYPE={html:'text/html; charset=utf-8',png:'image/png',js:'text/javascript; charset=utf-8',woff2:'font/woff2'},sum=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('');
 const pack=(p,b)=>new Response(b,{headers:{'content-type':TYPE[p.split('.').pop()]||'application/octet-stream','content-length':b.byteLength}});
 // a file of exactly this version: first the usual way, which costs nothing if the browser has it already, then past all stores on the way
 async function grab(p){for(const[u,o]of[[BASE+p,{}],[key(p),{cache:'reload'}]]){const r=await fetch(u,o);if(!r.ok)continue;const b=await r.arrayBuffer();if(await sum(b)===FILES[p][0])return pack(p,b)}throw new Error('This is not the file of this version: '+p)}

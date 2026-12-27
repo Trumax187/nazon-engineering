@@ -52,6 +52,8 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | `cs-video-list.js` | Computer Science Lab: length and size of each video |
 | `cs-test-*.js`, `cs-architecture.md` | Computer Science Lab: tests and notes |
 | `ws-connections.js`, `ws-connections.css`, `ws-build.py` | Wiring Studio: the moving connection diagrams, their styles, and the small builder that puts both into `wiring-studio.html` |
+| `nz-lib-*.js`, `nz-font-*.woff2` | The 3D engine (three.js r128), the reader for PDF files (pdf.js 3.11.174) and the two typefaces, so that the Wiring Studio needs nothing from other addresses. Upload them with it |
+| `wiring-studio-offline.html` | The whole Wiring Studio in one file, written by `nz-app-build.py`. It opens from a folder or a flash disk with a double click, without internet |
 | `ws-path.js`, `ws-path.css` | Wiring Studio: the path of a job in 11 steps, from the name of the client to the handover |
 | `ws-parts.js`, `ws-floors.js`, `ws-furniture.js` | Wiring Studio: more electrical parts and their sizes, the price list, the second floor, furniture, garden and colours of the house |
 | `ws-sheets.js`, `ws-drawings.js`, `ws-records.js`, `ws-client.js` | Wiring Studio: drawing sheets as PDF, picture and DXF, the drawing set, test results and house book, client view and client pack. `python3 ws-build.py` puts all of these files into the page |

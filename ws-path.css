@@ -35,3 +35,10 @@ body.gdq #plan{display:none}
 @media print{#gdStrip,#gdBar,#gdTop{display:none!important}body.gd{padding-bottom:0}}
 
 body.gd-house #phRow>label:nth-of-type(1),body.gd-house #scRow .note{display:none!important}
+/* a laptop: the tools on the left, the plan large on the right */
+@media(min-width:1000px){body.gdw header{display:none}body.gdw main{max-width:none;display:grid;grid-template-columns:minmax(330px,400px) minmax(0,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:22px;align-items:start;padding:14px 20px 20px}
+body.gdw main>*,body.gdw #plan>*,body.gdw #rp>*{grid-column:1}body.gdw #plan,body.gd-house.gdw #plan{display:contents}body.gdw #plan>#svg{grid-column:2;grid-row:1/span 15;height:calc(100dvh - 158px);max-height:none;aspect-ratio:auto!important;position:sticky;top:75px;order:0!important}
+body.gdlive.gdw #plan>#svg{height:calc(100dvh - 290px)}body.gdlive.gdw #plan>#rail{grid-column:2;grid-row:16;position:sticky;bottom:78px;background-color:#fff}
+body.gdw #gdLow{order:9;margin-top:10px}body.gdw #gdTop{margin-inline:0}body.gdw .pal{flex-wrap:wrap}body.gdw .pal .pg{flex-wrap:wrap;flex:1 1 100%}body.gdw #gdStrip{max-width:none;padding-inline:20px}body.gdq.gdw main{grid-template-columns:minmax(0,1fr)}body.gdq.gdw #plan>*{display:none!important}
+#gdBar{justify-content:flex-end;padding-inline:20px}#gdBar span{margin-right:auto}}
+.keys{margin-top:12px!important}
