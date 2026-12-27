@@ -12,7 +12,7 @@ function rIn(r,x,y){const q=r.b||r;return x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h
 function roomObj(x,y){let f;for(const r of S.house)if(rIn(r,x,y)){if(r.isl)return r;f=f||r}return f}
 function roomAt(x,y){const r=roomObj(x,y);return r?r.n:'Outside'}
 // the free-standing rooms inside a room, and the floor area without them
-function rIsl(r){return S.house.some(q=>q.isl)?S.house.filter(q=>{if(!q.isl||q===r)return false;const P=rPts(q);return pArea(P)<pArea(rPts(r))-.01&&P.every(c=>rIn(r,c[0],c[1]))}):[]}
+const islM=new WeakMap();function rIsl(r){return S.house.some(q=>q.isl)?S.house.filter(q=>{if(!q.isl||q===r)return false;const P=rPts(q);if(!(pArea(P)<pArea(rPts(r))-.01&&P.every(c=>rIn(r,c[0],c[1]))))return false;if(!r.p)return true;const s=String(P);let m=islM.get(q);if(!m||m.s!==s)islM.set(q,m={s,c:pMid(P)});return rIn(r,m.c.x,m.c.y)}):[]}
 function rA(r){const a=r.p?pArea(r.p):rBox(r).w*rBox(r).h;return S.house.some(q=>q.isl)?a-rIsl(r).reduce((s,q)=>s+pArea(rPts(q)),0):a}
 // the walls of a room. s: on which side of the room the wall stands. o: h across, v up and down, d slanting. t: how far inside the box around the room
 function rEdges(r){const q=rBox(r);if(!r.p)return[{s:'N',o:'h',at:q.y,a:q.x,b:q.x+q.w,t:0},{s:'S',o:'h',at:q.y+q.h,a:q.x,b:q.x+q.w,t:0},{s:'W',o:'v',at:q.x,a:q.y,b:q.y+q.h,t:0},{s:'E',o:'v',at:q.x+q.w,a:q.y,b:q.y+q.h,t:0}];
