@@ -78,25 +78,27 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 @keyframes fl{to{stroke-dashoffset:-12}}
 .note{font-size:13px;color:var(--mute)}
 </style>
+<div id="gdStrip" class="noprint" hidden></div>
 <main>
+<div id="gdTop" class="noprint" hidden></div>
 <div id="flBar" class="bar noprint" style="margin:0 0 10px" hidden></div>
 <section id="plan">
 <div class="bar" id="pmode" style="margin:0 0 8px"><button data-pm="el" aria-pressed="true">Electrical parts</button><button data-pm="fu" aria-pressed="false">Furniture and garden</button><span id="furnBar" class="bar" style="margin:0" hidden><span class="sep"></span><button id="fAuto">Furnish the house</button><button id="fHide" aria-pressed="true">Show furniture</button><button id="fClr">Remove all</button></span></div>
 <div class="pal" id="pal"></div>
 <div class="bar">
-<button id="bEdit" aria-pressed="false">Edit rooms</button>
-<button id="bSim" aria-pressed="false">Simulate</button>
-<button id="bTest" aria-pressed="false">Testing</button>
-<button id="bWire" aria-pressed="true">Wiring</button>
-<button id="bCab">Show: live/neutral/earth</button>
-<button id="bCC">Colours: red/black</button>
-<span class="sep"></span>
-<button id="bUndo">Undo</button>
-<button id="bDel">Delete</button>
-<button id="bAuto">Auto-design</button>
-<button id="bClear">Clear points</button>
-<button id="bUp">Add an upstairs floor</button>
-<span class="sep"></span>
+<button id="bEdit" class="tool0" aria-pressed="false">Edit rooms</button>
+<button id="bSim" class="tool0" aria-pressed="false">Simulate</button>
+<button id="bTest" class="tool0" aria-pressed="false">Testing</button>
+<button id="bWire" class="tool0" aria-pressed="true">Wiring</button>
+<button id="bCab" class="tool0">Show: live/neutral/earth</button>
+<button id="bCC" class="tool0">Colours: red/black</button>
+<span class="sep tool0"></span>
+<button id="bUndo" class="tool1">Undo</button>
+<button id="bDel" class="tool1">Delete</button>
+<button id="bAuto" class="tool0">Auto-design</button>
+<button id="bClear" class="tool0">Clear points</button>
+<button id="bUp" class="tool0">Add an upstairs floor</button>
+<span class="sep tool0"></span>
 <button id="bZin" aria-label="Zoom in">+</button><button id="bZout" aria-label="Zoom out">−</button><button id="bFit">Fit</button>
 </div>
 <div id="simbar" hidden><button id="tPlay">Play</button><b id="tClock">17:30</b><button id="tHr">+1 hour</button><button id="tNight">Night</button><button id="tMorn">Morning</button><span id="tTank"></span></div>
@@ -111,11 +113,11 @@ main{max-width:1240px;margin:auto;padding:12px 16px 40px}
 <p id="xStat" class="note" style="margin:4px 0 0"></p>
 </div>
 <div id="rp" hidden>
-<div class="bar" style="margin:0 0 8px"><button id="phBtn">📷 Photo of plan</button><input id="phFile" type="file" accept="image/*" hidden><label style="font-size:14px">Plan width (m)<input id="phW" type="number" min="3" max="80" step="0.5" style="width:80px"></label><label style="font-size:14px"><input id="phShow" type="checkbox" style="width:22px;min-height:22px"> Show photo</label></div>
+<div class="bar" id="phRow" style="margin:0 0 8px"><button id="phBtn">Photo or PDF of the plan</button><input id="phFile" type="file" accept="image/*,application/pdf,.pdf" hidden><label style="font-size:14px">Plan width (m)<input id="phW" type="number" min="3" max="80" step="0.5" style="width:80px"></label><label style="font-size:14px"><input id="phShow" type="checkbox" style="width:22px;min-height:22px"> Show photo</label></div>
 <div class="bar" id="etools" style="margin:0 0 6px"><button data-et="room" aria-pressed="true">Draw rooms</button><button data-et="scale">Set scale</button><button data-et="door">Add doors</button><button data-et="movebg">Move photo</button><button id="phAI">Read with Claude</button></div>
 <div class="bar" id="scRow" hidden style="margin:0 0 6px"><label style="font-size:14px">That length is<input id="scLen" type="number" step="0.05" min="0.3" style="width:90px"> m</label><button id="scOk">Set scale</button><span class="note">Tip: 3600 on a plan = 3.6 m</span></div>
 <p id="phMsg" class="note" style="margin:0 0 8px">Trace a client's plan in 5 steps: 1. Photo of plan. 2. Set scale: tap both ends of a dimension you can read, then type its length. 3. Draw rooms: drag over each room on the photo. 4. Name each room. 5. Add doors: tap on a wall where each door is. Then tap Auto-design. Read with Claude does steps 2 to 5 for you when Claude is available.</p>
-<div class="bar" style="margin:0"><select id="rPre"><option>NAZON model house (2 rooms)</option><option>4-bedroom</option><option>3-bedroom</option><option>2-bedroom flat</option><option>Blank</option></select><button id="rLoad">Load house</button></div>
+<div class="bar pre" style="margin:0"><select id="rPre"><option>NAZON model house (2 rooms)</option><option>4-bedroom</option><option>3-bedroom</option><option>2-bedroom flat</option><option>Blank</option></select><button id="rLoad">Load house</button></div>
 <div id="rSel"></div>
 </div>
 <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -200,7 +202,46 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <details class="opt"><summary><b>Fill in the title block</b></summary><div class="pg"><label>Number starts with<input id="dw_no" placeholder="for example NZ-014"></label><label>Drawn by<input id="dw_by"></label><label>Checked by (engineer)<input id="dw_chk"></label><label>Revision<input id="dw_rev" placeholder="A"></label><label>North on the plan is<select id="dw_north"><option value="">not marked</option><option value="up">up</option><option value="right">right</option><option value="down">down</option><option value="left">left</option></select></label></div><p class="note">Fill in "Checked by" only when a registered engineer has really checked the drawings.</p></details>
 </section>
 <section id="conn" hidden>
-<style>/*WSCSS*/
+<style>/*WSPATHC*/
+/* the path of a job: the strip of steps on top, the panel of the step, and the bar at the bottom */
+#gdStrip{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:8px 16px;max-width:1272px;margin:auto}
+#gdStrip .s{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;flex:1}#gdStrip .s::-webkit-scrollbar{display:none}
+#gdStrip .s button{flex:none;border:0;background:none;padding:4px 8px;min-height:44px;font-size:14px;color:var(--mute);display:flex;gap:7px;align-items:center;position:relative}#gdStrip .s button+button{margin-left:14px}#gdStrip .s button+button::before{content:"";position:absolute;left:-12px;top:50%;width:14px;height:2px;background:var(--line2)}
+#gdStrip .s i{font:700 13px/1 Archivo,Inter,sans-serif;width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;color:var(--soft);background:#fff}
+#gdStrip .s .d i{background:var(--ink);border-color:var(--ink);color:#fff}#gdStrip .s [aria-current]{color:var(--ink);font-weight:700}#gdStrip .s [aria-current] i{background:#00F2FE;border-color:var(--ink);color:var(--ink)}
+#gdStrip .a{margin-left:auto;flex:none;min-height:36px;padding:4px 12px;font-size:13px}
+#gdTop{border:1px solid var(--line);border-left:4px solid #00F2FE;border-radius:12px;padding:12px 14px;margin:0 0 12px;background:#fff}#gdLow{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}#gdLow p{margin:0 0 8px;max-width:75ch}#gdLow .bar{margin:8px 0 0}#gdLow details{margin:0}#gdLow summary{cursor:pointer;font-weight:600;min-height:36px}
+#gdTop p{margin:0 0 8px;max-width:75ch}#gdTop>:last-child,#gdTop .bar:last-child{margin-bottom:0}#gdTop .bar{margin:8px 0 0}#gdTop .gdc{margin:0 0 8px}
+#gdTop .gdc button.fin{background:#EAF6EC;border-color:#9FD3AA}#gdTop .gdc button[aria-pressed=true]{background:var(--tint);border-color:var(--tline)}
+.gdy{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.gdy button{white-space:normal;text-align:left;padding:14px;display:grid;gap:4px;border-radius:12px;min-height:84px;align-content:start}.gdy b{font:800 18px/1.15 Archivo,Inter,sans-serif}.gdy span{font-weight:400;color:var(--soft);font-size:14px}
+.gdx{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.gdx button{display:grid;gap:8px;padding:12px;white-space:normal;border-radius:12px}.gdx svg{width:100%;height:110px}
+.gdf{display:grid;gap:8px 10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end;margin-top:8px}.gdf label{display:grid;gap:3px;font-size:13px;color:var(--mute)}.gdf select{min-height:40px;font-size:16px;width:100%}.gdf button{min-height:44px}
+#gdTop details{margin:4px 0}#gdTop summary{cursor:pointer;font-weight:600;min-height:32px}
+.gdk{display:grid;gap:4px}.gdk label{display:flex;gap:10px;align-items:center;min-height:42px;font-size:16px}
+.gdl>div{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0}.gdl>div>span:first-child{flex:1 1 200px}.gdl .bar{flex:none}.gdl .ok{font-weight:600}
+.gdm{background:#FFFBE6;border:1px solid #D6AE00;border-radius:10px;padding:10px 12px;margin:10px 0 0}.gdm ul{margin:4px 0 0;padding-left:20px}.gdw{margin:0 0 12px}
+#gdBar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line2);box-shadow:0 -6px 20px rgba(11,19,43,.08);display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}#gdBar span{flex:0 1 220px}#gdBar span b{display:block;font:800 16px/1.15 Archivo,Inter,sans-serif}#gdBar small{color:var(--mute);font-size:13px}#gdBar button{min-height:48px;font-size:16px;padding:6px 18px}#gdBar [data-gd=prev]{font-size:24px;width:48px;padding:0}#gdBar .pri{flex:0 1 auto;white-space:normal;line-height:1.15}
+body.gd{padding-bottom:84px}body.gd nav,body.gd .nzb{display:none}body.gd header{padding-bottom:10px}body.gd #toast{bottom:88px}body.gd #nzback{bottom:88px!important}
+.job{cursor:pointer}.jp{margin-top:8px;font-size:15px}.jp>i{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.jp>i>i{display:block;height:100%;background:var(--ink)}
+/* each step shows only the tools that it needs */
+body.gd-house #pmode,body.gd-house #pal,body.gd-points #pmode,body.gd-pipes #pmode,body.gd-pipes #pal,body.gd-cables #pmode,body.gd-cables #pal,body.gd-connect #pmode,body.gd-connect #pal,body.gd-zesco #pmode,body.gd-zesco #pal,body.gd-extras #pmode,body.gd-extras #pal{display:none}
+body.gd:not(.gdaway) #plan .tool0,body.gd:not(.gdaway) #plan>.note,body.gd:not(.gdaway) #pleg,body.gd:not(.gdaway) #simbar{display:none}
+body.gd-pipes .tool1,body.gd-cables .tool1,body.gd-connect .tool1,body.gd-zesco .tool1,body.gd-extras .tool1{display:none}
+body.gd-pipes #status,body.gd-cables #status,body.gd-connect #status,body.gd-house #status{display:none}body.gd:not(.gdaway):not(.gd-points) #issues{display:none}
+body.gd:not(.gdaway):not(.gd-zesco):not(.gd-extras) #rail{display:none}body.gd-zesco:not(.gdlive) #rail,body.gd-extras:not(.gdlive) #rail{display:none}
+body.gd-hand #tests{display:none}body.gd-client #jobs{display:none}body.gd-tests #tests .hb{display:none}
+body.gd-house #plan{display:flex;flex-direction:column}body.gd-house #rp{display:contents}body.gd-house #etools{order:1}body.gd-house #phMsg{order:1}body.gd-house #scRow{order:1}body.gd-house #plan>.bar{order:2}body.gd-house #svg{order:3}body.gd-house #rSel{order:4;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}body.gd-house #issues{order:5}body.gd-house #rp #rSel .g{grid-template-columns:1fr 1fr}#rSel .g>label:first-child:nth-last-child(3){grid-column:1/-1}#rSel>.note:only-child{margin:0!important}body.gd-house #rp>.pre,body.gd-house:not(.gdbg) #phAI,body.gd-house:not(.gdai) #phAI,body.gd-zesco #simbar2{display:none}
+body.gd-house:not(.gdbg) #phRow,body.gd-house:not(.gdmsg) #phMsg,body.gd-house:not(.gded) #plan>.bar,body.gd-house:not(.gdbg) [data-et=scale],body.gd-house:not(.gdbg) [data-et=movebg]{display:none}body.gd-house.gdbg #phBtn{display:none}body.gd-house #rp #rSel label{display:grid;gap:2px;font-size:13px;color:var(--mute)}body.gd-house #rp .bar label{display:flex;align-items:center;gap:8px;font-size:15px!important;color:var(--ink)}body.gd-house #phRow{order:1;margin:0!important}body.gd-house #phMsg{font-size:15px;color:var(--ink);background:var(--tint);border-radius:10px;padding:8px 12px}body.gd-house #rp .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end;margin-top:8px}
+body.gdq #plan{display:none}
+.gdring{animation:gdr 1.4s ease-in-out infinite}@keyframes gdr{50%{stroke-opacity:.35}}.gdpull path{animation:gdp .5s linear 3}@keyframes gdp{from{opacity:.15}to{opacity:1}}
+@media(max-width:700px){body.gd-house #etools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.gd-house #etools>*{flex:none}.gdc,#rSel .rn{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px!important;padding-right:14px}.gdc>*,#rSel .rn>*{flex:none}body.gd-house #bDel,body.gd-points .tool1#bDel{display:none}}
+@media(max-width:700px){body.gd:not(.gdaway) header{display:none}}
+@media(max-width:600px){#gdStrip{padding:6px 12px}#gdStrip .s button{font-size:13px;padding:4px 4px}#gdBar{padding-inline:12px}#gdBar span{flex:1 1 auto}#gdTop{margin-inline:-4px}.gdy button{min-height:0}}
+@media print{#gdStrip,#gdBar,#gdTop{display:none!important}body.gd{padding-bottom:0}}
+
+body.gd-house #phRow>label:nth-of-type(1),body.gd-house #scRow .note{display:none!important}
+/*/WSPATHC*/
+/*WSCSS*/
 #conn .bar{gap:8px}
 #cxPick{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px}#cxPick button{flex:none}
 #cxHead h2{font-size:clamp(24px,4vw,32px)}#cxHead p{margin:6px 0 10px;color:var(--soft);font-size:15px;max-width:72ch}
@@ -310,9 +351,9 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <table class="stack" id="tsTab"></table>
 <h3 class="s">Inspection</h3>
 <div id="tsInsp"></div>
-<h3 class="s">House book for the client</h3>
-<p class="note" style="margin:0 0 8px">What was built, what to do in a power cut, how to look after it, and the charts for the doors of the boards. It is written for this house, from your plan.</p>
-<div class="bar"><button id="hbPDF" class="pri">House book as PDF</button><button id="hbPrint">Print</button></div>
+<h3 class="s hb">House book for the client</h3>
+<p class="note hb" style="margin:0 0 8px">What was built, what to do in a power cut, how to look after it, and the charts for the doors of the boards. It is written for this house, from your plan.</p>
+<div class="bar hb"><button id="hbPDF" class="pri">House book as PDF</button><button id="hbPrint">Print</button></div>
 </section>
 <section id="solar" hidden>
 <div class="sheet">
@@ -358,15 +399,20 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <section id="jobs" hidden>
 <style>#jList{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:12px}.job{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}.job.cur{border:2px solid var(--volt)}.job h3{font-size:20px;margin:0 0 2px}.job .bar{margin:10px 0 0}.job button{min-height:36px;padding:4px 10px}</style>
 <div class="sheet">
-<h2 style="font-size:clamp(24px,4vw,34px)">Client jobs</h2>
-<p class="note" style="font-size:15px;margin:6px 0 0">Design a house or a whole estate: draw the rooms, place the points, check circuits, aircon pipe runs and solar, flip switches and breakers, then walk round it in 3D.</p>
-<p id="jCur" style="margin:6px 0 10px;font-weight:600"></p>
-<div class="pg"><label>Client name<input id="jClient" placeholder="e.g. Mr Banda"></label><label>Site<input id="jSite" placeholder="e.g. Plot 12, Chalala"></label></div>
-<div class="bar" style="margin-top:10px"><button id="jSaveNew">Save as a new job</button><button id="jSave">Save changes</button><button id="jNew">Start a new house</button></div>
-<p class="note">Jobs are kept on this phone or computer, and every change to an open job is saved as you work. Back them up to a file so you can move them to another device or keep them safe.</p>
-<div class="bar"><button id="jDown">Download backup file</button><button id="jUpBtn">Restore from backup file</button><input id="jUp" type="file" accept=".json,application/json" hidden><button id="jCopy">Copy backup</button></div>
+<h2 style="font-size:clamp(24px,4vw,34px)">Start a new job</h2>
+<p class="note" style="font-size:15px;margin:6px 0 10px;max-width:62ch">Write the name of the client. Then the app takes you from step to step: house plan, points, pipes, cables, connections, tests, ZESCO, solar and water, and at the end the handover.</p>
+<div class="pg"><label>Client name<input id="jClient" placeholder="e.g. Mr Banda" autocomplete="off"></label><label>Place<input id="jSite" placeholder="e.g. Plot 12, Chalala" autocomplete="off"></label></div>
+<div class="bar" style="margin-top:12px"><button id="jStart" class="pri" style="min-height:48px;font-size:16px;padding:6px 20px">Start this job</button></div>
 </div>
+<h3 class="s" style="margin:22px 0 0">Your jobs</h3>
+<p id="jCur" class="note" style="margin:4px 0 0;font-size:14px"></p>
 <div id="jList"></div>
+<details class="opt" style="margin-top:18px"><summary><b>Backup, and working without a job</b></summary>
+<p class="note">Jobs are kept on this phone or computer, and every change is saved as you work. Back them up to a file, so that you can move them to another device or keep them safe. Photos of plans are not in the backup.</p>
+<div class="bar"><button id="jDown">Download backup file</button><button id="jUpBtn">Restore from backup file</button><input id="jUp" type="file" accept=".json,application/json" hidden><button id="jCopy">Copy backup</button></div>
+<p class="note">To practise without a client, open the example house with all the tools. If you like what you made, write a name above and save the open design as a job.</p>
+<div class="bar"><button id="jNew">Open the example house</button><button id="jSaveNew">Save the open design as a job</button></div>
+</details>
 </section>
 <section id="quote" hidden>
 <style>
@@ -429,7 +475,9 @@ h3.s{font-size:22px;margin:22px 0 8px}
 <div class="bar noprint"><button class="pr">Print / save as PDF</button><span class="note">Give this to a registered engineer. Only the engineer fills in section 8.</span></div>
 <div class="sheet" id="enDoc"></div>
 </section>
+<div id="gdLow" class="noprint" hidden></div>
 </main>
+<div id="gdBar" class="noprint" hidden></div>
 <div id="pop" hidden><div class="pc" role="dialog" aria-modal="true" aria-labelledby="popT"><button id="popX" aria-label="Close">✕</button><h3 id="popT"></h3><p id="popS" class="note"></p><svg id="popSvg" xmlns="http://www.w3.org/2000/svg"></svg><div id="popN"></div></div></div>
 <div id="cvShow" role="dialog" aria-modal="true" aria-label="Pictures of the house" hidden><img id="cvBig" alt=""><div class="cvT"><span><span id="cvCap"></span><small id="cvNo"></small></span><button id="cv1">Send</button><button id="cvPv" aria-label="Picture before">‹</button><button id="cvNx" aria-label="Next picture">›</button><button id="cvX" aria-label="Close">✕</button></div></div>
 <div id="toast"></div>
@@ -628,7 +676,7 @@ function richMore(it,on,H){const g=R3.g,low=S.low,box=(w,o,W,Hh,D,m,y)=>{const b
   }return false}
 function outWall(it){const b=bbox(),px=Math.min(Math.max(it.x,b.x),b.x+b.w),pz=Math.min(Math.max(it.y,b.y),b.y+b.h),nx=Math.sign(+(it.x-px).toFixed(3)),nz=Math.sign(+(it.y-pz).toFixed(3));return{x:px+nx*.12,z:pz+nz*.12,nx,nz,ry:nz?0:Math.PI/2}}
 // what this and the other separate files keep with a job: furniture, colours of the house, test results, title block of the drawings, client view
-const XST={fl:()=>null,furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({})},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
+const XST={fl:()=>null,furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({}),gd:()=>null},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
 // the price list of the person: a price typed once on the Materials tab is used for every other house on this phone, until another one is typed
 const PBK='nazon-ws-prices',bkKey=n=>n.replace(/^AC\d+ /,'AC ');let BOOK={};try{BOOK=JSON.parse(localStorage.getItem(PBK))||{}}catch(e){}
 const bookPr=n=>+BOOK[bkKey(n)]||0,bookPut=(n,v)=>{if(v>0)BOOK[bkKey(n)]=v;else delete BOOK[bkKey(n)];try{localStorage.setItem(PBK,JSON.stringify(BOOK))}catch(e){}};
@@ -827,7 +875,9 @@ function checkTrips(){
   if(S.main&&tot>d.main){S.main=false;toast(`Main switch tripped: ${tot.toFixed(0)} A over ${d.main} A`)}
 }
 function route(items,from){
-  const pts=[...items],path=[];let cur=from;
+  let pts=[...items],cur=from;const path=[],od=S.gd&&S.gd.ord;
+  // points that were joined by hand keep that order, the others follow by the shortest way
+  if(od&&od.length){const n=new Map(od.map((id,i)=>[id,i])),h=pts.filter(p=>n.has(p.id)).sort((a,b)=>n.get(a.id)-n.get(b.id));if(h.length){path.push(...h);cur=h[h.length-1];pts=pts.filter(p=>!n.has(p.id))}}
   while(pts.length){let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(p.x-cur.x)+Math.abs(p.y-cur.y);if(d<bd){bd=d;bi=i}});cur=pts.splice(bi,1)[0];path.push(cur)}
   return path;
 }
@@ -858,6 +908,10 @@ function boardSpot(skip){
     c.push(hz?{x:r.x+t,y:side?r.y+r.h-.15:r.y+.15,hz}:{x:side?r.x+r.w-.15:r.x+.15,y:r.y+t,hz})}};
   if(corr)scan(corr);S.house.filter(r=>r!==corr&&!has(r,'bath','suite','shower','toilet','wc','kitchen','bed')).forEach(scan);S.house.filter(r=>has(r,'bed')).forEach(scan);
   for(const q of c){const a=q.hz?{x:q.x-.75,y:q.y}:{x:q.x,y:q.y-.75},b=q.hz?{x:q.x+.85,y:q.y}:{x:q.x,y:q.y+.85};if([a,q,b].every(p=>freeAt(p,skip)&&roomObj(p.x,p.y)))return{db:q,cos:a,inv:b}}
+  // a very small house: any wall where the board alone finds its place, the kitchen last, never a bathroom
+  const dry=S.house.filter(r=>!has(r,'bath','suite','shower','toilet','wc')).sort((a,b)=>has(a,'kitchen')-has(b,'kitchen'));
+  for(const r of dry)for(const hz of[r.w>=r.h,r.w<r.h]){const L=hz?r.w:r.h;for(let d=0;d<=L/2-.4;d+=.1)for(const sg of[-1,1])for(const sd of[0,1]){const at=t=>hz?{x:r.x+t,y:sd?r.y+r.h-.15:r.y+.15}:{x:sd?r.x+r.w-.15:r.x+.15,y:r.y+t},t=L/2+sg*d,q=at(t);if(!freeAt(q,skip)||roomObj(q.x,q.y)!==r)continue;
+    const o=[.7,-.7,1.2,-1.2,1.7,-1.7,2.2,-2.2].map(e=>t+e).filter(e=>e>.3&&e<L-.3).map(at),fr=o.filter(p=>freeAt(p,skip)),P=fr.length>1?fr:o;if(!P.length)continue;return{db:q,inv:P[0],cos:P[1]||P[0]}}}
   return null}
 function extWallPos(r){const c=[[r.x+r.w/2,r.y-.3,r.x+r.w/2,r.y+.15],[r.x+r.w/2,r.y+r.h+.3,r.x+r.w/2,r.y+r.h-.15],[r.x-.3,r.y+r.h/2,r.x+.15,r.y+r.h/2],[r.x+r.w+.3,r.y+r.h/2,r.x+r.w-.15,r.y+r.h/2]];
   const e=c.find(([a,b])=>roomAt(a,b)==='Outside')||c[0],hz=Math.abs(e[3]-r.y-r.h/2)>.01;
@@ -972,7 +1026,7 @@ function roomsSVG(F,sw,label,only){
   S.house.forEach(r=>r.d.forEach(d=>{const g=doorSeg(r,d),w=F(d.w);
     if(g.o==='h'){const wy=F(g.at),x1=F(g.a),dir=d.s==='N'?1:-1;s+=`<path d="M${x1} ${wy}h${w}" stroke="var(--paper)" stroke-width="${sw*1.6}"/>`;if(d.w<1.5)s+=`<path d="M${x1} ${wy}v${dir*w}A${w} ${w} 0 0 ${dir>0?0:1} ${x1+w} ${wy}" fill="none" stroke="var(--mute)" stroke-width="${sw*.3}"/>`}
     else{const wx=F(g.at),y1=F(g.a),dir=d.s==='W'?1:-1;s+=`<path d="M${wx} ${y1}v${w}" stroke="var(--paper)" stroke-width="${sw*1.6}"/>`;if(d.w<1.5)s+=`<path d="M${wx} ${y1}h${dir*w}A${w} ${w} 0 0 ${dir>0?1:0} ${wx} ${y1+w}" fill="none" stroke="var(--mute)" stroke-width="${sw*.3}"/>`}}));
-  }if(label)S.house.forEach(r=>{if(!has(r,'corridor','passage'))s+=`<text x="${F(r.x+r.w/2)}" y="${F(r.y+r.h/2)+(r.h>3?34:5)}" font-size="15" text-anchor="middle" fill="var(--mute)" font-weight="600">${esc(r.n)}</text>`});
+  }if(label)S.house.forEach(r=>{if(S.edit||!has(r,'corridor','passage'))s+=`<text x="${F(r.x+r.w/2)}" y="${F(r.y+r.h/2)+(r.h>3&&!S.edit?34+(label-15)*.6:5)}" font-size="${Math.min(label,Math.max(Math.min(15,label),F(r.w)/(r.n.length*.62)))}" text-anchor="middle" fill="var(--mute)" font-weight="600">${esc(r.n)}</text>`});
   return s;
 }
 function waterTarget(){const g=S.items.find(i=>i.t==='geyser');if(g)return{x:g.x,y:g.y};const r=S.house.find(q=>has(q,'kitchen','bath'));if(r)return{x:r.x+r.w/2,y:r.y+r.h/2};const b=bbox();return{x:b.x+b.w/2,y:b.y+b.h/2}}
@@ -1048,56 +1102,61 @@ let tmpR=null;
 function planSVG(sheet){
   const cs=circuits(),m=circOf(cs),db=S.items.find(i=>i.t==='db'),inv=S.items.find(i=>i.t==='inv');
   const P=plot(),b=bbox(),F=v=>v*k;let s='';
-  s+=`<rect x="${F(P.x)}" y="${F(P.y)}" width="${F(P.w)}" height="${F(P.h)}" fill="var(--ground)"/>`;
+  const g0=sheet?null:gdG(),gX=q=>!g0||gdBuild()&&!!g0.ex[q];
+  const bare=!sheet&&S.edit&&gdK()==='house';if(!bare)s+=`<rect x="${F(P.x)}" y="${F(P.y)}" width="${F(P.w)}" height="${F(P.h)}" fill="var(--ground)"/>`;
   const fy=F(P.y+P.h),fx1=F(P.gx),fx2=F(P.gx+P.gw);
-  s+=`<path d="M${fx1} ${fy}H${F(P.x)}V${F(P.y)}H${F(P.x+P.w)}V${fy}H${fx2}" fill="none" stroke="#7a6a58" stroke-width="7"/><text x="${(fx1+fx2)/2}" y="${fy-10}" font-size="14" text-anchor="middle" fill="#7a6a58">Gate</text>`;
+  if(!bare)s+=`<path d="M${fx1} ${fy}H${F(P.x)}V${F(P.y)}H${F(P.x+P.w)}V${fy}H${fx2}" fill="none" stroke="#7a6a58" stroke-width="7"/><text x="${(fx1+fx2)/2}" y="${fy-10}" font-size="14" text-anchor="middle" fill="#7a6a58">Gate</text>`;
   S.house.forEach(r=>s+=`<rect x="${F(r.x)}" y="${F(r.y)}" width="${F(r.w)}" height="${F(r.h)}" fill="var(--paper)"/>`);
   if(!sheet&&BG&&S.bgShow)s+=`<image href="${BG.src}" x="${F(BG.x)}" y="${F(BG.y)}" width="${F(BG.w)}" height="${F(BG.w*BG.ar)}" opacity=".45" preserveAspectRatio="none"/>`;
+  if(S.edit&&!sheet)s+=gdGrid(F);
   if(!sheet)s+=furniSVG(F);
-  s+=roomsSVG(F,5,true);
+  const fs=sheet?15:Math.min(27,Math.max(15,11.5*scale()));s+=roomsSVG(F,5,g0&&gdBuild()?0:fs);
   const ed=S.edit&&!sheet;
   if(ed){const r=S.house[S.selR];if(r)s+=`<rect x="${F(r.x)}" y="${F(r.y)}" width="${F(r.w)}" height="${F(r.h)}" fill="#00C2CF" fill-opacity=".16" stroke="#00A5B2" stroke-width="4"/><circle cx="${F(r.x+r.w)}" cy="${F(r.y+r.h)}" r="14" fill="#00F2FE" stroke="var(--ink)" stroke-width="2"/>`;
-    if(tmpR)s+=`<rect x="${F(tmpR.x)}" y="${F(tmpR.y)}" width="${F(tmpR.w)}" height="${F(tmpR.h)}" fill="#00C2CF" fill-opacity=".18" stroke="var(--ink)" stroke-dasharray="8 6" stroke-width="3"/><text x="${F(tmpR.x+tmpR.w/2)}" y="${F(tmpR.y+tmpR.h/2)}" font-size="18" text-anchor="middle" fill="var(--ink)">${tmpR.w} × ${tmpR.h} m</text>`;
-    if(r)s+=`<text x="${F(r.x+r.w/2)}" y="${F(r.y)-10}" font-size="16" text-anchor="middle" fill="var(--ink)" font-weight="700">${r.w} × ${r.h} m</text>`}
+    if(tmpR)s+=`<rect x="${F(tmpR.x)}" y="${F(tmpR.y)}" width="${F(tmpR.w)}" height="${F(tmpR.h)}" fill="#00C2CF" fill-opacity=".18" stroke="var(--ink)" stroke-dasharray="8 6" stroke-width="3"/><text x="${F(tmpR.x+tmpR.w/2)}" y="${F(tmpR.y+tmpR.h/2)}" font-size="${Math.min(28,Math.max(18,13*scale()))}" text-anchor="middle" fill="var(--ink)">${tmpR.w} × ${tmpR.h} m</text>`;
+    if(r)s+=`<text x="${F(r.x+r.w/2)}" y="${F(r.y)-10}" font-size="${Math.min(26,Math.max(16,11.5*scale()))}" text-anchor="middle" fill="var(--ink)" font-weight="700">${r.w} × ${r.h} m</text>`}
   if(S.sim&&!sheet&&night())s+=`<rect x="${F(P.x)}" y="${F(P.y)}" width="${F(P.w)}" height="${F(P.h)}" fill="#0b1a2b" opacity=".35"/>`;
   if(ed&&S.scl.length){const q=S.scl;s+=q.map(c=>`<circle cx="${F(c.x)}" cy="${F(c.y)}" r="9" fill="#00A5B2" stroke="#fff" stroke-width="2"/>`).join('');if(q.length===2)s+=`<path d="M${F(q[0].x)} ${F(q[0].y)}L${F(q[1].x)} ${F(q[1].y)}" stroke="#00A5B2" stroke-width="3" stroke-dasharray="8 5"/>`}
   s+=sheet?'':ghostSVG(F);s+=`<g opacity="${ed?.3:1}">`;
-  const wp=waterPipes();wp.forEach(w=>{let d=`M${F(w[0].x)} ${F(w[0].y)}`;w.slice(1).forEach(q=>d+=`H${F(q.x)}V${F(q.y)}`);s+=`<path d="${d}" fill="none" stroke="#00a3d9" stroke-width="6" opacity=".35"/><path d="${d}" fill="none" stroke="#00a3d9" stroke-width="2"/>`});
-  {const nv=S.items.find(i=>i.t==='nvr');if(nv&&(S.wires||sheet))S.items.filter(i=>['cctv','data','tv','wifi'].includes(i.t)).forEach(i=>{s+=`<path d="M${F(nv.x)} ${F(nv.y)}H${F(i.x)}V${F(i.y)}" fill="none" stroke="${i.t==='cctv'?'#7d3cff':i.t==='tv'?'#57606a':'#0969da'}" stroke-width="2" stroke-dasharray="${i.t==='tv'?'2 4':'7 4'}" opacity=".85"/>`});
-   const al=S.items.find(i=>i.t==='alarm');if(S.wires||sheet){const lk=(a,b)=>s+=`<path d="M${F(a.x)} ${F(a.y)}H${F(b.x)}V${F(b.y)}" fill="none" stroke="#B0246B" stroke-width="1.8" stroke-dasharray="2 4"/>`;if(al)S.items.filter(i=>i.t==='pir').forEach(i=>lk(al,i));if(db)S.items.filter(i=>i.t==='icom').forEach(i=>lk(db,i))}
-   if(hasT('efence')){const P2=plot(),q=.12;s+=`<path d="M${F(P2.gx)} ${F(P2.y+P2.h-q)}H${F(P2.x+q)}V${F(P2.y+q)}H${F(P2.x+P2.w-q)}V${F(P2.y+P2.h-q)}H${F(P2.gx+P2.gw)}" fill="none" stroke="#B0246B" stroke-width="2.5" stroke-dasharray="3 3"/>`}}
-  const pc=S.items.find(i=>i.t==='photo');if(pc&&(S.wires||sheet))S.items.filter(l=>l.t==='light'&&roomAt(l.x,l.y)==='Outside').forEach(l=>s+=`<path d="M${F(pc.x)} ${F(pc.y)}L${F(l.x)} ${F(l.y)}" stroke="#6e40c9" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+  const wp=gX('water')?waterPipes():[];wp.forEach(w=>{let d=`M${F(w[0].x)} ${F(w[0].y)}`;w.slice(1).forEach(q=>d+=`H${F(q.x)}V${F(q.y)}`);s+=`<path d="${d}" fill="none" stroke="#00a3d9" stroke-width="6" opacity=".35"/><path d="${d}" fill="none" stroke="#00a3d9" stroke-width="2"/>`});
+  {const nv=S.items.find(i=>i.t==='nvr');if(nv&&(S.wires||sheet)&&gX('sec'))S.items.filter(i=>['cctv','data','tv','wifi'].includes(i.t)).forEach(i=>{s+=`<path d="M${F(nv.x)} ${F(nv.y)}H${F(i.x)}V${F(i.y)}" fill="none" stroke="${i.t==='cctv'?'#7d3cff':i.t==='tv'?'#57606a':'#0969da'}" stroke-width="2" stroke-dasharray="${i.t==='tv'?'2 4':'7 4'}" opacity=".85"/>`});
+   const al=S.items.find(i=>i.t==='alarm');if((S.wires||sheet)&&gX('sec')){const lk=(a,b)=>s+=`<path d="M${F(a.x)} ${F(a.y)}H${F(b.x)}V${F(b.y)}" fill="none" stroke="#B0246B" stroke-width="1.8" stroke-dasharray="2 4"/>`;if(al)S.items.filter(i=>i.t==='pir').forEach(i=>lk(al,i));if(db)S.items.filter(i=>i.t==='icom').forEach(i=>lk(db,i))}
+   if(hasT('efence')&&gX('sec')){const P2=plot(),q=.12;s+=`<path d="M${F(P2.gx)} ${F(P2.y+P2.h-q)}H${F(P2.x+q)}V${F(P2.y+q)}H${F(P2.x+P2.w-q)}V${F(P2.y+P2.h-q)}H${F(P2.gx+P2.gw)}" fill="none" stroke="#B0246B" stroke-width="2.5" stroke-dasharray="3 3"/>`}}
+  const pc=S.items.find(i=>i.t==='photo');if(pc&&(S.wires||sheet)&&gX('on'))S.items.filter(l=>l.t==='light'&&roomAt(l.x,l.y)==='Outside').forEach(l=>s+=`<path d="M${F(pc.x)} ${F(pc.y)}L${F(l.x)} ${F(l.y)}" stroke="#6e40c9" stroke-width="1.5" stroke-dasharray="5 4"/>`);
   const cc=CC[S.cc],lne=(d,act,fade,lc)=>`<g fill="none" stroke-width="2.6" opacity="${fade?.25:.95}"><path d="${d}" transform="translate(-4.5 -4.5)" stroke="${lc||cc.L}" ${act?'class="flow"':''}/><path d="${d}" stroke="${cc.N}"/><path d="${d}" transform="translate(4.5 4.5)" stroke="#2da44e"/><path d="${d}" transform="translate(4.5 4.5)" stroke="#ffd33d" stroke-dasharray="5 5"/></g>`;
-  if(S.wires||sheet){
-    if(db)cs.forEach(c=>{const pts=route(c.items,db),a=c.items.reduce((t,i)=>t+live(i,c.id),0),fade=S.sim&&S.cb[c.id]===false;let d=`M${F(db.x)} ${F(db.y)}`;pts.forEach(p=>d+=`H${F(p.x)}V${F(p.y)}`);
+  if(g0){if(gdBuild())s+=gdPlan(F,cs,db,lne)}
+  if(S.wires||sheet||g0){
+    if(db&&!g0)cs.forEach(c=>{const pts=route(c.items,db),a=c.items.reduce((t,i)=>t+live(i,c.id),0),fade=S.sim&&S.cb[c.id]===false;let d=`M${F(db.x)} ${F(db.y)}`;pts.forEach(p=>d+=`H${F(p.x)}V${F(p.y)}`);
       s+=S.cab==='cir'?`<path d="${d}" fill="none" stroke="${c.col}" stroke-width="${S.sim&&a?3.5:2.5}" ${S.sim&&a&&!sheet?'class="flow"':''} opacity="${fade?.25:.9}"/>`:lne(d,S.sim&&a&&!sheet,fade,phCol(c.id))});
-    S.items.filter(i=>isSw(i.t)).forEach(sw=>{const rn=roomAt(sw.x,sw.y);S.items.filter(l=>l.t==='light'&&roomAt(l.x,l.y)===rn).forEach(l=>{const d=`M${F(sw.x)} ${F(sw.y)}L${F(l.x)} ${F(l.y)}`;s+=S.cab==='cir'?`<path d="${d}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".55"/>`:`<g fill="none" stroke-width="2" opacity=".85"><path d="${d}" transform="translate(-2.5 -2.5)" stroke="${cc.L}"/><path d="${d}" transform="translate(2.5 2.5)" stroke="${cc.N}"/><path d="${d}" transform="translate(2.5 2.5)" stroke="${cc.L}" stroke-dasharray="3 9"/></g>`})});
-    strapGroups().forEach(gp=>{for(let j=1;j<gp.length;j++){const a=gp[j-1],c=gp[j],d=`M${F(a.x)} ${F(a.y)}H${F(c.x)}V${F(c.y)}`;
+    if(!g0)S.items.filter(i=>isSw(i.t)).forEach(sw=>{const rn=roomAt(sw.x,sw.y);S.items.filter(l=>l.t==='light'&&roomAt(l.x,l.y)===rn).forEach(l=>{const d=`M${F(sw.x)} ${F(sw.y)}L${F(l.x)} ${F(l.y)}`;s+=S.cab==='cir'?`<path d="${d}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".55"/>`:`<g fill="none" stroke-width="2" opacity=".85"><path d="${d}" transform="translate(-2.5 -2.5)" stroke="${cc.L}"/><path d="${d}" transform="translate(2.5 2.5)" stroke="${cc.N}"/><path d="${d}" transform="translate(2.5 2.5)" stroke="${cc.L}" stroke-dasharray="3 9"/></g>`})});
+    if(!g0)strapGroups().forEach(gp=>{for(let j=1;j<gp.length;j++){const a=gp[j-1],c=gp[j],d=`M${F(a.x)} ${F(a.y)}H${F(c.x)}V${F(c.y)}`;
       s+=S.cab==='cir'?`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="8 3 2 3"/>`:`<g fill="none" stroke-width="2.4"><path d="${d}" transform="translate(-3 3)" stroke="${cc.S[0]}"/><path d="${d}" transform="translate(3 -3)" stroke="${cc.S[1]}"/></g>`}});
     const pvs=S.items.filter(i=>i.t==='pv');
-    if(inv&&pvs.length){let d=`M${F(inv.x)} ${F(inv.y)}`;route(pvs,inv).forEach(p=>d+=`H${F(p.x)}V${F(p.y)}`);s+=S.cab==='cir'?`<path d="${d}" fill="none" stroke="#2da44e" stroke-width="2.5" stroke-dasharray="10 5"/>`:`<g fill="none" stroke-width="2.4"><path d="${d}" transform="translate(-3 -3)" stroke="#d1242f"/><path d="${d}" transform="translate(3 3)" stroke="#111"/></g>`}
+    if(inv&&pvs.length&&gX('solar')){let d=`M${F(inv.x)} ${F(inv.y)}`;route(pvs,inv).forEach(p=>d+=`H${F(p.x)}V${F(p.y)}`);s+=S.cab==='cir'?`<path d="${d}" fill="none" stroke="#2da44e" stroke-width="2.5" stroke-dasharray="10 5"/>`:`<g fill="none" stroke-width="2.4"><path d="${d}" transform="translate(-3 -3)" stroke="#d1242f"/><path d="${d}" transform="translate(3 3)" stroke="#111"/></g>`}
     {const mt=S.items.find(i=>i.t==='meter'),er=S.items.find(i=>i.t==='erod');
       const co=S.items.find(i=>i.t==='cos'),gn=S.items.find(i=>i.t==='gen'),pair=(d,w)=>S.cab==='cir'?`<path d="${d}" fill="none" stroke="#735C00" stroke-width="${w}"/>`:`<g fill="none" stroke-width="${w}"><path d="${d}" transform="translate(-3.5 -3.5)" stroke="${cc.L}"/><path d="${d}" transform="translate(3.5 3.5)" stroke="${cc.N}"/></g>`;
-      if(co&&db)s+=pair(`M${F(co.x)} ${F(co.y)}H${F(db.x)}V${F(db.y)}`,3.4);
-      if(gn&&co)s+=lne(`M${F(gn.x)} ${F(gn.y)}H${F(co.x)}V${F(co.y)}`,S.sim&&S.genOn&&S.co==='gen',false);
+      if(co&&db&&gX('mt'))s+=pair(`M${F(co.x)} ${F(co.y)}H${F(db.x)}V${F(db.y)}`,3.4);
+      if(gn&&co&&gX('gen'))s+=lne(`M${F(gn.x)} ${F(gn.y)}H${F(co.x)}V${F(co.y)}`,S.sim&&S.genOn&&S.co==='gen',false);
       const tgt=co||db;
-      if(mt&&tgt){const d=`M${F(mt.x)} ${F(mt.y)}H${F(tgt.x)}V${F(tgt.y)}`;s+=S.cab==='cir'?`<path d="${d}" fill="none" stroke="#57606a" stroke-width="4"/>`:`<g fill="none" stroke-width="3.4"><path d="${d}" transform="translate(-3.5 -3.5)" stroke="${cc.L}"/><path d="${d}" transform="translate(3.5 3.5)" stroke="${cc.N}"/></g>`}
-      if(er&&db){const d=`M${F(db.x)} ${F(db.y)}V${F(er.y)}H${F(er.x)}`;s+=`<path d="${d}" fill="none" stroke="#2da44e" stroke-width="4"/><path d="${d}" fill="none" stroke="#ffd33d" stroke-width="4" stroke-dasharray="6 6"/>`}}
-    if(inv&&db){const d=`M${F(inv.x)} ${F(inv.y)}H${F(db.x)}`;s+=S.cab==='cir'?`<path d="${d}" stroke="#8A7000" stroke-width="3"/>`:lne(d,false,false)}
+      if(mt&&tgt&&gX('mt')){const d=`M${F(mt.x)} ${F(mt.y)}H${F(tgt.x)}V${F(tgt.y)}`;s+=S.cab==='cir'?`<path d="${d}" fill="none" stroke="#57606a" stroke-width="4"/>`:`<g fill="none" stroke-width="3.4"><path d="${d}" transform="translate(-3.5 -3.5)" stroke="${cc.L}"/><path d="${d}" transform="translate(3.5 3.5)" stroke="${cc.N}"/></g>`}
+      if(er&&db&&gX('er')){const d=`M${F(db.x)} ${F(db.y)}V${F(er.y)}H${F(er.x)}`;s+=`<path d="${d}" fill="none" stroke="#2da44e" stroke-width="4"/><path d="${d}" fill="none" stroke="#ffd33d" stroke-width="4" stroke-dasharray="6 6"/>`}}
+    if(inv&&db&&gX('solar')){const d=`M${F(inv.x)} ${F(inv.y)}H${F(db.x)}`;s+=S.cab==='cir'?`<path d="${d}" stroke="#8A7000" stroke-width="3"/>`:lne(d,false,false)}
   }
-  acRuns().forEach(a=>{if(!a.out)return;const x1=F(a.ac.x),y1=F(a.ac.y),x2=F(a.out.x),y2=F(a.out.y);
+  if(gX('ac'))acRuns().forEach(a=>{if(!a.out)return;const x1=F(a.ac.x),y1=F(a.ac.y),x2=F(a.out.x),y2=F(a.out.y);
     s+=`<path d="M${x1} ${y1}H${x2}V${y2}" fill="none" stroke="#0a8f8f" stroke-width="5" opacity=".5"/><path d="M${x1} ${y1}H${x2}V${y2}" fill="none" stroke="#0a8f8f" stroke-width="1.5"/><text x="${x2+(x2>x1?-6:6)}" y="${(y1+y2)/2}" font-size="13" text-anchor="${x2>x1?'end':'start'}" fill="#066e6e" font-weight="700">${a.len} m</text>`});
+  if(g0&&gdBuild())s+=`<g paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">${roomsSVG(F,5,fs,true)}</g>`;
   S.items.forEach(it=>{const cid=m[it.id];let on=0;
     if(!sheet&&S.sim){if(isSw(it.t))on=S.swpos[it.id];else if(it.t==='gen')on=S.genOn;else on=live(it,cid)}
-    s+=sym(sheet&&it.t==='tank'?{...it,id:null}:it,on,!sheet&&!S.edit&&S.sel===it.id)});
-  if(!sheet&&!S.sim){const iss=checks(),lv={};iss.forEach(q=>{if(q.id!=null&&lv[q.id]!=='bad')lv[q.id]=q.lv});
+    const y=sym(sheet&&it.t==='tank'?{...it,id:null}:it,on,!sheet&&!S.edit&&S.sel===it.id),o=g0?gdDim(it):1;s+=!o?'':o<1?`<g opacity="${o}">${y}</g>`:y});
+  if(g0)s+=gdMarks(F,cs,db);
+  if(!sheet&&!S.sim&&(!g0||gdK()==='points')){const iss=checks(),lv={};iss.forEach(q=>{if(q.id!=null&&lv[q.id]!=='bad')lv[q.id]=q.lv});
     S.items.forEach(it=>{if(lv[it.id])s+=`<circle cx="${F(it.x)}" cy="${F(it.y)}" r="${it.t==='tank'?44:it.t==='pv'?60:20}" fill="none" stroke="${lv[it.id]==='bad'?'#d1242f':'#D6AE00'}" stroke-width="3.5" stroke-dasharray="7 4"/>`})}
   return s+'</g>';
 }
 
 const svg=$('#svg');
 function setVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
-function fit(){const P0=plot();let P=P0;if(S.edit&&BG&&S.bgShow){const x0=Math.min(P0.x,BG.x),y0=Math.min(P0.y,BG.y),x1=Math.max(P0.x+P0.w,BG.x+BG.w),y1=Math.max(P0.y+P0.h,BG.y+BG.w*BG.ar);P={x:x0,y:y0,w:x1-x0,h:y1-y0}}vb={x:(P.x-.6)*k,y:(P.y-.6)*k,w:(P.w+1.2)*k,h:(P.h+1.2)*k};svg.style.aspectRatio=`${vb.w}/${vb.h}`;setVB()}
+function fit(){let P0=plot();if(gdOn()&&!gdAway)P0=gdFit(P0);let P=P0;if(S.edit&&BG&&S.bgShow){const x0=Math.min(P0.x,BG.x),y0=Math.min(P0.y,BG.y),x1=Math.max(P0.x+P0.w,BG.x+BG.w),y1=Math.max(P0.y+P0.h,BG.y+BG.w*BG.ar);P={x:x0,y:y0,w:x1-x0,h:y1-y0}}vb={x:(P.x-.6)*k,y:(P.y-.6)*k,w:(P.w+1.2)*k,h:(P.h+1.2)*k};svg.style.aspectRatio=`${vb.w}/${vb.h}`;setVB()}
 function draw(){if(S.fl)syncUp();drawFl();
   setVB();svg.innerHTML=planSVG(false);
   const cs=circuits(),m=circOf(cs),d=demand(cs);
@@ -1111,7 +1170,7 @@ function draw(){if(S.fl)syncUp();drawFl();
   else if(sel){let x='';if(sel.t==='ac'){const r=acRuns().find(q=>q.ac.id===sel.id);if(r)x=` Room ${r.area.toFixed(1)} m² needs about ${fmt(r.btu)} BTU. Pipe run ${r.len??'–'} m.`}
     const qi=checks().filter(q=>q.id===sel.id).map(q=>`<br><span class="${q.lv}">${esc(q.m)}</span>`).join('');
     st.innerHTML=`<b>${T[sel.t].n}</b> · ${esc(roomAt(sel.x,sel.y))}${m[sel.id]?' · circuit '+m[sel.id]:''}.${x} Drag to move, or Delete.${qi}`}
-  else st.innerHTML=`${S.items.length} points on ${cs.length} circuits. Estimated max demand <b>${(d.md/1000).toFixed(1)} kW (${d.a.toFixed(0)} A)</b>, main switch ${d.main} A.`;
+  else st.innerHTML=gdOn()&&!gdAway?'':`${S.items.length} points on ${cs.length} circuits. Estimated max demand <b>${(d.md/1000).toFixed(1)} kW (${d.a.toFixed(0)} A)</b>, main switch ${d.main} A.`;
   {const iss=checks(),ne=iss.filter(q=>q.lv==='bad').length,el=$('#issues');
     el.innerHTML=S.sim||S.edit?'':iss.length?`<details ${el.querySelector('details')?.open?'open':''}><summary style="color:${ne?'#d1242f':'#8A7000'}">${ne?ne+' error'+(ne>1?'s':'')+', ':''}${iss.length-ne} warning${iss.length-ne===1?'':'s'}: tap to see what's placed wrong</summary><ul>${iss.map(q=>`<li class="${q.lv}"><button data-iss="${q.id??''}">${q.lv==='bad'?'Error':'Check'}: ${esc(q.m)}</button></li>`).join('')}</ul></details>${iss.some(q=>/lumens for each|is too small for/.test(q.m))?'<button id="bFit2" style="margin-top:8px">Choose the right lamps and aircon sizes for me</button>':''}`:'<p class="ok" style="margin:0">Every point passes the placement check.</p>';}
   renderTest();
@@ -1130,6 +1189,7 @@ function draw(){if(S.fl)syncUp();drawFl();
   if(!$('#mat').hidden)drawMat();
   if(!$('#calc').hidden)drawCalc();
   if(!$('#quote').hidden)qDoc();
+  gdDraw();
   save();
 }
 
@@ -1141,8 +1201,9 @@ $('#pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.
 
 // pointer
 const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x/k,y:q.y/k,sx:q.x,sy:q.y}};
-const hit=p=>[...S.items].reverse().find(i=>i.t==='pv'?Math.abs(i.x-p.x)<.6&&Math.abs(i.y-p.y)<1.2:Math.hypot(i.x-p.x,i.y-p.y)<(i.t==='tank'?.8:.45));
-const ptrs=new Map();let drag=null,pan=null,pinch=null,moved=false,rd=null;
+// the nearest point under the finger: at least 45 cm around it, and on a small screen about 18 pixels
+const hit=(p,ok)=>{const r=Math.max(.45,Math.min(1.2,18*scale()/k));let b=null,bd=1e9;S.items.forEach(i=>{if(ok&&!ok(i))return;const d=i.t==='pv'&&Math.abs(i.x-p.x)<.6&&Math.abs(i.y-p.y)<1.2?.3:Math.hypot(i.x-p.x,i.y-p.y)-(i.t==='tank'?.35:0);if(d<r&&d<=bd){b=i;bd=d}});return b||undefined};
+const ptrs=new Map();let tapP=null,putAt=0,drag=null,pan=null,pinch=null,moved=false,rd=null;
 const scale=()=>Math.max(vb.w/svg.clientWidth,vb.h/svg.clientHeight);
 function zoom(f,cx,cy){if(vb.w*f<200||vb.w*f>4000)return;vb.x=cx-(cx-vb.x)*f;vb.y=cy-(cy-vb.y)*f;vb.w*=f;vb.h*=f;setVB()}
 function editDown(p,e){
@@ -1151,31 +1212,32 @@ function editDown(p,e){
   if(S.etool==='movebg'){if(!BG)return toast('Load a photo first');rd={m:'bg',ox:p.x-BG.x,oy:p.y-BG.y};return}
   const r=S.house[S.selR];
   if(r&&Math.hypot(p.x-(r.x+r.w),p.y-(r.y+r.h))<.5){push();rd={m:'size',r};return}
-  const i=S.house.map((q,j)=>j).reverse().find(j=>{const q=S.house[j];return p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h});
+  const inR=m=>S.house.map((q,j)=>j).reverse().find(j=>{const q=S.house[j],a=Math.min(m,q.w/4),c=Math.min(m,q.h/4);return p.x>=q.x+a&&p.x<=q.x+q.w-a&&p.y>=q.y+c&&p.y<=q.y+q.h-c}),i=inR(.4);
   if(i!=null){S.selR=i;const q=S.house[i];push();rd={m:'move',r:q,dx:p.x-q.x,dy:p.y-q.y,ox:q.x,oy:q.y,its:S.items.filter(t=>t.x>=q.x&&t.x<=q.x+q.w&&t.y>=q.y&&t.y<=q.y+q.h).concat(S.furni.filter(t=>t.x>=q.x&&t.x<=q.x+q.w&&t.y>=q.y&&t.y<=q.y+q.h)).map(t=>({t,x:t.x,y:t.y}))};draw();return}
-  rd={m:'new',x0:snapR(p.x),y0:snapR(p.y)};tmpR={x:rd.x0,y:rd.y0,w:0,h:0};
+  rd={m:'new',x0:snapR(p.x),y0:snapR(p.y),i:inR(0)};tmpR={x:rd.x0,y:rd.y0,w:0,h:0};
 }
 function editMove(p){
   if(!rd)return;moved=true;
   if(rd.m==='bg'){BG.x=p.x-rd.ox;BG.y=p.y-rd.oy;draw();return}
   if(rd.m==='size'){rd.r.w=Math.max(1,snapR(p.x)-rd.r.x);rd.r.h=Math.max(1,snapR(p.y)-rd.r.y)}
   else if(rd.m==='move'){rd.r.x=snapR(p.x-rd.dx);rd.r.y=snapR(p.y-rd.dy);const dx=rd.r.x-rd.ox,dy=rd.r.y-rd.oy;rd.its.forEach(o=>{o.t.x=snap(o.x+dx);o.t.y=snap(o.y+dy)})}
-  else{const x=snapR(p.x),y=snapR(p.y);tmpR={x:Math.min(x,rd.x0),y:Math.min(y,rd.y0),w:Math.abs(x-rd.x0),h:Math.abs(y-rd.y0)}}
+  else{const x=snapR(p.x),y=snapR(p.y);tmpR={x:Math.min(x,rd.x0),y:Math.min(y,rd.y0),w:+Math.abs(x-rd.x0).toFixed(2),h:+Math.abs(y-rd.y0).toFixed(2)}}
   draw();
 }
 function editUp(){
   if(!rd)return;if(rd.m==='bg'){saveBG();rd=null;return}
-  if(rd.m==='new'){if(tmpR&&tmpR.w>=1&&tmpR.h>=1){push();S.house.push({n:'Room '+(S.house.length+1),...tmpR,d:[]});S.selR=S.house.length-1}else if(!moved)S.selR=-1;tmpR=null}
+  if(rd.m==='new'){if(tmpR&&tmpR.w>=1&&tmpR.h>=1){push();S.house.push({n:'Room '+(S.house.length+1),...tmpR,d:[]});S.selR=S.house.length-1}else S.selR=rd.i??-1;tmpR=null}
   else if(!moved)hist.pop();
   rd=null;draw();
 }
 svg.addEventListener('pointerdown',e=>{
   svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===2){drag=null;pan=null;rd=null;tmpR=null;const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);return}
+  if(ptrs.size===2){if(Date.now()-putAt<350)$('#bUndo').onclick();putAt=0;tapP=null;drag=null;pan=null;rd=null;tmpR=null;const[a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);return}
   const p=pt(e);moved=false;
   if(S.edit){editDown(p,e);return}
+  if(gdTaps()){tapP=p;pan={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};return}
   if(S.tool&&S.tool.startsWith('f:')){push();const f={id:uid++,t:S.tool.slice(2),x:snap(p.x),y:snap(p.y),r:0};fSnap(f);S.furni.push(f);S.sel=f.id;draw();return}
-  if(S.tool){push();S.items.push({id:uid++,t:S.tool,x:snap(p.x),y:snap(p.y)});S.sel=null;resetSim();draw();return}
+  if(S.tool){push();putAt=Date.now();S.items.push({id:uid++,t:S.tool,x:snap(p.x),y:snap(p.y)});S.sel=null;resetSim();draw();return}
   const h=(!S.sim&&S0PM==='fu'&&!S.fhide?fHit(p):null)||(S0PM==='fu'&&!S.sim?null:hit(p));
   if(S.sim){if(h){if(S.test&&S.ttool!=='op')testTap(h);else simTap(h)}else pan={x:e.clientX,y:e.clientY};return}
   if(h){S.sel=h.id;push();drag={it:h,dx:h.x-p.x,dy:h.y-p.y};draw()}else{if(S.sel){S.sel=null;draw()}pan={x:e.clientX,y:e.clientY}}
@@ -1185,9 +1247,9 @@ svg.addEventListener('pointermove',e=>{
   if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);const c=pt({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2});zoom(pinch/d,c.sx,c.sy);pinch=d;return}
   if(S.edit&&rd){editMove(pt(e));return}
   if(drag){const p=pt(e);drag.it.x=snap(p.x+drag.dx);drag.it.y=snap(p.y+drag.dy);moved=true;draw()}
-  else if(pan){const sc=scale();vb.x-=(e.clientX-pan.x)*sc;vb.y-=(e.clientY-pan.y)*sc;pan={x:e.clientX,y:e.clientY};setVB()}
+  else if(pan){if(tapP){if(Math.hypot(e.clientX-pan.x0,e.clientY-pan.y0)<9)return;tapP=null}const sc=scale();vb.x-=(e.clientX-pan.x)*sc;vb.y-=(e.clientY-pan.y)*sc;pan={x:e.clientX,y:e.clientY};setVB()}
 });
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(S.edit){editUp();return}if(drag&&!moved){hist.pop();if(e.type==='pointerup'){if(FU[drag.it.t]&&fById(drag.it.id))openFurni(drag.it);else openDetail(drag.it)}}if(drag&&moved){if(fById(drag.it.id)===drag.it){fSnap(drag.it);draw()}else resetSim()}drag=null;pan=null};
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(S.edit){editUp();return}if(tapP){const q=tapP;tapP=null;pan=null;if(e.type==='pointerup')gdTap(q);return}if(drag&&!moved){hist.pop();if(e.type==='pointerup'){if(FU[drag.it.t]&&fById(drag.it.id))openFurni(drag.it);else openDetail(drag.it)}}if(drag&&moved){if(fById(drag.it.id)===drag.it){fSnap(drag.it);draw()}else resetSim()}drag=null;pan=null};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 svg.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e);zoom(e.deltaY>0?1.12:1/1.12,p.sx,p.sy)},{passive:false});
 $('#bZin').onclick=()=>zoom(1/1.25,vb.x+vb.w/2,vb.y+vb.h/2);
@@ -1201,10 +1263,10 @@ function roomPanel(){
   if(!r){if(box.dataset.k!=='none'){box.dataset.k='none';box.innerHTML='<p class="note" style="margin:8px 0 0">Tap a room to change it, or drag on empty ground to draw a new one.</p>'}return}
   const key='r'+S.selR+'-'+r.d.length;
   if(box.dataset.k!==key){box.dataset.k=key;
-    box.innerHTML=`<div class="g"><label>Room name<input id="rN" value="${esc(r.n)}"></label><label>Width (m)<input id="rW" type="number" step="0.25" min="1" value="${r.w}"></label><label>Depth (m)<input id="rH" type="number" step="0.25" min="1" value="${r.h}"></label>
-    <label>Door wall<select id="dS"><option value="N">Top</option><option value="S">Bottom</option><option value="W">Left</option><option value="E">Right</option></select></label><label>Door from corner (m)<input id="dO" type="number" step="0.1" min="0" value="0.4"></label><label>Door width (m)<input id="dW" type="number" step="0.1" min="0.6" value="0.9"></label></div>
-    <div class="bar" style="margin:8px 0 0">${['Master bedroom','Bedroom','Lounge','Kitchen','Dining','Bathroom','En-suite','Toilet','Corridor','Store','Veranda'].map(n=>`<button data-qn="${n}" style="min-height:34px;padding:2px 10px;font-size:13px">${n}</button>`).join('')}</div>
-    <div class="bar" style="margin:8px 0 0"><button id="dAdd">Add door</button><button id="dClr">Remove doors (${r.d.length})</button><button id="rDel">Delete room</button></div>`;
+    box.innerHTML=`<div class="bar rn" style="margin:0 0 8px">${['Lounge','Kitchen','Master bedroom','Bedroom','Bathroom','En-suite','Toilet','Dining','Corridor','Store','Veranda'].map(n=>`<button data-qn="${n}" aria-pressed="${r.n===n||n==='Bedroom'&&/^Bedroom/.test(r.n)}" style="min-height:38px;padding:2px 11px">${n}</button>`).join('')}</div>
+    <div class="g"><label>Name<input id="rN" value="${esc(r.n)}"></label><label>Wide (m)<input id="rW" type="number" step="0.05" min="1" value="${r.w}"></label><label>Deep (m)<input id="rH" type="number" step="0.05" min="1" value="${r.h}"></label></div>
+    <div class="bar" style="margin:8px 0 0"><button id="dClr">Remove its doors (${r.d.length})</button><button id="rDel">Delete room</button></div>
+    <details style="margin-top:8px"><summary>Add a door by numbers</summary><div class="g"><label>Wall<select id="dS"><option value="N">Top</option><option value="S">Bottom</option><option value="W">Left</option><option value="E">Right</option></select></label><label>From the corner (m)<input id="dO" type="number" step="0.1" min="0" value="0.4"></label><label>Width (m)<input id="dW" type="number" step="0.1" min="0.6" value="0.9"></label></div><button id="dAdd" style="margin-top:8px">Add door</button></details>`;
   }else{const w=$('#rW'),h=$('#rH');if(document.activeElement!==w)w.value=r.w;if(document.activeElement!==h)h.value=r.h}
 }
 $('#rp').addEventListener('input',e=>{const r=S.house[S.selR];if(!r)return;const id=e.target.id;
@@ -1346,7 +1408,7 @@ function openDetail(it){
   const cs=circuits(),m=circOf(cs),cid=m[it.id],c=cs.find(q=>q.id===cid),C=CC[S.cc],cn=S.cc==='old'?['red','black']:['brown','blue'];
   const d=DETAIL(it,c,cs,C,cn);
   $('#popT').textContent=T[it.t].n;$('#popS').textContent=`${roomAt(it.x,it.y)}${c?` · circuit ${c.id}, ${c.mcb} A breaker, ${c.cab} cable`:''}`;
-  $('#popSvg').setAttribute('viewBox',`0 0 400 ${d.h}`);$('#popSvg').innerHTML=d.svg;$('#popN').innerHTML=(CXT[it.t]?`<button class="pri" data-cx="${it.t}" style="margin:4px 0 8px">See it connected and moving</button>`:'')+optHTML(it)+d.notes;
+  $('#popSvg').setAttribute('viewBox',`0 0 400 ${d.h}`);$('#popSvg').innerHTML=d.svg;$('#popN').innerHTML=gdPop(it)+(CXT[it.t]?`<button class="pri" data-cx="${it.t}" style="margin:4px 0 8px">See it connected and moving</button>`:'')+optHTML(it)+d.notes;
   $('#pop').hidden=false;$('#popX').focus();
 }
 const closePop=()=>{$('#pop').hidden=true};
@@ -1437,7 +1499,7 @@ function DETAIL(it,c,cs,C,cn){
 
 // ---------- photo of plan ----------
 let BG=null;try{BG=JSON.parse(localStorage.getItem('nazon-wiring-bg'))||null}catch(e){}
-const saveBG=()=>{try{BG?localStorage.setItem('nazon-wiring-bg',JSON.stringify(BG)):localStorage.removeItem('nazon-wiring-bg')}catch(e){}};
+const saveBG=()=>{try{BG?localStorage.setItem(gdBK(),JSON.stringify(BG)):localStorage.removeItem(gdBK())}catch(e){toast('The storage is full. The photo stays only until you close the app')}};
 async function shrink(file,max,q){const im=await createImageBitmap(file),k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   return{blob:await new Promise(r=>c.toBlob(r,'image/jpeg',q)),url:c.toDataURL('image/jpeg',.6),ar:c.height/c.width}}
 const PLAN_PROMPT=`You are reading a photo of an architectural floor plan of a house in Zambia, for an electrical design tool. Reply with JSON only, in exactly this shape:
@@ -1454,28 +1516,29 @@ function cleanRooms(rs){const ok=[];(Array.isArray(rs)?rs:[]).slice(0,40).forEac
   const sn=v=>Math.round(v*20)/20,d=(Array.isArray(r.d)?r.d:[]).filter(q=>'NSWE'.includes(q&&q.s)&&isFinite(+q.o)&&isFinite(+q.w)).slice(0,4).map(q=>{const L='NS'.includes(q.s)?w:h,dw=Math.min(Math.max(+q.w,.6),Math.min(3,L));return{s:q.s,o:sn(Math.min(Math.max(+q.o,0),L-dw)),w:sn(dw)}});
   ok.push({n:String(r.n||'Room').slice(0,30),x:sn(x),y:sn(y),w:sn(w),h:sn(h),d})});
   if(!ok.length)return ok;const mx=Math.min(...ok.map(r=>r.x)),my=Math.min(...ok.map(r=>r.y));ok.forEach(r=>{r.x=Math.round((r.x-mx)*20)/20;r.y=Math.round((r.y-my)*20)/20});return ok}
-function phMsg(t){$('#phMsg').textContent=t}
+// show: a message that must be seen on the path of a job too (an error, or something that takes a while)
+function phMsg(t,show){$('#phMsg').textContent=t;document.body.classList.toggle('gdmsg',!!show)}
 function addDoorAt(p){let best=null,bd=.35;S.house.forEach(r=>{[['N',Math.abs(p.y-r.y),p.x-r.x,r.w],['S',Math.abs(p.y-r.y-r.h),p.x-r.x,r.w],['W',Math.abs(p.x-r.x),p.y-r.y,r.h],['E',Math.abs(p.x-r.x-r.w),p.y-r.y,r.h]].forEach(([sd,d,al,L])=>{if(d<bd&&al>0&&al<L){bd=d;best={r,sd,al,L}}})});
   if(!best)return toast('Tap right on a room wall');const w=Math.min(+($('#dW')?.value)||.9,best.L),o=Math.round(Math.min(Math.max(best.al-w/2,0),best.L-w)*20)/20;
   if(best.r.d.some(q=>q.s===best.sd&&Math.abs(q.o-o)<w))return toast('There is already a door there');push();best.r.d.push({s:best.sd,o,w});$('#rSel').dataset.k='';draw();save();toast(`Door added to ${best.r.n}`)}
 $('#phBtn').onclick=()=>$('#phFile').click();
-$('#phFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  phMsg('Preparing the photo…');let img;try{img=await shrink(f,1600,.85)}catch(err){phMsg('That file could not be opened as a picture.');return}
-  const b=bbox();BG={src:img.url,ar:img.ar,x:0,y:0,w:Math.max(8,b.w||12)};S.bgShow=true;$('#phShow').checked=true;$('#phW').value=BG.w;saveBG();draw();
+$('#phFile').onchange=async e=>{let f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;let pages=1;
+  phMsg('Preparing the photo…',1);let img;if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){phMsg('Opening the PDF…',1);try{const q=await gdPdf(f);f=q.blob;pages=q.n}catch(err){phMsg(err&&err.message==='net'?'A PDF needs internet the first time. Take a photo or a screenshot of the plan instead.':'This PDF could not be opened. Take a photo or a screenshot of the plan instead.',1);return}}try{img=await shrink(f,1600,.85)}catch(err){phMsg('That file could not be opened as a picture.',1);return}
+  const b=bbox();BG={src:img.url,ar:img.ar,x:0,y:0,w:Math.max(8,b.w||12)};S.bgShow=true;S.edit=true;setP('#bEdit',true);$('#phShow').checked=true;$('#phW').value=BG.w;saveBG();fit();draw();
   S.etool='scale';S.scl=[];$$('#etools [data-et]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.et==='scale'));IMG=img;
-  phMsg('Photo loaded. Step 2: tap one end of a dimension written on the plan (for example a wall marked 3600), then the other end. Or tap Read with Claude.');};
+  phMsg((pages>1?'This PDF has '+pages+' pages, and page 1 is shown. For another page, take a screenshot of it. ':'')+'The plan is loaded. Now tell the app how big it is: tap one end of a wall whose length is written on the plan (for example 3600), then its other end.');if(gdOn()&&pages>1)toast(`This PDF has ${pages} pages, and page 1 is shown. For another page, take a screenshot of it`);gdDraw()};
 let IMG=null;
-async function readWithClaude(){const img=IMG;if(!img){phMsg('Take or choose a photo of the plan first.');return}
-  phMsg('Checking whether Claude is available…');let sample=null;try{sample=await window.claude?.use?.('sample')}catch(err){}
-  if(!sample){phMsg('Claude is not available here. Trace the plan instead: Set scale, then Draw rooms and Add doors.');return}
-  phMsg('Claude is reading the plan. This can take up to a minute…');
+async function readWithClaude(){const img=IMG;if(!img){phMsg('Take or choose a photo of the plan first.',1);return}
+  phMsg('Checking whether Claude is available…',1);let sample=null;try{sample=await window.claude?.use?.('sample')}catch(err){}
+  if(!sample){phMsg('Claude is not available here. Trace the plan instead: Set scale, then Draw rooms and Add doors.',1);return}
+  phMsg('Claude is reading the plan. This can take up to a minute…',1);
   try{const res=await sample.json(PLAN_PROMPT,{images:[img.blob],modelTier:'complex'}),rooms=cleanRooms(res&&res.rooms);
-    if(!rooms.length){phMsg('No floor plan was found in that photo'+(res&&res.notes?': '+res.notes:'.')+' Try a straighter, brighter photo of the whole plan.');return}
+    if(!rooms.length){phMsg('No floor plan was found in that photo'+(res&&res.notes?': '+res.notes:'.')+' Try a straighter, brighter photo of the whole plan.',1);return}
     push();S.house=rooms;S.selR=-1;const bb=bbox(),o=Array.isArray(res.outline)&&res.outline.length===4&&res.outline.every(v=>isFinite(+v))?res.outline.map(Number):null;
     if(o&&o[2]-o[0]>.05&&o[3]-o[1]>.05){const w=bb.w/(o[2]-o[0]);BG={...BG,w,x:bb.x-o[0]*w,y:bb.y-o[1]*w*BG.ar}}else BG={...BG,w:bb.w,x:bb.x,y:bb.y};
-    $('#phW').value=BG.w.toFixed(1);saveBG();autoDesign();resetSim();fit();draw();
-    phMsg(`Read ${rooms.length} rooms and designed the electrics. Compare the rooms with the photo behind them and fix any size or door in Edit rooms, then tap Auto-design again.${res.notes?' Note: '+res.notes:''}`);toast(`Plan read: ${rooms.length} rooms`)}
-  catch(err){phMsg(err&&err.code==='not_granted'?'Permission to read the photo was not given. You can still trace the plan with Edit rooms.':err&&err.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'The plan could not be read this time. Try again, or trace it with Edit rooms.')}}
+    $('#phW').value=BG.w.toFixed(1);saveBG();if(gdOn()){S.items=[];gdEt('room')}else autoDesign();resetSim();fit();draw();
+    phMsg((gdOn()?`Read ${rooms.length} rooms. Compare them with the plan behind them, and correct any size or door.`:`Read ${rooms.length} rooms and designed the electrics. Compare the rooms with the photo behind them and fix any size or door in Edit rooms, then tap Auto-design again.`)+`${res.notes?' Note: '+res.notes:''}`,1);toast(`Plan read: ${rooms.length} rooms`)}
+  catch(err){phMsg(err&&err.code==='not_granted'?'Permission to read the photo was not given. You can still trace the plan with Edit rooms.':err&&err.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'The plan could not be read this time. Try again, or trace it with Edit rooms.',1)}}
 $('#phShow').onchange=e=>{S.bgShow=e.target.checked;draw()};
 $('#phW').oninput=e=>{const v=+e.target.value;if(BG&&v>=3){BG.w=v;saveBG();draw()}};
 
@@ -1506,7 +1569,7 @@ $('#tMorn').onclick=()=>{S.clk=390;draw()};
 
 // tabs
 $$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));['jobs','plan','v3d','client','draw','conn','proc','calc','mat','site','tests','solar','estate','quote','sheet','eng'].forEach(id=>$('#'+id).hidden=id!==b.dataset.tab);
-  const t=b.dataset.tab;if(S.fl&&isUp()&&!['plan','v3d','calc','sheet','eng'].includes(t)){floorTo(0);draw()}if(t!=='proc')stopProc();drawFl();if(t==='v3d'){PV=null;init3('#c3');drawFin();build3()}if(t==='proc'){init3('#c4');if(R3)procGo(S.pstep||0)}if(t==='draw')drawDwg();if(t==='client')drawClient();if(t==='tests')drawTests();if(t==='sheet')drawSheet();if(t==='solar')drawSolar();if(t==='conn')drawConn();if(t==='mat')drawMat();if(t==='site')drawSite();if(t==='eng')drawEng();if(t==='calc')drawCalc();if(t==='quote')drawQuote();if(t==='jobs')drawJobs();if(t==='estate')drawEstate()});
+  const t=b.dataset.tab;gdTab(t);if(S.fl&&isUp()&&!['plan','v3d','calc','sheet','eng'].includes(t)){floorTo(0);draw()}if(t!=='proc')stopProc();drawFl();if(t==='v3d'){PV=null;init3('#c3');drawFin();build3()}if(t==='proc'){init3('#c4');if(R3)procGo(S.pstep||0)}if(t==='draw')drawDwg();if(t==='client')drawClient();if(t==='tests')drawTests();if(t==='sheet')drawSheet();if(t==='solar')drawSolar();if(t==='conn')drawConn();if(t==='mat')drawMat();if(t==='site')drawSite();if(t==='eng')drawEng();if(t==='calc')drawCalc();if(t==='quote')drawQuote();if(t==='jobs')drawJobs();if(t==='estate')drawEstate()});
 $$('.pr').forEach(b=>b.onclick=()=>{try{window.print()}catch(e){toast('Printing is blocked here. Open the page in your browser.')}});
 
 // ---------- installation procedure ----------
@@ -1765,29 +1828,27 @@ const JK='nazon-jobs-v1';let JOBS={};try{JOBS=JSON.parse(localStorage.getItem(JK
 const snapD=()=>clone({house:S.house,items:S.items,uid,sol:S.sol,est:S.est,prices:S.prices,q:S.q,cabOv:S.cabOv,cs:S.cs,site:S.site,supply:S.supply,phOv:S.phOv,...xOut()});
 function putJobs(){try{localStorage.setItem(JK,JSON.stringify(JOBS));return true}catch(e){toast('Storage is full: download a backup and delete old jobs');return false}}
 let jT=null;function autoJob(){if(!S.job||!JOBS[S.job])return;clearTimeout(jT);jT=setTimeout(()=>{JOBS[S.job].data=snapD();JOBS[S.job].date=Date.now();putJobs()},1500)}
-function openJob(id){const j=JOBS[id];if(!j)return;push();const d=clone(j.data);load(d);if(d.supply)S.supply=d.supply;S.phOv=d.phOv||{};S.job=id;S.q.client=j.client;S.q.site=j.site;S.sel=null;S.selR=-1;resetSim();fit();draw();try{localStorage.setItem('nazon-cur-job',id)}catch(e){}toast(`Opened ${j.client}`)}
+function openJob(id){const j=JOBS[id];if(!j)return;push();const d=clone(j.data);load(d);if(d.supply)S.supply=d.supply;S.phOv=d.phOv||{};S.job=id;S.q.client=j.client;S.q.site=j.site;S.sel=null;S.selR=-1;resetSim();fit();draw();try{localStorage.setItem('nazon-cur-job',id)}catch(e){}gdOpenJob();toast(`Opened ${j.client}`)}
 function drawJobs(){
-  const cur=S.job&&JOBS[S.job];$('#jCur').textContent=cur?`Open job: ${cur.client}${cur.site?' · '+cur.site:''}`:'This design is not saved as a job yet.';
-  if(document.activeElement!==$('#jClient'))$('#jClient').value=cur?cur.client:(S.q.client||'');if(document.activeElement!==$('#jSite'))$('#jSite').value=cur?cur.site:(S.q.site||'');
-  $('#jSave').hidden=!cur;
+  const cur=S.job&&JOBS[S.job];$('#jCur').textContent=cur?`Open now: ${cur.client}${cur.site?', '+cur.site:''}`:'';$('#jSaveNew').hidden=!!cur;
   const ids=Object.keys(JOBS).sort((a,b)=>JOBS[b].date-JOBS[a].date);
-  $('#jList').innerHTML=ids.length?ids.map(id=>{const j=JOBS[id],d=j.data||{},pts=(d.items||[]).filter(i=>T[i.t]&&T[i.t].c).length,beds=(d.house||[]).filter(r=>/bed/i.test(r.n)).length;
-    return`<div class="job ${id===S.job?'cur':''}"><h3>${esc(j.client)}</h3><div class="note">${esc(j.site||'No site given')}</div><div style="font-size:14px;margin-top:6px">${beds?beds+'-bedroom house · ':''}${(d.house||[]).length} rooms · ${pts} points<br><span class="note">Saved ${new Date(j.date).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>
-    <div class="bar"><button data-jo="${id}">${id===S.job?'Open (current)':'Open'}</button><button data-jd="${id}">Duplicate</button><button data-jx="${id}">Delete</button></div></div>`}).join(''):'<p class="note">No saved jobs yet. Give this design a client name and tap Save as a new job.</p>';
+  $('#jList').innerHTML=ids.length?ids.map(id=>{const j=JOBS[id],d=id===S.job?S:j.data||{},pts=(d.items||[]).filter(i=>T[i.t]&&T[i.t].c).length,beds=(d.house||[]).filter(r=>/bed/i.test(r.n)).length;
+    return`<div class="job ${id===S.job?'cur':''}" data-jo="${id}"><h3>${esc(j.client)}</h3><div class="note">${esc(j.site||'No place given')}</div><div class="jp"><b>${gdProg(d)}</b><i><i style="width:${gdPct(d)}%"></i></i></div><div style="font-size:14px;margin-top:6px">${beds?beds+'-bedroom house · ':''}${(d.house||[]).length} rooms · ${pts} points<br><span class="note">Saved ${new Date(j.date).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>
+    <div class="bar"><button data-jo="${id}" class="pri">${d.gd&&d.gd.fin?'Open':d.gd?'Go on':'Start'}</button><button data-jd="${id}">Duplicate</button><button data-jx="${id}">Delete</button></div></div>`}).join(''):'<p class="note">No jobs yet. Write the name of a client above.</p>';
 }
 async function backupFile(){const data=JSON.stringify({app:'NAZON Wiring Studio',version:1,saved:new Date().toISOString(),jobs:JOBS,prices:BOOK},null,1),fn=`NAZON jobs backup ${new Date().toISOString().slice(0,10)}.json`;
   let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
   if(dl){try{await dl.save({filename:fn,data:new Blob([data],{type:'application/json'})});toast('Backup saved');return}catch(e){toast('The download was cancelled');return}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Backup file downloading')}catch(e){toast('Download is blocked here: use Copy backup instead')}}
-$('#jobs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;
-  if(id==='jSaveNew'){const c=$('#jClient').value.trim();if(!c)return toast('Type the client name first');const k='j'+Date.now().toString(36);JOBS[k]={client:c,site:$('#jSite').value.trim(),date:Date.now(),data:snapD()};S.job=k;S.q.client=c;S.q.site=JOBS[k].site;if(putJobs())toast(`Saved job for ${c}`);try{localStorage.setItem('nazon-cur-job',k)}catch(e){}drawJobs();return}
-  if(id==='jSave'&&S.job&&JOBS[S.job]){const j=JOBS[S.job];j.client=$('#jClient').value.trim()||j.client;j.site=$('#jSite').value.trim();j.data=snapD();j.date=Date.now();S.q.client=j.client;S.q.site=j.site;if(putJobs())toast('Job saved');drawJobs();return}
-  if(id==='jNew'){push();S.site={rows:{}};Object.assign(S,xNew());S.cs=Object.assign({},CS0,{amb:S.cs.amb});S.house=clone(PRESETS['4-bedroom']);autoDesign();S.job=null;S.q.client='';S.q.site='';S.prices=S.prices||{};resetSim();fit();draw();drawJobs();toast('New house started. Name it and save it as a job.');try{localStorage.removeItem('nazon-cur-job')}catch(e){}return}
+$('#jobs').addEventListener('click',async e=>{const b=e.target.closest('button')||e.target.closest('.job');if(!b)return;const id=b.id;
+  if(id==='jStart'){const c=$('#jClient').value.trim();if(!c){$('#jClient').focus();return toast('Write the name of the client first')}const st=$('#jSite').value.trim();$('#jClient').value='';$('#jSite').value='';gdStart(c,st);return}
+  if(id==='jSaveNew'){const c=$('#jClient').value.trim();if(!c){$('#jClient').focus();return toast('Write the name of the client first')}const q='j'+Date.now().toString(36);S.q.client=c;S.q.site=$('#jSite').value.trim();S.gd=gdNew(1);S.gd.all=1;JOBS[q]={client:c,site:S.q.site,date:Date.now(),data:snapD()};S.job=q;$('#jClient').value='';$('#jSite').value='';try{localStorage.setItem('nazon-cur-job',q)}catch(e){}if(putJobs())toast(`Saved as a job for ${c}`);drawJobs();gdDraw();return}
+  if(id==='jNew'){push();S.site={rows:{}};Object.assign(S,xNew());S.cs=Object.assign({},CS0,{amb:S.cs.amb});S.fl=null;S.house=clone(PRESETS['4-bedroom']);autoDesign();S.job=null;gdBG();S.q.client='';S.q.site='';S.prices=S.prices||{};resetSim();fit();draw();try{localStorage.removeItem('nazon-cur-job')}catch(e){}gdDraw();$('nav button[data-tab=plan]').click();scrollTo(0,0);toast('The example house, with all tools');return}
   if(id==='jDown'){backupFile();return}if(id==='jUpBtn'){$('#jUp').click();return}
   if(id==='jCopy'){try{await navigator.clipboard.writeText(JSON.stringify({app:'NAZON Wiring Studio',version:1,jobs:JOBS,prices:BOOK}));toast('Backup copied. Paste it into a note or message to keep it.')}catch(err){toast('Copy is blocked here')}return}
-  if(b.dataset.jo){openJob(b.dataset.jo);drawJobs();return}
+  if(b.dataset.jo){openJob(b.dataset.jo);return}
   if(b.dataset.jd){const j=JOBS[b.dataset.jd],k='j'+Date.now().toString(36);JOBS[k]={...clone(j),client:j.client+' (copy)',date:Date.now()};putJobs();drawJobs();return}
-  if(b.dataset.jx){if(b.dataset.armed){delete JOBS[b.dataset.jx];if(S.job===b.dataset.jx)S.job=null;putJobs();drawJobs();toast('Job deleted')}else{b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000)}}});
+  if(b.dataset.jx){if(b.dataset.armed){delete JOBS[b.dataset.jx];try{localStorage.removeItem('nazon-bg-'+b.dataset.jx)}catch(e){}if(S.job===b.dataset.jx){S.job=null;S.gd=null;gdDraw()}putJobs();drawJobs();toast('Job deleted')}else{b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000)}}});
 $('#jUp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),js=d&&d.jobs;if(!js||typeof js!=='object')throw 0;let n=0;if(d.prices&&typeof d.prices==='object')Object.entries(d.prices).forEach(([k0,v])=>{if(+v>0&&!bookPr(k0))bookPut(k0,+v)});
   Object.entries(js).forEach(([k,j])=>{if(j&&j.client&&j.data&&Array.isArray(j.data.house)){JOBS[JOBS[k]?k+'r'+Date.now().toString(36):k]={client:String(j.client).slice(0,60),site:String(j.site||'').slice(0,80),date:+j.date||Date.now(),data:j.data};n++}});putJobs();drawJobs();toast(`${n} job${n===1?'':'s'} restored`)}catch(err){toast('That file is not a NAZON jobs backup')}};
 
@@ -2321,7 +2382,7 @@ function lamp3(it,on,H){const g=R3.g,low=S.low,q=lsOf(it),nt=R3.nt,top=low?1.12:
 const wh3=()=>fM('#F4F3EF',{roughness:.3});
 // ---------- the list of parts: electrical or furniture ----------
 let S0PM='el';
-function drawPal(){const el=S0PM==='el';$('#pal').innerHTML=(el?PGR.map(([n,ts])=>[n,ts.map(t=>[t,T[t].col,T[t].n])]):FG.map(g=>[g,Object.entries(FU).filter(([,v])=>v.g===g).map(([t,v])=>['f:'+t,'#8C9BAE',v.n])])).map(([n,a])=>`<div class="pg"><b>${n}</b>${a.map(([t,c,l])=>`<button data-t="${t}" aria-pressed="${S.tool===t}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>`).join('');$$('#pmode [data-pm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===S0PM));$('#furnBar').hidden=el;$('#fHide').setAttribute('aria-pressed',!S.fhide)}
+function drawPal(){const el=S0PM==='el';$('#pal').innerHTML=(el?(gdK()==='points'&&!gdAway?[['',GC[S.gd.cat||0].ty]]:PGR).map(([n,ts])=>[n,ts.map(t=>[t,T[t].col,T[t].n])]):FG.map(g=>[g,Object.entries(FU).filter(([,v])=>v.g===g).map(([t,v])=>['f:'+t,'#8C9BAE',v.n])])).map(([n,a])=>`<div class="pg">${n?`<b>${n}</b>`:''}${a.map(([t,c,l])=>`<button data-t="${t}" aria-pressed="${S.tool===t}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>`).join('');$$('#pmode [data-pm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===S0PM));$('#furnBar').hidden=el;$('#fHide').setAttribute('aria-pressed',!S.fhide)}
 $('#pmode').onclick=e=>{const b=e.target.closest('[data-pm]');if(!b)return;S0PM=b.dataset.pm;S.tool=null;S.sel=null;drawPal();draw()};
 $('#fAuto').onclick=()=>{push();S.furni=autoFurni().map(f=>({...f,id:uid++}));draw();toast(`${S.furni.length} pieces placed. Drag them, or tap one to turn it or change its colour`)};
 $('#fClr').onclick=()=>{if(!S.furni.length)return toast('No furniture on the plan');push();S.furni=[];draw();toast('Furniture removed from the plan. Undo brings it back')};
@@ -2412,29 +2473,29 @@ function floor3(roofOn){
   });
   {const lim=g.children.length;tagQ.forEach(([it,n0],k)=>{const end=k+1<tagQ.length?tagQ[k+1][1]:lim;for(let j=n0;j<end;j++)if(g.children[j].isMesh)g.children[j].userData.it=it});tagQ=[]}
   const segBy={},line=(pts,col,op,th,fr)=>{if(typeof col==='string')col=parseInt(col.slice(1),16);if(fr!=null){if(fr<=0)return;if(fr<1)pts=cutPts(pts,fr)}const k=col+'|'+(op??1)+'|'+(th||.028);(segBy[k]=segBy[k]||[]).push(pts)};
-  const PF=k=>PV?PV[k]:1,on3=k=>PF(k)!=null&&PF(k)>0;
-  if(on3('ext'))acRuns().forEach(a=>{if(!a.out)return;const w=nearWall(a.ac),y=S.low?1:2.1;line([new THREE.Vector3(w.x,y,w.z),new THREE.Vector3(a.out.x,y,w.z),new THREE.Vector3(a.out.x,y,a.out.y),new THREE.Vector3(a.out.x,.6,a.out.y)],0x0a8f8f,1,0,PF('ext'))});
+  const g3=gdG(),PF=k=>PV?PV[k]:1,on3=(k,q)=>g3?gdBuild()&&(q?!!g3.ex[q]:true):PF(k)!=null&&PF(k)>0;
+  if(on3('ext','ac'))acRuns().forEach(a=>{if(!a.out)return;const w=nearWall(a.ac),y=S.low?1:2.1;line([new THREE.Vector3(w.x,y,w.z),new THREE.Vector3(a.out.x,y,w.z),new THREE.Vector3(a.out.x,y,a.out.y),new THREE.Vector3(a.out.x,.6,a.out.y)],0x0a8f8f,1,0,PF('ext'))});
   {const V=(a,b,c)=>new THREE.Vector3(a,b,c),t=S.items.find(i=>i.t==='tank'),bo=S.items.find(i=>i.t==='bore');
-    if(t&&bo&&on3('ext'))line([V(bo.x,.35,bo.y),V(t.x,.35,bo.y),V(t.x,.35,t.y+.8),V(t.x,5.8,t.y+.8),V(t.x,5.8,t.y)],0x00a3d9,1,0,PF('ext'));
-    if(t&&S.house.length&&on3('ext')){const q=waterTarget(),hy=S.low?1.1:3.05;line([V(t.x,4.1,t.y),V(t.x,hy,t.y),V(q.x,hy,t.y),V(q.x,hy,q.y)],0x00a3d9,1,0,PF('ext'))}}
+    if(t&&bo&&on3('ext','water'))line([V(bo.x,.35,bo.y),V(t.x,.35,bo.y),V(t.x,.35,t.y+.8),V(t.x,5.8,t.y+.8),V(t.x,5.8,t.y)],0x00a3d9,1,0,PF('ext'));
+    if(t&&S.house.length&&on3('ext','water')){const q=waterTarget(),hy=S.low?1.1:3.05;line([V(t.x,4.1,t.y),V(t.x,hy,t.y),V(q.x,hy,t.y),V(q.x,hy,q.y)],0x00a3d9,1,0,PF('ext'))}}
   {const V=(a,b,c)=>new THREE.Vector3(a,b,c),db=S.items.find(i=>i.t==='db'),mt=S.items.find(i=>i.t==='meter'),er=S.items.find(i=>i.t==='erod'),C=CC[S.cc],hx=x=>parseInt(x.slice(1),16);
     if(db){const w=nearWall(db,.18),b=bbox(),cy=S.low?1.2:2.85;
       const co=S.items.find(i=>i.t==='cos'),gn=S.items.find(i=>i.t==='gen'),wt=co?nearWall(co,.18):w;
       const run=(f,fh,to,th,o)=>{const px=Math.min(Math.max(f.x,b.x),b.x+b.w),pz=Math.min(Math.max(f.y,b.y),b.y+b.h);
         return[V(f.x+o,fh,f.y+o),V(f.x+o,.05,f.y+o),V(px+o,.05,f.y+o),V(px+o,.05,pz+o),V(px+o,cy,pz+o),V(to.x+o,cy,pz+o),V(to.x+o,cy,to.z+o),V(to.x+o,th,to.z+o)]};
-      if(mt&&on3('serv'))[[hx(C.L),-.05],[hx(C.N),.05]].forEach(([col,o])=>line(run(mt,1.5,wt,1.5,o),col,1,0,PF('serv')));
-      if(co){if(on3('serv'))[[hx(C.L),-.05],[hx(C.N),.05]].forEach(([col,o])=>line([V(wt.x+o,1.7,wt.z+o),V(wt.x+o,cy,wt.z+o),V(w.x+o,cy,w.z+o),V(w.x+o,1.7,w.z+o)],col,1,0,PF('serv')));
-        if(gn&&on3('ext'))[[hx(C.L),-.06],[hx(C.N),0],[0x2da44e,.06]].forEach(([col,o])=>line(run(gn,.5,wt,1.3,o),col,1,0,PF('ext')))}
-      if(er&&on3('earth'))[[0x2da44e,0],[0xffd33d,.03]].forEach(([col,o])=>line(run(er,.3,w,1.35,o),col,1,0,PF('earth')))}}
-  {const nv=S.items.find(i=>i.t==='nvr');if(nv&&on3('cab')){const w=nearWall(nv,.18),y=S.low?1.2:2.85,V=(a,b2,c)=>new THREE.Vector3(a,b2,c);S.items.filter(i=>['cctv','data','tv'].includes(i.t)).forEach(i=>{const q=roomObj(i.x,i.y)?nearWall(i,.18):{x:i.x,z:i.y};line([V(w.x,1.6,w.z),V(w.x,y,w.z),V(q.x,y,w.z),V(q.x,y,q.z),V(q.x,Math.min(T[i.t].h,y),q.z)],i.t==='cctv'?0x7d3cff:i.t==='data'?0x0969da:0x57606a,1,.02,PF('cab'))})}}
+      if(mt&&on3('serv','mt'))[[hx(C.L),-.05],[hx(C.N),.05]].forEach(([col,o])=>line(run(mt,1.5,wt,1.5,o),col,1,0,PF('serv')));
+      if(co){if(on3('serv','mt'))[[hx(C.L),-.05],[hx(C.N),.05]].forEach(([col,o])=>line([V(wt.x+o,1.7,wt.z+o),V(wt.x+o,cy,wt.z+o),V(w.x+o,cy,w.z+o),V(w.x+o,1.7,w.z+o)],col,1,0,PF('serv')));
+        if(gn&&on3('ext','gen'))[[hx(C.L),-.06],[hx(C.N),0],[0x2da44e,.06]].forEach(([col,o])=>line(run(gn,.5,wt,1.3,o),col,1,0,PF('ext')))}
+      if(er&&on3('earth','er'))[[0x2da44e,0],[0xffd33d,.03]].forEach(([col,o])=>line(run(er,.3,w,1.35,o),col,1,0,PF('earth')))}}
+  {const nv=S.items.find(i=>i.t==='nvr');if(nv&&on3('cab','sec')){const w=nearWall(nv,.18),y=S.low?1.2:2.85,V=(a,b2,c)=>new THREE.Vector3(a,b2,c);S.items.filter(i=>['cctv','data','tv'].includes(i.t)).forEach(i=>{const q=roomObj(i.x,i.y)?nearWall(i,.18):{x:i.x,z:i.y};line([V(w.x,1.6,w.z),V(w.x,y,w.z),V(q.x,y,w.z),V(q.x,y,q.z),V(q.x,Math.min(T[i.t].h,y),q.z)],i.t==='cctv'?0x7d3cff:i.t==='data'?0x0969da:0x57606a,1,.02,PF('cab'))})}}
   // from each switch to its light: live down to the switch, switched live back up. With 2-way switches the first one gets the live and the last one feeds the light
   if(on3('cab')){const C=CC[S.cc],hx=x=>parseInt(x.slice(1),16),y=S.low?1.2:2.85,V=(a,b,c)=>new THREE.Vector3(a,b,c),near=(w,L)=>L.reduce((m,l)=>Math.abs(l.x-w.x)+Math.abs(l.y-w.y)<Math.abs(m.x-w.x)+Math.abs(m.y-w.y)?l:m),run=(w,l,cols)=>{const a=roomObj(w.x,w.y)?nearWall(w,.18):{x:w.x,z:w.y};cols.forEach((c,i)=>{const o=(i-(cols.length-1)/2)*.08;line([V(a.x+o,Math.min(T[w.t].h,y),a.z+o),V(a.x+o,y-.05,a.z+o),V(l.x+o,y-.05,a.z+o),V(l.x+o,y-.05,l.y+o),V(l.x+o,Math.min(2.6,y-.1),l.y+o)],hx(c),1,.022,PF('cab'))})};
-    [...new Set(S.items.filter(i=>isSw(i.t)).map(i=>roomAt(i.x,i.y)))].forEach(rn=>{const L=S.items.filter(i=>i.t==='light'&&roomAt(i.x,i.y)===rn),W=S.items.filter(i=>isSw(i.t)&&roomAt(i.x,i.y)===rn);if(!L.length)return;W.filter(i=>i.t==='switch'||i.t==='pull').forEach(w=>run(w,near(w,L),[C.L,C.N]));const two=W.filter(i=>i.t==='sw2');if(two.length){run(two[0],near(two[0],L),[C.L]);if(two.length>1)run(two[two.length-1],near(two[two.length-1],L),[C.N])}})}
-  if(on3('cab'))strapGroups().forEach(gp=>{const C=CC[S.cc],hx=x=>parseInt(x.slice(1),16),y=S.low?1.2:2.85;for(let j=1;j<gp.length;j++){const a=nearWall(gp[j-1],.18),c=nearWall(gp[j],.18);C.S.forEach((col,k2)=>{const o=k2?.05:-.05;line([new THREE.Vector3(a.x+o,1.2,a.z+o),new THREE.Vector3(a.x+o,y,a.z+o),new THREE.Vector3(c.x+o,y,a.z+o),new THREE.Vector3(c.x+o,y,c.z+o),new THREE.Vector3(c.x+o,1.2,c.z+o)],hx(col),1,0,PF('cab'))})}});
+    [...new Set(S.items.filter(i=>isSw(i.t)).map(i=>roomAt(i.x,i.y)))].forEach(rn=>{const L=S.items.filter(i=>i.t==='light'&&roomAt(i.x,i.y)===rn),W=S.items.filter(i=>isSw(i.t)&&roomAt(i.x,i.y)===rn);if(!L.length||g3&&!L.every(i=>g3.cab[i.id]))return;W.filter(i=>i.t==='switch'||i.t==='pull').forEach(w=>run(w,near(w,L),[C.L,C.N]));const two=W.filter(i=>i.t==='sw2');if(two.length){run(two[0],near(two[0],L),[C.L]);if(two.length>1)run(two[two.length-1],near(two[two.length-1],L),[C.N])}})}
+  if(on3('cab')&&(!g3||cs.filter(c=>c.c==='L').every(gdPull)))strapGroups().forEach(gp=>{const C=CC[S.cc],hx=x=>parseInt(x.slice(1),16),y=S.low?1.2:2.85;for(let j=1;j<gp.length;j++){const a=nearWall(gp[j-1],.18),c=nearWall(gp[j],.18);C.S.forEach((col,k2)=>{const o=k2?.05:-.05;line([new THREE.Vector3(a.x+o,1.2,a.z+o),new THREE.Vector3(a.x+o,y,a.z+o),new THREE.Vector3(c.x+o,y,a.z+o),new THREE.Vector3(c.x+o,y,c.z+o),new THREE.Vector3(c.x+o,1.2,c.z+o)],hx(col),1,0,PF('cab'))})}});
   if(S.w3||PV){const db=S.items.find(i=>i.t==='db');if(db){const y=S.low?1.2:2.85,dw=nearWall(db,.18);
-    cs.forEach(c=>{const V=(a,b,cc)=>new THREE.Vector3(a,b,cc),pts=[V(dw.x,1.6,dw.z),V(dw.x,y,dw.z)];let cur={x:dw.x,y:dw.z};
-      route(c.items,{x:dw.x,y:dw.z}).forEach(p=>{const q=CEIL.includes(p.t)||!roomObj(p.x,p.y)?{x:p.x,z:p.y}:nearWall(p,.18);pts.push(V(q.x,y,cur.y),V(q.x,y,q.z),V(q.x,Math.min(T[p.t].h,y),q.z),V(q.x,y,q.z));cur={x:q.x,y:q.z}});
-      const op=S.sim&&S.cb[c.id]===false?.2:1;if(on3('cond'))line(pts,0x8c959f,.6,.075,PF('cond'));if(!on3('cab'))return;
+    cs.forEach(c=>{const J=g3?gdPts(c):c.items;if(!J.length)return;const V=(a,b,cc)=>new THREE.Vector3(a,b,cc),pts=[V(dw.x,1.6,dw.z),V(dw.x,y,dw.z)];let cur={x:dw.x,y:dw.z};
+      route(J,{x:dw.x,y:dw.z}).forEach(p=>{const q=CEIL.includes(p.t)||!roomObj(p.x,p.y)?{x:p.x,z:p.y}:nearWall(p,.18);pts.push(V(q.x,y,cur.y),V(q.x,y,q.z),V(q.x,Math.min(T[p.t].h,y),q.z),V(q.x,y,q.z));cur={x:q.x,y:q.z}});
+      const op=S.sim&&S.cb[c.id]===false?.2:1;if(on3('cond'))line(pts,0x8c959f,.6,.075,PF('cond'));if(!on3('cab')||g3&&!gdPull(c)&&gdHC(c))return;
       if(S.cab==='cir'&&!PV)line(pts,c.col,op);else{const C=CC[S.cc],h=x=>parseInt(x.slice(1),16);[[h(phCol(c.id)),-.05],[h(C.N),0],[0x2da44e,.05]].forEach(([col,o])=>line(pts.map(v=>V(v.x+o,v.y,v.z+o)),col,op,0,PF('cab')))}})}}
   if(PV&&PV.chase!=null){const wl=S.items.filter(i=>roomObj(i.x,i.y)&&['switch','sw2','swi','socket','socket1','spur','shaver','bell','xfan','db','inv','cos','ac'].includes(i.t));wl.forEach(it=>{if((PV.ord[it.id]??0)>PV.chase)return;const w=nearWall(it,.075),hh=T[it.t].h,ch=bx(.07,2.8-hh,.02,M(0x4a4f55),w.x,(2.8+hh)/2,w.z);ch.rotation.y=w.ry})}
   if(PV&&PV.test!=null){const pts=S.items.filter(i=>T[i.t].c).sort((a,b)=>PV.ord[a.id]-PV.ord[b.id]),k=Math.floor(PV.test*pts.length);pts.forEach((it,j)=>{if(j>k)return;const w=CEIL.includes(it.t)||!roomObj(it.x,it.y)?{x:it.x,z:it.y}:nearWall(it,.2),sp=new THREE.Mesh(new THREE.SphereGeometry(j===k?.16:.1,12,8),M(j===k?0xFFD93B:0x2ecc71,{emissive:j===k?0xffa000:0x1a9a4a}));sp.position.set(w.x,Math.min(T[it.t].h,2.6)+.3,w.z);g.add(sp)})}
@@ -2803,6 +2864,177 @@ function cvPack(){const c=dwCl(),out=[],pg=(t,s)=>{const o=SH(297,210);o.on('SHE
   const P=cvPacks();o=pg('Choose what fits you',P.some(p=>p.un)?'We give you the price when we have seen the site together.':'Prices are in kwacha, with materials and work.');P.forEach((p,i)=>{const w=P.length>2?85:128,x=15+i*(w+6),rec=S.cv.pk===i;o.rect(x,38,w,140,{w:rec?1:.3,c:rec?'#00A5B2':'#B8C3D2'});if(rec)o.rect(x,38,w,8,{c:null,f:'#0B132B'}).text(x+w/2,43.6,'Our advice for this house',{h:3.4,a:'middle',b:1,c:'#FFFFFF'});o.text(x+6,56,p.n,{h:6.4,b:1});o.para(x+6,62,p.t,w-12,{h:3.5,c:'#33405A'});let yy=74;p.L.forEach(l=>{o.line([[x+6,yy-1.4],[x+7.4,yy],[x+10,yy-3.2]],{w:.6,c:'#1A7F37'});yy=o.para(x+13,yy,l,w-19,{h:3.4})+2.2});o.line([[x+6,158],[x+w-6,158]],{w:.25,c:'#B8C3D2'}).text(x+6,169,p.un?'Price on request':'K '+fmt(p.total),{h:p.un?4.4:7,b:1})});
   o=pg('How we work',`About ${cvDays().reduce((s,q)=>s+q[2],0)} working days in all. The builder, plasterer and painter work in between.`);y=o.table(15,38,[{w:12,a:'middle'},{w:78},{w:142},{w:35,a:'end'}],cvDays().map(([a,b,n],i)=>[{t:i+1,b:1},{t:a,b:1},b,n+(n>1?' days':' day')]),{h:3.7,rh:10,grid:false})+12;o.text(15,y,'Yes, please start',{h:5.6,b:1});y+=7;if(S.q.terms)o.para(15,y,S.q.terms,267,{h:3.1,c:'#33405A'});y=Math.min(188,y+22);[['Package',50],['Name',80],['Date',40],['Signature',70]].reduce((x,[l,w])=>{o.line([[x,y],[x+w,y]],{w:.25}).text(x,y+4,l,{h:2.8,c:'#55627A'});return x+w+9},15);return out}
 /*/WSCLI*/
+/*WSPATH*/
+// ---------- the path of a job, from the name of the client to the handover ----------
+// S.gd keeps where a job stands. ord: the points in the order in which they were joined with pipe. cab: points whose cable is pulled. con: points that are connected. ex: what is joined to the house (rod, meter, solar, water…).
+const GS=[['client','Client','jobs'],['house','House plan','plan'],['points','Points','plan'],['show','Show the client','client'],['pipes','Pipes','plan'],['cables','Cables','plan'],['connect','Connections','plan'],['tests','Tests','tests'],['zesco','ZESCO','plan'],['extras','Solar and water','plan'],['hand','Handover','tests']].map(([k0,n,tab])=>({k:k0,n,tab}));
+const gdNew=st=>({st,ord:[],cab:{},con:{},ex:{},cat:0}),gdOn=()=>!!(S.gd&&S.job&&JOBS[S.job]&&!S.gd.all),gdK=()=>gdOn()?GS[S.gd.st].k:'',gdBuild=()=>['pipes','cables','connect','tests','zesco','extras'].includes(gdK());
+// while a job is on its path, the plan shows only what is built so far
+const gdG=()=>gdOn()&&!S.gd.fin&&!V3&&!PV?S.gd:null,gdHC=c=>'LSGKAU'.includes(c.c),gdCirc=()=>circuits().filter(gdHC),gdDone=c=>c.items.every(i=>S.gd.ord.includes(i.id)),gdPull=c=>c.items.every(i=>S.gd.cab[i.id]);
+let gdAnim=null,gdAway=false,gdMsg=null;
+// ---- the points, room by room ----
+const GC=[{n:'Board and meter',ty:['db','meter','erod'],h:'Board: on a wall that is easy to reach, near the middle of the house. Meter: at the gate. Earth rod: in damp soil outside.'},{n:'Lights',ty:['light','fan','photo'],h:'One light in the middle of each room, two in a long one. Outside: one at each door. Tap a light to choose its kind.'},{n:'Switches',ty:['switch','sw2','swi','pull'],h:'Beside the door, on the side where the handle is. A bathroom gets a pull-cord switch. A corridor gets a 2-way switch at each end.'},{n:'Sockets',ty:['socket','socket1','sockx','spur','shaver'],h:'Ask the client where the bed, the TV and the fridge will stand. No socket in a bathroom.'},{n:'Geyser, stove, aircon',ty:['geyser','stove','ac','acout','xfan'],h:'Only what the client really wants. An aircon needs its outdoor unit too.'},{n:'Safety and data',ty:['smoke','bell','data','tv','wifi'],h:'A smoke alarm in the corridor, a bell at the front door, TV and internet where the TV stands.'},{n:'Solar, water, security',ty:['pv','inv','cos','gen','bore','tank','boost','sub','cctv','nvr','efence','gmot','icom','alarm','pir'],h:'Tick what this client wants. The parts appear on the plan and you can drag them.',x:1}];
+const GX=[['solar','Solar panels, inverter and battery',['pv','inv']],['water','Borehole pump and water tank',['bore','tank']],['gen','Generator with changeover switch',['gen','cos']],['sec','Cameras, electric fence and gate motor',['cctv','nvr','efence','gmot']]];
+function gdNeed(r){const q=t=>S.items.filter(i=>t.includes(i.t)&&roomObj(i.x,i.y)===r).length,o=[],bath=has(r,'bath','suite','shower','toilet','wc'),so=bath||has(r,'corridor','passage','store','veranda')?0:has(r,'kitchen')?3:has(r,'lounge','living','sitting')?3:2,s=q(['socket','socket1']);if(!q(['light']))o.push('light');if(!q(['switch','sw2','swi','pull']))o.push('switch');if(s<so)o.push(so-s>1?`${so-s} sockets`:'socket');return o}
+// places along the walls of a room, 10 cm apart
+const gdWalls=r=>{const o=[];for(let t=.3;t<=r.w-.3;t+=.1)o.push({x:r.x+t,y:r.y+.15},{x:r.x+t,y:r.y+r.h-.15});for(let t=.3;t<=r.h-.3;t+=.1)o.push({x:r.x+.15,y:r.y+t},{x:r.x+r.w-.15,y:r.y+t});return o};
+// the parts of some kinds as Auto-design would place them, only where there are none yet
+function gdSuggest(ty){const keep=S.items,ov=S.cabOv,cs=clone(S.cs),u0=uid;autoDesign();const sug=S.items;
+  // the board comes before the sockets: rather the lounge than a bedroom
+  {const b=sug.find(i=>i.t==='db'),r=b&&roomObj(b.x,b.y);if(r&&has(r,'bed')){const q=boardSpot(sug.filter(i=>i===b||['socket','inv','cos','data','tv','nvr'].includes(i.t)));if(q){b.x=snap(q.db.x);b.y=snap(q.db.y)}}}
+  S.items=keep;S.cabOv=ov;S.cs=cs;push();const had=[...keep],db=had.find(i=>i.t==='db'),more=new Map();let n=0;const cls=t=>GC[2].ty.includes(t)?'sw':['socket','socket1'].includes(t)?'so':t,far=(i,L)=>Math.min(9,...L.map(o=>Math.hypot(o.x-i.x,o.y-i.y)));
+  // a room that has some sockets, but too few, gets the ones that stand farthest from them
+  if(ty.includes('socket'))S.house.forEach(r=>{const q=had.filter(o=>cls(o.t)==='so'&&roomObj(o.x,o.y)===r);if(!q.length)return;const w=gdNeed(r).find(m=>/socket/.test(m));if(w)more.set(r,parseInt(w)||1)});
+  sug.filter(i=>ty.includes(i.t)).sort((p,q)=>{const r=roomObj(p.x,p.y);return more.has(r)&&r===roomObj(q.x,q.y)&&cls(p.t)==='so'?far(q,had)-far(p,had):0}).forEach(i=>{const r=roomObj(i.x,i.y),one=['db','meter','erod','inv','cos','nvr','bore','tank','gen','gmot','efence','geyser','stove','bell','photo'].includes(i.t);
+    if(cls(i.t)==='so'&&more.get(r)>0&&far(i,S.items.filter(o=>cls(o.t)==='so'))>.6)more.set(r,more.get(r)-1);else if(had.some(o=>one?o.t===i.t:r?cls(o.t)===cls(i.t)&&roomObj(o.x,o.y)===r:cls(o.t)===cls(i.t)&&(o.t==='cctv'||o.t==='pv'||Math.hypot(o.x-i.x,o.y-i.y)<1.5)))return;
+    if(db&&(i.t==='inv'||i.t==='cos')){const w=nearWallN(db,.15),tx=Math.abs(w.nz),tz=Math.abs(w.nx),sp=[.7,-.7,1.3,-1.3,1.9,-1.9].map(d=>({x:db.x+tx*d,y:db.y+tz*d})).find(p=>roomObj(p.x,p.y)&&!inOpening(p)&&!S.items.some(o=>Math.hypot(o.x-p.x,o.y-p.y)<.5));if(sp){i.x=snap(sp.x);i.y=snap(sp.y)}}
+    if(r&&[...GC[2].ty,'socket','socket1','xfan','data','tv','bell'].includes(i.t)&&(inOpening(i)||S.items.some(o=>o.t!=='pv'&&Math.hypot(o.x-i.x,o.y-i.y)<.3))){const so=cls(i.t)==='so',sp=gdWalls(r).sort((p,q)=>Math.hypot(p.x-i.x,p.y-i.y)-Math.hypot(q.x-i.x,q.y-i.y)).find(p=>roomObj(p.x,p.y)===r&&!inOpening(p)&&!(so&&nearDoor(p))&&!S.items.some(o=>o.t!=='pv'&&Math.hypot(o.x-p.x,o.y-p.y)<.35));if(sp){i.x=snap(sp.x);i.y=snap(sp.y)}}
+    i.id=uid++;S.items.push(i);n++});// what a room still needs after that gets a place of its own
+  S.house.forEach(r=>{for(let z=0;z<4;z++){const w=gdNeed(r),t=ty.includes('socket')&&w.some(m=>/socket/.test(m))?'socket':ty.includes('switch')&&w.includes('switch')?(has(r,'bath','suite','shower','toilet','wc')?'pull':'switch'):ty.includes('light')&&w.includes('light')?'light':null;if(!t)break;let q={x:r.x+r.w/2,y:r.y+r.h/2};
+    if(t!=='light'){const so=S.items.filter(o=>cls(o.t)==='so'&&roomObj(o.x,o.y)===r),L=gdWalls(r).filter(p=>!inOpening(p)&&!(t==='socket'&&nearDoor(p))&&!S.items.some(o=>o.t!=='pv'&&Math.hypot(o.x-p.x,o.y-p.y)<.35)),dr=t==='socket'?null:swPos(r,r.d[0]||{s:'N',o:0,w:.9});q=L.sort((a,b)=>dr?Math.hypot(a.x-dr.x,a.y-dr.y)-Math.hypot(b.x-dr.x,b.y-dr.y):far(b,so)-far(a,so))[0]}
+    if(!q)break;S.items.push({id:uid++,t,x:snap(q.x),y:snap(q.y)});n++}});
+  if(!n)hist.pop();else{if(ty.some(t=>['light','ac'].includes(t)))fitSizes();gdSizes()}resetSim();return n}
+// the number of sockets on a circuit and the cables, as long as no pipe is laid
+function gdSizes(){if(S.items.some(i=>i.t==='db')&&S.items.some(i=>i.t==='socket')&&!S.gd.ord.length)planSockets()}
+// ---- the rooms ----
+const gdEd=()=>!!(S.gd.pick==='draw'||S.house.length&&S.gd.pick!=='ex'&&(S.gd.okh||!gdSame()));
+const gdSame=()=>Object.values(PRESETS).some(p=>p.length&&JSON.stringify(p.map(r=>[r.n,r.x,r.y,r.w,r.h]))===JSON.stringify(S.house.map(r=>[r.n,r.x,r.y,r.w,r.h])));
+const gdDoorOf=r=>allDoors().some(g=>g.o==='h'?(Math.abs(g.at-r.y)<.12||Math.abs(g.at-r.y-r.h)<.12)&&Math.min(g.b,r.x+r.w)-Math.max(g.a,r.x)>.3:(Math.abs(g.at-r.x)<.12||Math.abs(g.at-r.x-r.w)<.12)&&Math.min(g.b,r.y+r.h)-Math.max(g.a,r.y)>.3);
+const gdLap=()=>{const o=[];S.house.forEach((a,i)=>S.house.forEach((b,j)=>{if(j>i&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>.12&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>.12)o.push(`${a.n} and ${b.n}`)}));return o};
+// a room that is added by its size stands against the one that is chosen, or the last one
+function gdAddRoom(n,w,h,side){push();const ref=S.house[S.selR]||S.house[S.house.length-1],hit2=(x,y)=>S.house.some(q=>Math.min(x+w,q.x+q.w)-Math.max(x,q.x)>.05&&Math.min(y+h,q.y+q.h)-Math.max(y,q.y)>.05);let x=0,y=0;if(ref){const P=side==='E'||side==='W'?[ref.y,ref.y+ref.h-h].map(v=>[side==='E'?ref.x+ref.w:ref.x-w,v]):[ref.x,ref.x+ref.w-w].map(v=>[v,side==='S'?ref.y+ref.h:ref.y-h]),f=P.find(p=>!hit2(...p));[x,y]=f||P[0];if(!f)toast('It lies over another room. Drag it to its place')}
+  if(n==='Bedroom'){let q=1;while(S.house.some(r=>r.n==='Bedroom '+q))q++;n='Bedroom '+q}S.house.push({n,x:+x.toFixed(2),y:+y.toFixed(2),w,h,d:[]});S.selR=-1;$('#rSel').dataset.k='';fit();draw()}
+// a door for each room that has none, to the corridor or the lounge, and one front door
+function gdDoors(){push();let n=0;const W=r=>[['N','h',r.y,r.x,r.x+r.w],['S','h',r.y+r.h,r.x,r.x+r.w],['W','v',r.x,r.y,r.y+r.h],['E','v',r.x+r.w,r.y,r.y+r.h]],rank=(r,q)=>has(r,'suite')&&has(q,'master')?-1:has(q,'corridor','passage','hall')?0:has(q,'lounge','living','sitting')?1:has(q,'dining')?2:has(q,'kitchen')?3:has(q,'bath','suite','toilet','shower','store')?9:6;
+  S.house.forEach(r=>{if(has(r,'corridor','passage','hall')||gdDoorOf(r))return;const c=[];S.house.forEach(q=>{if(q===r)return;W(r).forEach(([s,o,at,a,b])=>W(q).forEach(([,o2,at2,a2,b2])=>{if(o!==o2||Math.abs(at-at2)>.12)return;const l=Math.max(a,a2),e=Math.min(b,b2);if(e-l>=1.1)c.push({s,o:l-a+.15,k:rank(r,q),L:e-l})}))});c.sort((a,b)=>a.k-b.k||b.L-a.L);if(c[0]){r.d.push({s:c[0].s,o:Math.round(c[0].o*20)/20,w:.9});n++}});
+  // from the front door one must be able to reach every room
+  const join=()=>{const in2=(g,r)=>g.o==='h'?(Math.abs(g.at-r.y)<.12||Math.abs(g.at-r.y-r.h)<.12)&&Math.min(g.b,r.x+r.w)-Math.max(g.a,r.x)>.3:(Math.abs(g.at-r.x)<.12||Math.abs(g.at-r.x-r.w)<.12)&&Math.min(g.b,r.y+r.h)-Math.max(g.a,r.y)>.3;
+    for(let z=0;z<20;z++){const e=extDoors()[0],D=allDoors(),st=S.house.filter(r=>e&&in2(e.g,r));if(!st.length)return;const seen=new Set(st);let ch=true;while(ch){ch=false;S.house.forEach(r=>{if(!seen.has(r)&&D.some(g=>in2(g,r)&&[...seen].some(q=>in2(g,q)))){seen.add(r);ch=true}})}
+      const c=[];S.house.filter(r=>!seen.has(r)).forEach(r=>seen.forEach(q=>W(r).forEach(([s,o,at,a,b])=>W(q).forEach(([,o2,at2,a2,b2])=>{if(o!==o2||Math.abs(at-at2)>.12)return;const l=Math.max(a,a2),h=Math.min(b,b2);if(h-l<1.1)return;const p=[l+.15,h-1.05,(l+h)/2-.45].find(p=>!D.some(g=>g.o===o&&Math.abs(g.at-at)<.12&&g.a<p+1&&g.b>p-.1));if(p!=null)c.push({r,s,o:p-a,k:rank(r,q)+rank(q,r)})}))));c.sort((a,b)=>a.k-b.k);if(!c[0])return;c[0].r.d.push({s:c[0].s,o:Math.round(c[0].o*20)/20,w:.9});n++}};
+  if(!extDoors().length){const b=bbox(),rs=[...S.house].sort((p,q)=>{const f=r=>has(r,'lounge','living','sitting','hall')?0:has(r,'corridor','passage')?1:has(r,'kitchen','dining')?2:has(r,'bed','bath','suite','toilet')?8:4;return f(p)-f(q)});for(const r of rs){const s=[['S',Math.abs(r.y+r.h-b.y-b.h)<.12,r.w],['E',Math.abs(r.x+r.w-b.x-b.w)<.12,r.h],['W',Math.abs(r.x-b.x)<.12,r.h],['N',Math.abs(r.y-b.y)<.12,r.w]].find(q=>q[1]&&q[2]>=1.3);if(s){r.d.push({s:s[0],o:Math.round(Math.max(.2,s[2]/2-.5)*20)/20,w:1});n++;break}}}
+  if(!isUp())join();if(!n)hist.pop();$('#rSel').dataset.k='';draw();toast(n?`${n} door${n>1?'s':''} added. Tap a wall to add more`:'Every room has a door already, and one can reach all of them')}
+// ---- pipes, cables, connections ----
+function gdJoin(it){const G=S.gd,c=gdCirc().find(c=>c.items.some(i=>i.id===it.id));if(!c){toast(it.t==='db'?'The pipe starts here. Now tap the first point':isSw(it.t)?'The pipe down to a switch comes with the light of its room':'This one is joined later, in the step Solar and water');return}if(!S.items.some(i=>i.t==='db'))return toast('Place the board first, in the step Points');if(G.cur!==c.id&&!gdDone(c)){G.cur=c.id}if(G.ord.includes(it.id)){toast(`${T[it.t].n}: the pipe is here already`);draw();return}G.ord.push(it.id);G.last=it.id;if(gdDone(c)){toast(`${c.id} is ready: ${Math.round(runs(c,S.items.find(i=>i.t==='db')).pipe)} m of pipe`);const n=gdCirc().find(q=>!gdDone(q));G.cur=n?n.id:null}draw()}
+const gdLay=cs=>{const db=S.items.find(i=>i.t==='db');cs.forEach(c=>route(c.items,db||c.items[0]).forEach(i=>{if(!S.gd.ord.includes(i.id))S.gd.ord.push(i.id)}))},gdLayAll=()=>eachFloor(()=>gdLay(gdCirc()));
+function gdPullOne(c){c.items.forEach(i=>S.gd.cab[i.id]=1);gdAnim=c.id;const n=gdCirc().find(q=>gdDone(q)&&!gdPull(q));S.gd.cur=n?n.id:null;draw();clearTimeout(gdPullOne.t);gdPullOne.t=setTimeout(()=>{gdAnim=null},1600)}
+// kinds of points to connect: the switches go with the lights, and the board comes last
+const GK=()=>{const o=[];eachFloor(()=>S.items.filter(i=>(T[i.t].c&&'LSGKAU'.includes(T[i.t].c))||isSw(i.t)).forEach(i=>{let e=o.find(q=>q.t===i.t);if(!e)o.push(e={t:i.t,L:[]});e.L.push(i)}));const db=[];eachFloor(()=>S.items.filter(i=>i.t==='db').forEach(i=>db.push(i)));if(db.length)o.push({t:'db',L:db});return o};
+const gdExt=()=>{const h=t=>allItems().some(i=>i.t===t);return[['ac','Aircon: copper pipes to the outdoor units',h('ac')&&h('acout'),'ac'],['solar','Solar panels, inverter and battery',h('inv'),'solar'],['water','Borehole pump, tank and water pipes',h('bore')||h('tank')||h('boost'),'pump'],['gen','Generator to the changeover switch',h('gen'),'gen'],['sub','Cable to the second building',h('sub'),null],['sec','Cameras, fence, gate and alarm',['cctv','efence','gmot','alarm','icom'].some(h),null]].filter(q=>q[2])};
+// what is still open in a step. hard: the next step makes no sense without it
+function gdOpen(k0=gdK()){const m=[];let fix=null,hard=false;const F=allItems();
+  if(k0==='house'){if(!S.house.length){m.push('Draw the rooms first.');hard=true}else{const l=eachFloor(gdLap).flat(),nd=eachFloor(()=>S.house.filter(r=>!has(r,'corridor','passage','hall')&&!gdDoorOf(r)).map(r=>r.n)).flat();if(l.length)m.push('These rooms lie over each other: '+l.slice(0,3).join('; ')+'.');if(nd.length){m.push('No door yet: '+nd.slice(0,5).join(', ')+(nd.length>5?'…':'')+'. Switches are placed beside doors.');fix=['Put the doors in for me',gdDoors]}}}
+  if(k0==='points'){if(!F.some(i=>i.t==='db')){m.push('The board is missing. All cables start there.');hard=true}else if(S.fl&&!eachFloor(()=>S.items.some(i=>i.t==='db')).every(Boolean)){m.push('Each floor needs its own board.');hard=true}const L=eachFloor(()=>S.house.map(r=>[r.n,gdNeed(r)]).filter(q=>q[1].length)).flat();if(L.length)m.push(...L.slice(0,6).map(([n,q])=>`${n}: ${q.join(', ')}`),...(L.length>6?[`and ${L.length-6} more rooms`]:[]));if(m.length)fix=['Put in what is missing',()=>{eachFloor(()=>gdSuggest(['db','meter','erod','light','photo',...GC[2].ty,...GC[3].ty]));draw()}]}
+  if(k0==='pipes'){const o=eachFloor(()=>gdCirc().filter(c=>!gdDone(c)).map(c=>c.id)).flat();if(o.length){m.push('No pipe yet: '+o.join(', ')+'.');fix=['Lay them for me',()=>{gdLayAll();S.gd.cur=null;draw()}]}}
+  if(k0==='cables'){const o=eachFloor(()=>gdCirc().filter(c=>!gdPull(c)).map(c=>c.id)).flat();if(o.length){m.push('No cable yet: '+o.join(', ')+'.');fix=['Pull them for me',()=>{gdLayAll();allCirc().filter(gdHC).forEach(c=>c.items.forEach(i=>S.gd.cab[i.id]=1));draw()}]}}
+  if(k0==='cables'||k0==='pipes'){const o=eachFloor(()=>gdCirc().every(gdDone)?cableCheck().filter(q=>!q.r.pass&&q.rec&&gdHC(q.c)):[]).flat();if(o.length){const f0=fix&&fix[1];m.push(...o.map(q=>`${q.c.id}: ${q.c.cab} is too thin for this way and load. Take ${q.rec} mm².`));fix=[f0?fix[0]:'Take the thicker cable',()=>{if(f0)f0();o.forEach(q=>S.cabOv[q.c.id]=`${q.rec} mm²`);draw()}]}}
+  if(k0==='connect'){const o=GK().map(e=>[e,e.L.filter(i=>!S.gd.con[i.id]).length]).filter(q=>q[1]);if(o.length){m.push('Not connected yet: '+o.map(([e,n])=>`${T[e.t].n} (${n})`).join(', ')+'.');fix=['Connect them for me',()=>{GK().forEach(e=>e.L.forEach(i=>S.gd.con[i.id]=1));draw()}]}}
+  if(k0==='tests'){const q=tsSum();if(q.bad)m.push(`${q.bad} reading${q.bad>1?'s':''} failed. Find the fault before you switch on.`);if(q.miss)m.push(`${q.miss} of ${q.all} readings are not filled in.`)}
+  if(k0==='zesco'){const e=S.gd.ex;if(!e.er||!e.mt||!e.on)m.push('The power is not on yet.')}
+  if(k0==='extras'){const o=gdExt().filter(q=>!S.gd.ex[q[0]]);if(o.length)m.push('Not joined yet: '+o.map(q=>q[1].split(/[:,]/)[0].toLowerCase()).join('; ')+'.')}
+  return{m,fix,hard}}
+// ---- on the plan ----
+function gdPlan(F,cs,db,lne){const G=S.gd;if(!db)return'';let a='',b='';const hot=gdK()==='pipes'||gdK()==='cables',near=(w,L)=>L.reduce((m,l)=>Math.hypot(l.x-w.x,l.y-w.y)<Math.hypot(m.x-w.x,m.y-w.y)?l:m),pipe=(d,o)=>a+=`<path d="${d}" fill="none" stroke="#5F6F84" stroke-width="13" stroke-linejoin="round" opacity="${o}"/><path d="${d}" fill="none" stroke="#D7DEE7" stroke-width="9" stroke-linejoin="round" opacity="${o}"/>`;
+  cs.forEach(c=>{const h=gdHC(c),J=gdPts(c),act=S.sim&&S.cb[c.id]!==false&&c.items.reduce((t,i)=>t+live(i,c.id),0)>0;if(!J.length)return;const o=hot&&G.cur&&G.cur!==c.id?.45:1,pts=route(J,db);let d=`M${F(db.x)} ${F(db.y)}`;pts.forEach(p=>d+=`H${F(p.x)}V${F(p.y)}`);pipe(d,o);const pulled=h?gdPull(c):true;if(pulled)b+=`<g opacity="${o}" ${gdAnim===c.id?'class="gdpull"':''}>${lne(d,act,false,phCol(c.id))}</g>`;
+    if(c.c==='L')[...new Set(J.filter(i=>i.t==='light').map(i=>roomAt(i.x,i.y)))].forEach(rn=>{const L=S.items.filter(i=>i.t==='light'&&roomAt(i.x,i.y)===rn),mine=J.filter(i=>i.t==='light'&&roomAt(i.x,i.y)===rn),W=S.items.filter(i=>isSw(i.t)&&roomAt(i.x,i.y)===rn);W.forEach(w=>{const l=near(w,L);if(!mine.includes(l))return;const e=`M${F(l.x)} ${F(l.y)}L${F(w.x)} ${F(w.y)}`;pipe(e,o);if(pulled)b+=`<g fill="none" stroke-width="2.2" opacity="${o}"><path d="${e}" transform="translate(-2.5 -2.5)" stroke="${CC[S.cc].L}"/><path d="${e}" transform="translate(2.5 2.5)" stroke="${CC[S.cc].N}"/><path d="${e}" transform="translate(2.5 2.5)" stroke="${CC[S.cc].L}" stroke-dasharray="3 9"/></g>`})})});
+  if(cs.filter(c=>c.c==='L').length&&cs.filter(c=>c.c==='L').every(gdPull))strapGroups().forEach(gp=>{for(let j=1;j<gp.length;j++){const p=gp[j-1],q=gp[j],d=`M${F(p.x)} ${F(p.y)}H${F(q.x)}V${F(q.y)}`;b+=`<g fill="none" stroke-width="2.4"><path d="${d}" transform="translate(-3 3)" stroke="${CC[S.cc].S[0]}"/><path d="${d}" transform="translate(3 -3)" stroke="${CC[S.cc].S[1]}"/></g>`}});
+  return a+b}
+// rings around the points of the circuit in hand, and a green tick where a point is connected
+function gdMarks(F,cs,db){const G=S.gd,k0=gdK();let s='';if(k0==='pipes'&&db){const c=cs.find(c=>c.id===G.cur);if(c){const n=c.items.filter(i=>!G.ord.includes(i.id)),st=c.items.some(i=>G.ord.includes(i.id));if(!st)s+=`<circle cx="${F(db.x)}" cy="${F(db.y)}" r="32" fill="none" stroke="#00A5B2" stroke-width="4" class="gdring"/>`;n.forEach(i=>s+=`<circle cx="${F(i.x)}" cy="${F(i.y)}" r="24" fill="#00F2FE" fill-opacity=".22" stroke="#00A5B2" stroke-width="4" class="gdring"/>`)}}
+  if(k0==='connect'||k0==='tests')S.items.forEach(i=>{if(G.con[i.id])s+=`<g transform="translate(${F(i.x)+14} ${F(i.y)-14})"><circle r="9" fill="#1A7F37" stroke="#fff" stroke-width="2"/><path d="M-4 0l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.6"/></g>`});return s}
+const gdDim=it=>{const k0=gdK();if(it.t==='pv'&&['pipes','cables','connect'].includes(k0))return 0;if(k0==='pipes'){const c=S.gd.cur&&circuits().find(c=>c.id===S.gd.cur);return!c||it.t==='db'||c.items.includes(it)?1:.35}return 1};
+const gdTaps=()=>gdOn()&&!gdAway&&!S.sim&&['pipes','cables','connect','zesco','extras'].includes(gdK()),gdPts=c=>gdHC(c)?c.items.filter(i=>S.gd.ord.includes(i.id)):S.gd.ex[{P:'water',X:'sec',B:'sub'}[c.c]]?c.items:[];
+// a tap on the plan while a job is on its path
+function gdTap(p){const k0=gdK(),G=S.gd,cs=circuits(),c=cs.find(c=>c.id===G.cur),m=circOf(cs);let h=null;
+  if(k0==='pipes'){h=c&&hit(p,i=>c.items.includes(i)&&!G.ord.includes(i.id))||hit(p,i=>m[i.id]&&!G.ord.includes(i.id))||hit(p);if(h)gdJoin(h);return}
+  h=hit(p);if(!h)return;if(k0==='cables'){const q=gdCirc().find(c=>c.items.some(i=>i.id===h.id));if(q&&!gdPull(q)){if(!gdDone(q))gdLay([q]);gdPullOne(q);return}}openDetail(h)}
+const gdPop=it=>gdK()==='connect'&&!gdAway&&GK().some(e=>e.L.includes(it))?S.gd.con[it.id]?'<p class="ok" style="margin:4px 0">✓ Connected</p>':`<button class="pri" data-gcon="${it.id}" style="margin:4px 6px 8px 0">This one is connected</button>`:'';
+const gdGrid=F=>{const v={x:Math.floor(vb.x/k)-1,y:Math.floor(vb.y/k)-1,w:Math.ceil(vb.w/k)+2,h:Math.ceil(vb.h/k)+2};let a='',b='';for(let x=v.x;x<=v.x+v.w;x++){const l=`M${F(x)} ${F(v.y)}V${F(v.y+v.h)}`;x%5?a+=l:b+=l}for(let y=v.y;y<=v.y+v.h;y++){const l=`M${F(v.x)} ${F(y)}H${F(v.x+v.w)}`;y%5?a+=l:b+=l}return`<path d="${a}" stroke="#0B132B" stroke-opacity=".10" stroke-width="1.2" fill="none"/><path d="${b}" stroke="#0B132B" stroke-opacity=".28" stroke-width="1.6" fill="none"/>`};
+// ---- the panel over the page, the strip of steps, the bar at the bottom ----
+const gdB=(a,t,o={})=>`<button data-gd="${a}" ${o.p?'class="pri"':''} ${o.on!=null?`aria-pressed="${!!o.on}"`:''}>${t}</button>`;
+function gdChips(cs,done){return`<div class="bar gdc">${cs.map(c=>{const n=c.items.length,j=c.items.filter(done).length;return`<button data-gc="${c.id}" aria-pressed="${S.gd.cur===c.id}" ${j===n?'class="fin"':''}><b style="color:${c.col}">${c.id}</b> ${j===n?'✓':`${j} of ${n}`}</button>`}).join('')}</div>`}
+const gdOther=f=>S.fl?`<p>This floor is done. ${eachFloor(()=>gdCirc().every(f)).every(Boolean)?'The other floor too.':`Now choose <b>${isUp()?FLN[0]:FLN[1]}</b> below.`}</p>`:'';
+// what stands above the plan [0] and under it [1]. Above: what to do now. Under: what is still missing, and the rest
+function gdPanel(){const G=S.gd,k0=gdK(),db=S.items.find(i=>i.t==='db'),e=G.ex;
+  if(k0==='client'){const j=JOBS[S.job];return[`<p>Who is the client, and where is the house? The name stands on all drawings, the quote and the handover papers.</p><div class="gdf"><label>Client name<input id="gdCn" value="${esc(j.client)}"></label><label>Place<input id="gdCp" value="${esc(j.site||'')}"></label></div>`,'']}
+  if(k0==='house'){
+    if(G.pick==='ex')return[`<p>Choose the example that is nearest. You can move walls and change rooms after it.</p><div class="gdx">${Object.keys(PRESETS).filter(n=>PRESETS[n].length).map(n=>`<button data-gx="${esc(n)}">${gdMini(PRESETS[n])}<b>${n}</b></button>`).join('')}</div><div class="bar">${gdB('back0','Back')}</div>`,''];
+    if(!S.house.length&&!G.pick)return[`<p>Where does the plan of the house come from?</p><div class="gdy"><button data-gd="photo"><b>The client has a plan</b><span>Take a photo of it, or choose a picture or PDF. Then you draw over it.</span></button><button data-gd="self"><b>I draw it myself</b><span>Measure the rooms and draw them on a grid. Each square is 1 metre.</span></button><button data-gd="ex"><b>Start from an example</b><span>A ready house with 2 rooms, 2, 3 or 4 bedrooms. Good for practising.</span></button></div>`,''];
+    if(!gdEd())return[`<p>This job has the example house in it. Is this the house of ${esc(JOBS[S.job].client)}?</p><div class="bar">${gdB('keep','Yes, use this house',{p:1})}${gdB('fresh','No, start with an empty plan')}</div>`,''];
+    const o=gdOpen('house'),r=S.house[S.selR]||S.house[S.house.length-1];return[`<p>${S.etool==='door'?'Tap on a wall where a door is.':S.etool==='scale'?S.scl.length===2?'Now type its real length and tap Set scale. 3600 on a plan is 3.6 m.':S.scl.length?'Now tap the other end of that wall.':'How big is it? Tap one end of a wall whose length is written on the plan.':S.etool==='movebg'?'Drag the photo until it lies under the rooms.':BG&&S.bgShow?'Drag a finger over each room on the photo, from corner to corner.':'Drag a finger from corner to corner to draw a room. One square is 1 metre.'}</p>`,
+      `<details ${G.sz||!S.house.length?'open':''} id="gdSz"><summary>Add a room by its size</summary><div class="gdf"><label>Room<select id="gdN">${['Lounge','Kitchen','Master bedroom','Bedroom','Bathroom','En-suite','Toilet','Dining','Corridor','Store','Veranda','Garage'].map(n=>`<option ${G.n===n?'selected':''}>${n}</option>`).join('')}</select></label>${r?`<label>Where<select id="gdS">${[['E','Right of'],['S','Below'],['W','Left of'],['N','Above']].map(([v,t])=>`<option value="${v}" ${G.sd===v?'selected':''}>${t} ${esc(r.n)}</option>`).join('')}</select></label>`:''}<label>Wide, left to right (m)<input id="gdW" type="number" step="0.1" min="1" max="30" value="${G.w||4}"></label><label>Deep, top to bottom (m)<input id="gdH" type="number" step="0.1" min="1" max="30" value="${G.h||3.5}"></label><button data-gd="addr" class="pri">Add the room</button></div></details>
+      ${S.house.length?gdList(o.m,`${S.house.length} rooms, ${S.house.reduce((s,r)=>s+r.w*r.h,0).toFixed(0)} m². Every room has a door.`):''}<div class="bar">${S.house.length?gdB('doors','Put the doors in for me'):''}${gdB('photo',BG?'Another photo or PDF':'Use a photo or PDF')}${S.fl?gdB('noup','Remove the upstairs'):S.house.length?gdB('ups','This house has an upstairs'):''}${S.house.length?gdB('fresh','Start the plan again'):gdB('back0','Back')}</div>`]}
+  if(k0==='points'){const c=GC[G.cat]||GC[0],cnt=q=>S.items.filter(i=>q.ty.includes(i.t)).length,o=gdOpen('points');return[`<div class="bar gdc">${GC.map((q,i)=>`<button data-gt="${i}" aria-pressed="${i===G.cat}">${i+1}. ${q.n}${cnt(q)?` <b>${cnt(q)}</b>`:''}</button>`).join('')}</div>${c.x?`<p>${c.h}</p><div class="gdk">${GX.map(([k1,n,ty])=>`<label><input type="checkbox" data-gw="${k1}" ${ty.some(t=>hasT(t))?'checked':''}> ${n}</label>`).join('')}</div>`:`<p>${c.h} <b>Tap a part, then its place on the plan.</b></p>`}`,
+      `<p class="note">Drag a point to move it. Tap it to see it from near or to change its kind.</p><div class="bar">${c.x?'':gdB('sug',`Put in the ${c.n[0].toLowerCase()+c.n.slice(1)} for me`)}${G.cat<GC.length-1?gdB('nextcat','Next: '+GC[G.cat+1].n,{p:1}):''}${gdB('sugall','Put in everything for me')}</div>${gdList(o.m,'Every room has a light, a switch and its sockets.','Still missing')}`]}
+  if(k0==='show')return[`<p>Before a wall is opened, the client sees the house, the packages and the price, and agrees. Make the pictures, or send the client pack.</p><div class="bar">${gdB('go:mat','Materials and prices')}${gdB('go:quote','Quote')}${gdB('furn','Place the furniture')}${gdB('go:draw','Drawings')}${gdB('go:v3d','Walk through in 3D')}</div>`,''];
+  if(k0==='pipes'){const cs=gdCirc(),c=cs.find(c=>c.id===G.cur),all=cs.length&&cs.every(gdDone),tot=db?cs.filter(gdDone).reduce((s,c)=>s+runs(c,db).pipe,0):0;return[`${gdChips(cs,i=>G.ord.includes(i.id))}<p>${c?`<b>${c.id}, ${esc(c.desc)}.</b> ${c.items.some(i=>G.ord.includes(i.id))?'Tap the next point. The pipe goes there from the last one.':'The pipe starts at the board. Tap the points one after the other, the nearest first.'}`:all?`${S.fl?'The pipes of this floor are laid':'All pipes are laid'}: ${Math.round(tot)} m. The cables come next.`:'Choose a circuit.'}</p>${all?gdOther(gdDone):''}${all?'':`<div class="bar">${c?gdB('lay1',`Lay ${c.id} for me`):''}${gdB('layall','Lay all of them for me')}</div>`}`,
+      `<div class="bar">${G.ord.length?gdB('unlay','Take the last one back'):''}${G.ord.length?gdB('unall','Take all pipes out'):''}${gdB('go:v3d','See it in 3D')}</div><p class="note">Pipes run in the roof space and go straight down the wall to each point, never slanting. The pipe down to a switch comes with the light of its room.</p>`]}
+  if(k0==='cables'){const cs=gdCirc(),c=cs.find(c=>c.id===G.cur),all=cs.length&&cs.every(gdPull);return[`${gdChips(cs,i=>G.cab[i.id])}<p>${c?`<b>${c.id}: ${c.cab}</b>, live, neutral and earth, about ${Math.round(db?runs(c,db).wire:0)} m of each. Pull it from the board to the last point.`:all?'All cables are in their pipes. Leave 20 cm of cable at each point and 1 m at the board, and write the number of the circuit on each end.':'Choose a circuit.'}</p>${all?gdOther(gdPull):`<div class="bar">${c?gdB('pull1',`Pull ${c.id}`,{p:1}):''}${gdB('pullall','Pull all of them')}</div>`}`,`<div class="bar">${gdB('go:v3d','See it in 3D')}${gdB('go:calc','Why this size?')}${gdB('go:mat','How many metres to buy')}</div><p class="note">${S.cc==='old'?'Red is live, black is neutral, green and yellow is earth.':'Brown is live, blue is neutral, green and yellow is earth.'} The dotted wire comes back from the switch to the light.</p>`]}
+  if(k0==='connect')return[`<p>Tap a point on the plan to see which wire goes to which screw. Then mark it as connected. The board comes last.</p>`,`<div class="gdl">${GK().map(e=>{const d=e.L.filter(i=>G.con[i.id]).length;return`<div><span><b>${T[e.t].n}</b> ${d===e.L.length?'<span class="ok">✓ connected</span>':`${d} of ${e.L.length}`}</span><span class="bar" style="margin:0"><button data-gh="${e.t}">Show me</button>${d===e.L.length?'':`<button data-gj="${e.t}">${e.L.length>1?`All ${e.L.length} connected`:'Connected'}</button>`}</span></div>`}).join('')}</div>`];
+  if(k0==='tests')return[`<p>The main switch stays off. Measure each circuit and write the numbers down here. A red box means: find the fault before the power comes on.</p>`,''];
+  if(k0==='zesco'){const fd=feed(demand(circuits())),st=[['er','Earth rod to the board','16 mm² green and yellow. Drive the rod where the soil is damp.'],['mt','Meter to the board',`${fd.sz} mm² armoured cable, 0.5 m deep.`],['on','ZESCO joins the pole and the meter. Switch on','ZESCO does this part. Then the main switch, the RCD, and the breakers one by one.']],n=st.findIndex(q=>!e[q[0]]);return[e.on?`<p><b>The power is on.</b> Tap the switches, sockets and breakers and look if everything works. Finally press the test button of the RCD: it must trip.</p>`:`<div class="gdl">${st.map(([a,t,h],i)=>`<div><span><b>${i+1}. ${t}</b><br><span class="note">${h}</span></span>${e[a]?'<span class="ok">✓ done</span>':i===n?gdB('ex:'+a,a==='on'?'Switch on':'Join it',{p:1}):''}</div>`).join('')}</div>`,'']}
+  if(k0==='extras'){const L=gdExt();return[(L.length?`<div class="gdl">${L.map(([a,t,,sc])=>`<div><span><b>${t}</b></span><span class="bar" style="margin:0">${sc?gdB('sc:'+sc,'Show me'):''}${e[a]?'<span class="ok" style="align-self:center">✓ joined</span>':gdB('ex:'+a,'Join it',{p:1})}</span></div>`).join('')}</div>`:'<p>This house has no solar, borehole or aircon. Add them in the step Points if the client wants them, or go on.</p>')+(L.length&&L.every(q=>e[q[0]])?`<p>Everything is joined.${e.solar?' Cut the ZESCO power and see what stays on.':''}</p>`:'')+(L.length&&L.every(q=>e[q[0]])?`<div class="bar">${gdB('try',S.sim?'Stop trying':'Try it out')}${gdB('go:v3d','See it in 3D')}</div>`:''),'']}
+  if(k0==='hand')return[G.fin?`<p><b>This job is finished.</b> Handed over on ${new Date(G.fin).toLocaleDateString('en-GB')}.</p>${gdPapers()}<div class="bar">${gdB('unfin','Open it again')}${gdB('jobs','To my jobs')}</div>`:`<p>Walk through the house with the client. Show the main switch, the RCD button and what stays on in a power cut. Then give these papers:</p>${gdPapers()}<div class="bar">${gdB('go:quote','Quote and last payment')}${gdB('fin','The job is finished',{p:1})}</div>`,''];
+  return['','']}
+const gdPapers=()=>`<div class="gdl">${[['p:dw','Drawings and board charts'],['p:ts','Record of tests'],['p:hb','House book'],['p:cp','Client pack']].map(([a,t])=>`<div><span><b>${t}</b>${S.gd.pa&&S.gd.pa[a]?' <span class="ok">✓</span>':''}</span>${gdB(a,'PDF')}</div>`).join('')}</div>`;
+const gdList=(m,ok,t='Still to do')=>m.length?`<div class="gdm"><b>${t}</b><ul>${m.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:`<p class="ok" style="margin:6px 0 0">${ok}</p>`;
+function gdMini(h){const x=Math.max(...h.map(r=>r.x+r.w)),y=Math.max(...h.map(r=>r.y+r.h));return`<svg viewBox="-.3 -.3 ${x+.6} ${y+.6}" aria-hidden="true">${h.map(r=>`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff" stroke="#0B132B" stroke-width=".18"/>`).join('')}</svg>`}
+function gdDraw(){const on=gdOn(),k0=gdK(),b=document.body;b.classList.toggle('gd',on);b.classList.toggle('gdaway',on&&gdAway);GS.forEach(s=>b.classList.toggle('gd-'+s.k,on&&!gdAway&&s.k===k0));b.classList.toggle('gdbg',!!BG);b.classList.toggle('gded',S.edit);b.classList.toggle('gdai',!!(window.claude&&window.claude.use));b.classList.toggle('gdlive',S.sim);b.classList.toggle('gdq',on&&!gdAway&&k0==='house'&&!S.edit&&(!S.house.length||S.gd.pick==='ex'));$('#gdStrip').hidden=!(S.gd&&S.job&&JOBS[S.job]);$('#gdBar').hidden=!on;$('#gdTop').hidden=$('#gdLow').hidden=!on||gdAway;if($('#gdStrip').hidden)return;
+  const G=S.gd,n=G.st;$('#gdStrip').innerHTML=(on?`<div class="s">${GS.map((s,i)=>`<button data-gs="${i}" ${i===n?'aria-current="step"':''} class="${i<n||G.fin?'d':''}"><i>${i<n||G.fin?'✓':i+1}</i>${s.n}</button>`).join('')}</div>`:'')+`<button data-gd="all" class="a">${on?'All tools':'Back to the steps'}</button>`;
+  if(!on)return;{const c=$('#gdStrip [aria-current]');if(c){const q=c.parentNode;q.scrollLeft=c.offsetLeft-q.offsetLeft-q.clientWidth/2+c.clientWidth/2}}
+  const nx=GS[n+1];$('#gdBar').innerHTML=gdAway?`<button data-gd="ret" class="pri">Back to step ${n+1}: ${GS[n].n}</button>`:`${n?`<button data-gd="prev" aria-label="Step before">‹</button>`:''}<span><b>${GS[n].n}</b><small>Step ${n+1} of ${GS.length}</small></span>${nx?`<button data-gd="next" class="pri">Next: ${nx.n}</button>`:gdB('jobs','My jobs')}`;
+  if(gdAway)return;const pn=gdPanel(),put=(id,h)=>{const q=$(id),a=document.activeElement;if(a&&q.contains(a)&&/INPUT|SELECT/.test(a.tagName)&&a.type!=='checkbox')return;q.hidden=!h;q.innerHTML=h};put('#gdTop',(gdMsg?`<div class="gdm gdw"><b>Before you go on</b><ul>${gdMsg.m.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><div class="bar">${gdMsg.fix?gdB('fix',gdMsg.fix[0],{p:1}):''}${gdMsg.hard?'':gdB('any','Go on anyway')}</div></div>`:'')+pn[0]);put('#gdLow',pn[1]);
+  {const c=$('#gdTop .gdc [aria-pressed=true]');if(c){const q=c.parentNode;q.scrollLeft=c.offsetLeft-q.offsetLeft-q.clientWidth/2+c.clientWidth/2}}}
+const gdEt=t=>{S.etool=t;$$('#etools [data-et]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.et===t))};
+// how much of the plan a step shows: a large sheet for drawing, the house alone for the work inside
+function gdFit(P0){const k0=gdK(),b=S.house.length?bbox():{x:0,y:0,w:0,h:0};if(k0==='house')return S.edit?{x:b.x-1.5,y:b.y-1.5,w:Math.max(13,b.w+3.5),h:Math.max(11,b.h+3.5)}:{x:b.x-.6,y:b.y-.6,w:b.w+1.2,h:b.h+1.2};
+  const L=k0==='points'&&[1,2,3,4].includes(S.gd.cat)?S.items.filter(i=>GC[S.gd.cat].ty.includes(i.t)):['pipes','cables','connect'].includes(k0)?S.items.filter(i=>isSw(i.t)||i.t==='db'||gdHC({c:T[i.t].c||'-'})):null;if(!L)return P0;
+  const x0=Math.min(b.x-.7,...L.map(i=>i.x-.6)),y0=Math.min(b.y-.7,...L.map(i=>i.y-.6)),x1=Math.max(b.x+b.w+.7,...L.map(i=>i.x+.6)),y1=Math.max(b.y+b.h+.7,...L.map(i=>i.y+.6));return{x:x0,y:y0,w:x1-x0,h:y1-y0}}
+// opens a step: its part of the page, and the tools that it needs
+function gdGo(n,quiet){const G=S.gd;if(!G)return;if(GS[G.st].k==='points'&&n>G.st)eachFloor(gdSizes);G.st=Math.max(0,Math.min(GS.length-1,n));gdAway=false;gdMsg=null;S.tool=null;S.sel=null;S.sim=false;S.test=false;S0PM='el';stopClock();S.walk=null;const k0=GS[G.st].k;S.edit=k0==='house'&&gdEd();if(k0==='house'){S.selR=-1;if(!BG)gdEt('room')}if(['pipes','cables'].includes(k0)){const f=k0==='pipes'?gdDone:gdPull,c=gdCirc().find(c=>!f(c));G.cur=c?c.id:null}if(k0==='zesco'&&G.ex.on)S.sim=true;setP('#bSim',S.sim);setP('#bEdit',S.edit);setP('#bTest',false);gdSkip=true;$(`nav button[data-tab=${GS[G.st].tab}]`).click();gdSkip=false;resetSim();if(!quiet||GS[G.st].tab==='plan')fit();drawPal();draw();if(!quiet)scrollTo(0,0);save()}
+let gdSkip=false,gdNear=0;
+// called when a tab is opened in another way: from a button, the list of tools or the back button of the phone
+function gdTab(t){if(!gdOn()){gdAway=false;gdDraw();return}if(!gdSkip){const n=S.gd.st;gdAway=GS[n].tab!==t;if(gdAway&&t!=='jobs'){let i=n-1;while(i>=0&&GS[i].tab!==t)i--;if(i>=0){setTimeout(()=>gdGo(i,1),0);return}}}gdDraw()}
+function gdNext(){const o=gdOpen();if(o.m.length&&!gdMsg){gdMsg=o;gdDraw();scrollTo(0,0);return}if(o.hard){gdMsg=o;gdDraw();scrollTo(0,0);return}gdGo(S.gd.st+1)}
+function gdExtra(k0,on){const x=GX.find(q=>q[0]===k0);if(on){if(!gdSuggest(x[2]))toast('Draw the rooms first')}else{push();S.items=S.items.filter(i=>!x[2].includes(i.t));delete S.gd.ex[k0];resetSim()}draw()}
+const gdPDF={'p:dw':['Drawings',()=>dwAll()],'p:ts':['Test results',()=>tsSheets()],'p:hb':['House book',()=>hbSheets()],'p:cp':['Client pack',async()=>{if(!CVP.day||CVB!==cvKey())await cvMake();return cvPack()}]};
+async function gdAct(a){const G=S.gd,cur=()=>gdCirc().find(c=>c.id===G.cur);
+  if(a==='all'){G.all=G.all?0:1;gdAway=false;S.edit=false;S.tool=null;if(G.all){drawPal();draw()}else gdGo(G.st);save();return}
+  if(a==='next')return gdNext();if(a==='any'){gdGo(G.st+1);return}if(a==='prev')return gdGo(G.st-1);if(a==='ret')return gdGo(G.st);if(a==='jobs'){gdSkip=true;$('nav button[data-tab=jobs]').click();gdSkip=false;gdAway=true;gdDraw();drawJobs();scrollTo(0,0);return}
+  if(a==='fix'){const f=gdMsg&&gdMsg.fix;gdMsg=null;if(f)f[1]();const o=gdOpen();if(!o.m.length)toast('Done. You can go on');gdDraw();return}
+  if(a==='photo'){G.pick='draw';G.okh=1;S.edit=true;gdEt('room');fit();draw();$('#phFile').click();return}if(a==='self'){G.pick='draw';G.okh=1;S.edit=true;S.bgShow=false;gdEt('room');fit();draw();return}if(a==='ex'){G.pick='ex';S.edit=false;draw();return}if(a==='back0'){G.pick=null;S.edit=gdEd();draw();return}
+  if(a==='keep'){G.okh=1;S.edit=true;draw();return}if(a==='fresh'){if(S.house.length&&!gdAct.sure&&!gdSame()){gdAct.sure=1;toast('Tap again: all rooms and points of this job will be removed');setTimeout(()=>{gdAct.sure=0},4000);return}gdAct.sure=0;push();S.fl=null;S.house=[];S.items=[];S.furni=[];S.cabOv={};S.selR=-1;Object.assign(G,gdNew(1),{pick:null,okh:0});S.edit=false;resetSim();fit();draw();return}
+  if(a==='addr'){const n=$('#gdN').value,w=Math.round(+$('#gdW').value*20)/20,h=Math.round(+$('#gdH').value*20)/20,s=$('#gdS')?$('#gdS').value:'E';if(!(w>=1&&h>=1&&w<=30&&h<=30))return toast('Type the size in metres, for example 4 and 3.5');Object.assign(G,{sz:1,w,h,sd:s,n,okh:1});S.edit=true;document.activeElement&&document.activeElement.blur();gdAddRoom(n,w,h,s);return}
+  if(a==='doors')return gdDoors();if(a==='ups'){S.fl={cur:0,st:[null,{house:upHouse(),items:[],furni:[]}]};floorTo(1);S.edit=true;S.selR=-1;hist.length=0;fit();draw();scrollTo(0,0);toast('Upstairs added with a first idea for the rooms. Change them as you like');return}if(a==='noup'){$('#bUp').onclick();if($('#bUp').dataset.ok)toast('Tap again to remove the upstairs');else{fit();draw()}return}
+  if(a==='sug'){const n=gdSuggest(GC[G.cat].ty);draw();toast(n?`${n} placed. Drag them where the client wants them`:'Nothing is missing here');return}if(a==='nextcat'){G.cat++;S.tool=null;fit();drawPal();draw();return}
+  if(a==='sugall'){const w=GX.filter(x=>!x[2].some(t=>hasT(t))).flatMap(x=>x[2]);const n=eachFloor(()=>gdSuggest(GC.flatMap(c=>c.ty).filter(t=>!w.includes(t)))).reduce((s,v)=>s+v,0);draw();toast(n?`${n} points placed. Go through the rooms and move what does not fit`:'Nothing is missing');return}
+  if(a==='unall'){G.ord=[];G.cab={};G.cur=(gdCirc()[0]||{}).id;draw();return}
+  if(a==='lay1'){const c=cur();if(c){gdLay([c]);const n=gdCirc().find(q=>!gdDone(q));G.cur=n?n.id:null;draw()}return}if(a==='layall'){gdLayAll();G.cur=null;draw();return}if(a==='unlay'){const id=G.ord.pop();delete G.cab[id];const c=gdCirc().find(c=>c.items.some(i=>i.id===id));if(c)G.cur=c.id;draw();return}
+  if(a==='pull1'){const c=cur();if(c){if(!gdDone(c))gdLay([c]);gdPullOne(c)}return}if(a==='pullall'){gdLayAll();allCirc().filter(gdHC).forEach(c=>c.items.forEach(i=>G.cab[i.id]=1));G.cur=null;draw();return}
+  if(a==='furn'){S0PM='fu';gdSkip=true;$('nav button[data-tab=plan]').click();gdSkip=false;gdAway=true;S.edit=false;drawPal();fit();draw();scrollTo(0,0);if(!S.furni.length)$('#fAuto').click();return}
+  if(a==='try'){S.sim=!S.sim;setP('#bSim',S.sim);S.grid=true;if(!S.sim)stopClock();draw();return}
+  if(a==='fin'){const o=GS.slice(1,-1).map(s=>gdOpen(s.k)).some(o=>o.hard);if(o)return toast('A step before this one is still empty');G.fin=Date.now();draw();toast('Well done. The job is finished');return}if(a==='unfin'){delete G.fin;draw();return}
+  if(a.startsWith('ex:')){const q=a.slice(3);G.ex[q]=1;if(q==='on'){resetSim();S.grid=true;S.sim=true;setP('#bSim',true);toast('Power on')}if(q==='water'||q==='solar'||q==='gen')S.wires=true;draw();return}
+  if(a.startsWith('sc:')){openConn(a.slice(3));return}if(a==='go:v3d'&&['pipes','cables','connect'].includes(gdK())){S.roof=false;S.low=true;S.w3=true;S.furn=false;setP('#bRoof',false);setP('#bLow',true);setP('#bW3',true);setP('#bFurn',false);gdNear=1}else if(a==='go:v3d'){S.low=false;S.furn=true;setP('#bLow',false);setP('#bFurn',true)}if(a.startsWith('go:')){$(`nav button[data-tab=${a.slice(3)}]`).click();if(gdNear&&R3){gdNear=0;const b=bbox();R3.r=Math.max(b.w,b.h)*(portrait()?1.75:1.25)+3;R3.ph=.7;R3.place()}scrollTo(0,0);return}
+  if(gdPDF[a]){try{await giveFile(shPDF(await gdPDF[a][1]()),fileName(gdPDF[a][0])+'.pdf',1);G.pa={...G.pa,[a]:1};save();gdDraw()}catch(e){toast('That did not work on this phone. Try it in the tab of its own')}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gd],[data-gs],[data-gc],[data-gt],[data-gx],[data-gh],[data-gj],[data-gcon]');if(!b)return;const d=b.dataset;if(d.gd!=null){gdAct(d.gd);return}
+  if(d.gs!=null){gdGo(+d.gs);return}if(d.gc){S.gd.cur=d.gc;draw();return}if(d.gt!=null){S.gd.cat=+d.gt;S.tool=null;fit();drawPal();draw();return}
+  if(d.gx){push();S.house=clone(PRESETS[d.gx]);S.items=[];S.furni=[];S.fl=null;S.selR=-1;S.gd.pick='draw';S.gd.okh=1;S.edit=true;fit();draw();toast('Now change the rooms until they are like the real house');return}
+  if(d.gh){const q=S.items.find(i=>i.t===d.gh&&!S.gd.con[i.id])||allItems().find(i=>i.t===d.gh);if(q)openDetail(q);return}if(d.gj){GK().filter(e=>e.t===d.gj).forEach(e=>e.L.forEach(i=>S.gd.con[i.id]=1));draw();return}
+  if(d.gcon){S.gd.con[d.gcon]=1;closePop();draw();return}});
+document.addEventListener('change',e=>{if((e.target.id==='gdCn'||e.target.id==='gdCp')&&JOBS[S.job]){const j=JOBS[S.job];j.client=$('#gdCn').value.trim()||j.client;j.site=$('#gdCp').value.trim();S.q.client=j.client;S.q.site=j.site;save();putJobs();drawJobs();return}const w=e.target.dataset&&e.target.dataset.gw;if(w)gdExtra(w,e.target.checked)});
+$('#gdLow').addEventListener('click',e=>{const q=e.target.closest('summary');if(q&&q.parentNode.id==='gdSz'&&S.gd)S.gd.sz=q.parentNode.open?0:1});
+// ---- jobs ----
+function gdStart(c,site){push();const k0='j'+Date.now().toString(36);S.site={rows:{}};Object.assign(S,xNew());S.fl=null;S.house=[];S.items=[];S.cabOv={};S.phOv={};S.supply='1ph';S.cs=Object.assign({},CS0,{amb:S.cs.amb});S.sol=clone(SOL0);S.q.client=c;S.q.site=site;S.gd=gdNew(1);BG=null;S.bgShow=false;IMG=null;JOBS[k0]={client:c,site,date:Date.now(),data:snapD()};S.job=k0;hist.length=0;putJobs();try{localStorage.setItem('nazon-cur-job',k0)}catch(e){}gdBG();gdGo(1);toast(`Job for ${c} started`)}
+// the photo of the plan belongs to its job
+const gdBK=()=>S.job?'nazon-bg-'+S.job:'nazon-wiring-bg';function gdBG(){BG=null;try{BG=JSON.parse(localStorage.getItem(gdBK()))||null}catch(e){}S.bgShow=!!BG;IMG=null}
+function gdOpenJob(){if(!S.gd)S.gd=gdNew(1);gdBG();const n=S.gd.st;if(S.gd.all){gdDraw();$('nav button[data-tab=plan]').click()}else gdGo(n)}
+const gdProg=d=>{const g=d&&d.gd;return g?g.fin?`Finished on ${new Date(g.fin).toLocaleDateString('en-GB')}`:`Step ${g.st+1} of ${GS.length}: ${GS[g.st].n}`:'Not started yet'};
+const gdPct=d=>{const g=d&&d.gd;return g?g.fin?100:Math.round(g.st/GS.length*100):0};
+// the first page: the step of the open job, or the list of jobs. A link to a part of the page goes first
+function gdBoot(){gdBG();if(S.gd&&S.job&&JOBS[S.job]){const h=location.hash.slice(1),st=GS[S.gd.st];if(!h||h===st.tab||S.gd.all)S.gd.all?gdDraw():gdGo(S.gd.st,1);else{gdAway=true;gdDraw()}}else{if(!location.hash)$('nav button[data-tab=jobs]').click();gdDraw()}}
+// ---- a plan as PDF ----
+async function gdPdf(file){if(!window.pdfjsLib)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(new Error('net'));document.head.append(s)});const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const d=await L.getDocument({data:await file.arrayBuffer()}).promise,p=await d.getPage(1),v0=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(4,1900/Math.max(v0.width,v0.height))}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return{blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.9)),n:d.numPages}}
+/*/WSPATH*/
 /*WSCON*/
 // ---------- connections: moving wiring diagrams ----------
 // Every wire has a current in amperes that comes from a small calculation of the running system. The dots move with it:
@@ -3370,7 +3602,7 @@ const start=d=>{try{const cj=localStorage.getItem('nazon-cur-job');if(cj&&JOBS[c
   if(d&&d.items)load(d);
   else{let v=null;try{v=JSON.parse(localStorage.getItem('nazon-wiring-v2'))}catch(e){}
     if(v&&v.items){load(v);if(!S.items.some(i=>['tank','bore','photo'].includes(i.t)))extras();if((v.ver||0)<3)protect();if((v.ver||0)<4)fixBoard();if((v.ver||0)<5&&!hasT('nvr'))security()}else autoDesign()}
-  drawPal();fit();draw();
+  drawPal();fit();draw();gdBoot();
 };
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

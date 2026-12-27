@@ -10,7 +10,8 @@ s = open(p, encoding='utf8').read()
 for name, a, b in (('ws-connections.css', '/*WSCSS*/', '/*/WSCSS*/'), ('ws-connections.js', '/*WSCON*/', '/*/WSCON*/'),
                    ('ws-parts.js', '/*WSPARTS*/', '/*/WSPARTS*/'), ('ws-floors.js', '/*WSFLOOR*/', '/*/WSFLOOR*/'),
                    ('ws-furniture.js', '/*WSFURN*/', '/*/WSFURN*/'), ('ws-sheets.js', '/*WSSHEETS*/', '/*/WSSHEETS*/'),
-                   ('ws-drawings.js', '/*WSDRAW*/', '/*/WSDRAW*/'), ('ws-records.js', '/*WSREC*/', '/*/WSREC*/'), ('ws-client.js', '/*WSCLI*/', '/*/WSCLI*/')):
+                   ('ws-drawings.js', '/*WSDRAW*/', '/*/WSDRAW*/'), ('ws-records.js', '/*WSREC*/', '/*/WSREC*/'), ('ws-client.js', '/*WSCLI*/', '/*/WSCLI*/'),
+                   ('ws-path.js', '/*WSPATH*/', '/*/WSPATH*/'), ('ws-path.css', '/*WSPATHC*/', '/*/WSPATHC*/')):
     code = rd(name)
     assert '</script' not in code.lower() and '</style' not in code.lower(), name
     assert s.count(a) == 1 and s.count(b) == 1, 'marker ' + a

@@ -51,11 +51,23 @@ Faults, heating, cooling, pumping and the day run faster or slower than in reali
 - The record of tests is not a certificate. A registered person signs that one.
 - `ws-client.js`: the pictures come from the 3D model of the same plan. The days of work are a first guess: 20 points a day for pipes, 25 for cables and for fittings.
 
-## Tests: run all five after every change
+## The path of a job
+
+`ws-path.js` and `ws-path.css` lead a job through 11 steps: client, house plan, points, show the client, pipes, cables, connections, tests, ZESCO, solar and water, handover. The state is kept in `S.gd` and saved with the job.
+
+- The order in which the points of a circuit are joined with pipe is the order of the cable. All lengths, the voltage drop, the materials and the drawings follow it. Points that nobody joined follow by the shortest way, as before.
+- On the way the plan and the 3D view show only what is built so far.
+- "For me" uses Auto-design, but only for the parts of that step, and only where they are missing. Points that were placed by hand stay.
+- The doors are placed so that every room can be reached from the front door.
+- Ticks for cables, connections and power are a checklist for practice and for the job. They do not replace the measurements on the page Tests.
+- The button All tools leaves the path and shows every page. Jobs from before this version open at the house plan and keep their points.
+
+## Tests: run all six after every change
 
     node ws-test-calc.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
+    node ws-test-path.js
     node ws-test-connections.js
     node ws-test-drawings.js
 
@@ -63,6 +75,7 @@ Faults, heating, cooling, pumping and the day run faster or slower than in reali
 - `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,374 circuits) worked out again by a separate Python program. No mismatches on 26 December 2026.
 - `ws-test-drawings.js`: 1,896 checks of 38 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
 
+- `ws-test-path.js`: 437 checks of the path of a job with 67 houses drawn without doors: every room can be reached, every room gets its light, switch and sockets, nothing stands in a doorway or on another point, the pipe follows the order of the hand, cables that are too thin for the way are found, and the job is the same after it is saved and opened.
 - `ws-test-connections.js`: 401,691 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. No mismatches on 26 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
