@@ -93,14 +93,14 @@ function checkMore(i,{E,W,o,wet,inR,wallD,its}){const n=T[i.t].n;switch(i.t){
   case'sub':if(o&&false)W(i,'');break}}
 // automatic design: the parts that a finished house has
 function autoMore(add){const its=S.items,free=q=>!its.some(i=>Math.hypot(i.x-q.x,i.y-q.y)<.45);
-  const corr=S.house.find(r=>has(r,'corridor','passage','hall'));if(corr){const hz=corr.w>=corr.h,q=[.38,.62,.25,.75].map(f=>hz?{x:corr.x+corr.w*f,y:corr.y+corr.h/2}:{x:corr.x+corr.w/2,y:corr.y+corr.h*f}).find(p=>free(p));if(q)add('smoke',q.x,q.y)}
+  const corr=S.house.find(r=>has(r,'corridor','passage','hall'));if(corr){const c=corr.b?corr:rMain(corr),hz=c.w>=c.h,q=[.38,.62,.25,.75].map(f=>hz?{x:c.x+c.w*f,y:c.y+c.h/2}:{x:c.x+c.w/2,y:c.y+c.h*f}).find(p=>free(p));if(q)add('smoke',q.x,q.y)}
   S.house.filter(r=>has(r,'bath','suite','shower','toilet','wc','kitchen')).forEach(r=>{const c=[['N',r.x+r.w*.3,r.y+.2,0,-.5],['S',r.x+r.w*.3,r.y+r.h-.2,0,.5],['W',r.x+.2,r.y+r.h*.3,-.5,0],['E',r.x+r.w-.2,r.y+r.h*.3,.5,0]].find(q=>roomAt(q[1]+q[3],q[2]+q[4])==='Outside');if(c&&free({x:c[1],y:c[2]}))add('xfan',c[1],c[2])});
   const f=extDoors().sort((a,b)=>b.oz-a.oz)[0];if(f){const g=f.g,hz=g.o==='h',W=hz?(f.oz>g.at?g.at-.15:g.at+.15):(f.ox>g.at?g.at-.15:g.at+.15);for(const d of[.6,.9,1.2,1.5,1.8,2.1]){const p=[g.b+d,g.a-d].map(v=>hz?{x:v,y:W}:{x:W,y:v}).find(p=>roomObj(p.x,p.y)&&free(p)&&!inOpening(p));if(p){add('bell',p.x,p.y);break}}}
   fitSizes()}
 // lamps strong enough for each room, and aircons of the right size
 function fitSizes(){const its=S.items;
   // the lamp that gives each room enough light
-  S.house.forEach(r=>{const L=its.filter(i=>i.t==='light'&&roomObj(i.x,i.y)===r),q=LUXT(r)*r.w*r.h*.9/L.length;L.forEach(i=>{if(q>806)i.k=has(r,'dining')&&q<=1050?'pend':q<=2160?'panel':'chand'})});
+  S.house.forEach(r=>{const L=its.filter(i=>i.t==='light'&&roomObj(i.x,i.y)===r),q=LUXT(r)*rA(r)*.9/L.length;L.forEach(i=>{if(q>806)i.k=has(r,'dining')&&q<=1050?'pend':q<=2160?'panel':'chand'})});
   its.filter(i=>i.t==='ac').forEach(i=>{const r=acRuns().find(q=>q.ac===i);if(r)i.btu=r.btu})}
 // panels: enough for the loads, and enough in one string to wake up the inverter
 function minString(c){const pv=nzS(S.sol.pv),iv=nzS(c||S.sol.inv||'NZ-INV-5K'),m=/(\d+)\D+(\d+)/.exec(iv.MPPT)||[0,120,450];return Math.ceil(+m[1]/(pv.Vmp*(1+pv.cP/100*(CXHOT-25))))}
@@ -123,7 +123,7 @@ function richMore(it,on,H){const g=R3.g,low=S.low,box=(w,o,W,Hh,D,m,y)=>{const b
   }return false}
 function outWall(it){const b=bbox(),px=Math.min(Math.max(it.x,b.x),b.x+b.w),pz=Math.min(Math.max(it.y,b.y),b.y+b.h),nx=Math.sign(+(it.x-px).toFixed(3)),nz=Math.sign(+(it.y-pz).toFixed(3));return{x:px+nx*.12,z:pz+nz*.12,nx,nz,ry:nz?0:Math.PI/2}}
 // what this and the other separate files keep with a job: furniture, colours of the house, test results, title block of the drawings, client view
-const XST={fl:()=>null,furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({}),gd:()=>null,wk:()=>null},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
+const XST={wl:()=>[],fl:()=>null,furni:()=>[],fin:()=>({}),tst:()=>({}),dw:()=>({}),cv:()=>({}),gd:()=>null,wk:()=>null},xNew=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,XST[q]()])),xOut=()=>Object.fromEntries(Object.keys(XST).map(q=>[q,S[q]])),xIn=d=>Object.keys(XST).forEach(q=>S[q]=clone(d[q]||XST[q]()));
 // the price list of the person: a price typed once on the Materials tab is used for every other house on this phone, until another one is typed
 const PBK='nazon-ws-prices',bkKey=n=>n.replace(/^AC\d+ /,'AC ');let BOOK={};try{BOOK=JSON.parse(localStorage.getItem(PBK))||{}}catch(e){}
 const bookPr=n=>+BOOK[bkKey(n)]||0,bookPut=(n,v)=>{if(v>0)BOOK[bkKey(n)]=v;else delete BOOK[bkKey(n)];try{localStorage.setItem(PBK,JSON.stringify(BOOK))}catch(e){}};

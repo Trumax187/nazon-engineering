@@ -55,6 +55,8 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | `nz-lib-*.js`, `nz-font-*.woff2` | The 3D engine (three.js r128), the reader for PDF files (pdf.js 3.11.174) and the two typefaces, so that the Wiring Studio needs nothing from other addresses. Upload them with it |
 | `wiring-studio-offline.html` | The whole Wiring Studio in one file, written by `nz-app-build.py`. It opens from a folder or a flash disk with a double click, without internet |
 | `ws-path.js`, `ws-path.css` | Wiring Studio: the path of a job in 11 steps, from the name of the client to the handover |
+| `ws-shape.js` | Wiring Studio: rooms of any shape, walls that stand alone, and how doors open |
+| `ws-walls.js`, `ws-walls.css` | Wiring Studio: drawing walls as lines from point to point, moving walls and doors, suggested doors |
 | `ws-room.js`, `ws-room.css` | Wiring Studio: changing one room: a tap on it shows Edit, then its own name, what it is used as, its size and its doors |
 | `ws-works*.js` | Wiring Studio: big buildings: the sums, the plan with seven examples, the page Power design, the drawings, the 3D view and the moving motor starters |
 | `ws-parts.js`, `ws-floors.js`, `ws-furniture.js` | Wiring Studio: more electrical parts and their sizes, the price list, the second floor, furniture, garden and colours of the house |

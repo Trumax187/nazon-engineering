@@ -1,0 +1,5 @@
+/* drawing walls and doors */
+:where(#rp #etools) button{display:flex;align-items:center;gap:7px}#etools .sm{display:none}@media(max-width:700px){#etools .sm{display:inline}#etools .lg{display:none}#rp #etools{gap:6px}#rp #etools button{padding:0 11px}}#etools svg{flex:none}
+.wlh{margin:0 0 8px}.wlr{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0;font-size:14px}.wlr>span{color:var(--mute);min-width:84px}.wlr .rmg{margin-left:0}.wlr button{min-height:38px;padding:4px 11px}
+body.gd-house #rSel:empty{display:none!important}
+body #rp#rp #rSel .wlk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}#rp #rSel .gdf{margin-top:0}#rSel .wls{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}

@@ -1,7 +1,7 @@
 // ---------- the view for the client ----------
 // Pictures of the client's own house, taken from the 3D model: front by day and in the evening, open from above, the rooms, the cables. Then packages, a plan of work, and one PDF with everything.
 let CVP={},CVB=0,CVI=0; // the pictures, the plan they belong to, and the one on the full screen
-const cvKey=()=>JSON.stringify([eachFloor(()=>[S.house,S.items,S.furni]),S.fin]);
+const cvKey=()=>JSON.stringify([eachFloor(()=>[S.house,S.items,S.furni,S.wl]),S.fin]);
 function cvRooms(){const o=[],P=[['lounge','living','sitting'],['kitchen'],['master'],['dining'],['bath','suite'],['bed']];P.forEach(w=>{const r=S.house.find(r=>has(r,...w)&&!o.includes(r));if(r)o.push(r)});return o.slice(0,5)}
 function cvShots(){const two=!!S.fl,b=bbox(),R=b.w*.55+b.h*.62+3.6+(two?2.6:0),m=[b.x+b.w/2,b.y+b.h/2],out=(id,n,v,roof,ph,th,k0,y=1,dz=0)=>({id,n,v:{clean:true,...v},roof,cam:[R*k0,ph,th,m[0],y,m[1]+dz]}),L=[out('day','Front of the house',{},1,1.17,1.13,1,two?2.2:1,1),out('night','The same house in the evening',{nt:true},1,1.17,1.13,1,two?2.2:1,1),out('open',two?'Ground floor from above':'All rooms from above',{},0,.6,1.2,1,0),out('openn',two?'Ground floor with the lights on':'All rooms with the lights on',{nt:true},0,.6,1.2,1,0)];
   if(two)L.push({...out('openu','The rooms upstairs',{},0,.62,1.2,1,2.4),fl:1},{...out('opunn','Upstairs with the lights on',{nt:true},0,.62,1.2,1,2.4),fl:1});

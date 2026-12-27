@@ -97,11 +97,26 @@ Not worked out: tripping curves of large breakers, harmonics, lightning protecti
 - **Size.** 3.6, 3,6 and 3600 all mean 3.6 m. The rooms beside it can move along, give or take the space, or stay. "Move along" first tries to shift them without changing their size. When that would tear two rooms apart that share a wall, the whole line of walls moves instead, and the window says which rooms change with it.
 - Points and furniture up to 40 cm from a wall stay at that wall, the others keep their place in proportion. Doors less than 1 m from a corner stay at that corner. Solar panels stay together. Nothing changes before Save, and Undo takes it back.
 
-## Tests: run all eight after every change
+## Walls as lines, rooms of any shape, doors that move
+
+`ws-shape.js` (shapes, doors), `ws-walls.js` and `ws-walls.css` (drawing and moving). In the step House plan there are four tools: Select and move, Draw walls, Box room, Doors.
+
+- **The net.** All walls of a floor are one net of corners and pieces (`wlNet`). `wlAdd` lays a line into it. Where lines close an area, there is a room (`wlFaces`). A line across a room makes two rooms of it: the larger part keeps the name, and points and doors stay where they are. A line that closes nothing stays as a wall alone (`S.wl`, one list for each floor). Areas under 0.3 m² are no rooms.
+- **Shape.** A plain box has only x, y, w and h, as before, so older jobs open without a change. Any other room also has `r.p`, its corners in the order of the clock. `r.isl` marks a room that stands free inside another one. `rA` gives the real floor area, and lights, sockets, aircon, heat and prices use it.
+- **Snapping.** A point goes to a corner, to a wall, in line with another corner, or to whole steps of 5 cm (25 cm in big buildings). The middle of a wall counts too, but not while a photo is traced. "Only straight walls" keeps lines level or upright. Slanting walls can be drawn; they cannot carry a door or a window.
+- **Sizes** are measured from the middle of one wall to the middle of the next. The length of the last wall, the distance to the next wall and the place and width of a door can be typed.
+- **Moving a wall** (`wlShift`) moves the whole straight wall or only one piece. Points and furniture at the wall go with it. It stops where it would pass another wall.
+- **Taking a wall out** (`wlDel`) joins the two rooms. The one with a name of its own keeps it. A room without its outside wall is open and is no room any more.
+- **Doors.** `d.f` = hinges at the other end, `d.out` = opens the other way, `d.k` = two leaves, sliding, or an opening without a door, `d.t` = distance of its wall from the side of the box around the room. A door keeps to its piece of wall between two corners. The suggested doors come from the same rule as "Put the doors in for me" and are only placed when somebody taps them.
+
+What was taken from other programs: chains of lines, snapping and typed lengths from AutoCAD; straight by itself, and "draw first, then type the size", from SolidWorks; doors that slide along the wall, and walls that stay joined when they move, from the floor plan apps.
+
+## Tests: run all nine after every change
 
     node ws-test-calc.js
     node ws-test-works.js
     node ws-test-room.js
+    node ws-test-walls.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -115,6 +130,7 @@ Not worked out: tripping curves of large breakers, harmonics, lightning protecti
 - `ws-test-path.js`: 437 checks of the path of a job with 67 houses drawn without doors: every room can be reached, every room gets its light, switch and sockets, nothing stands in a doorway or on another point, the pipe follows the order of the hand, cables that are too thin for the way are found, and the job is the same after it is saved and opened.
 - `ws-test-works.js`: 9,415 checks of the big buildings: 7 examples, each with 6 kinds of supply, cable and heat. The numbers of the tables fit the resistance of copper, the sums of every board and every cable are worked out a second time, every fault trips something, every area has enough light, every circuit stands in the cable schedule, on a board diagram and on a door chart, all materials are counted, and the job is the same after it is saved and opened.
 - `ws-test-room.js`: 49,728 checks of changed rooms: all example houses and big buildings with 535 random new sizes. No room lies over another, rooms that share a wall still share it, every point stays in its room and at its wall, no door is lost, and a room with a name of its own gets the same light, switches and sockets as before.
+- `ws-test-walls.js`: about 89,000 checks of walls drawn as lines: random lines, slanting ones too, in all example houses and buildings. No room lies over another, no floor area and no door is lost, no point moves or changes its room, a wall that is taken out joins the rooms again, a wall that is moved back gives the same plan, a door stands where the pointer showed it, the drawings can be made, and a saved job comes back the same. `node ws-test-walls.js 5` takes other random lines.
 - `ws-test-connections.js`: 407,252 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
