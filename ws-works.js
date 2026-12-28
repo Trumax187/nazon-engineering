@@ -37,7 +37,7 @@ function wkCalc(f){if(WKC&&!f)return WKC;const K=S.wk,all=eachFloor(n=>S.items.m
   const dist=(b,q)=>Math.abs(b.it.x-q.i.x)+Math.abs(b.it.y-q.i.y)+Math.abs(b.fl-q.fl)*(K.fh+6);
   const bOf=q=>{if(q.i.fb&&byId[q.i.fb]&&byId[q.i.fb].it!==q.i)return byId[q.i.fb];if(q.i.t==='wmo'&&wkKw(q.i)>=45&&M)return M;if(['wcap','wge','wpv','wfp','wat'].includes(q.i.t)&&M)return M;const c=B.filter(b=>b.id!=='MSB'||B.length===1||b.fl===q.fl);return(c.length?c:B).slice().sort((a,b)=>dist(a,q)-dist(b,q))[0]||null};
   // the way of a cable: along the building, up to the tray and down again. In the ground 1.5 m down at each end
-  const len=(b,q)=>{const d=Math.abs(b.it.x-q.i.x)+Math.abs(b.it.y-q.i.y),v=Math.abs(b.fl-q.fl)*K.fh,h=T[q.i.t].h||1;return(d+v+(K.how==='ground'?3:Math.max(0,hT-1.8)+Math.max(0,hT-h)))*1.05+1};
+  const len=(b,q)=>{const e={x:q.i.x,y:q.i.y,id:(byId[q.i.id]?'B':'')+q.i.id},d=b.fl===q.fl?legLen(b.it,e):Math.abs(b.it.x-q.i.x)+Math.abs(b.it.y-q.i.y),v=Math.abs(b.fl-q.fl)*K.fh,h=T[q.i.t].h||1;return(d+v+(K.how==='ground'?3:Math.max(0,hT-1.8)+Math.max(0,hT-h)))*1.05+1};
   const put=(b,c)=>{c.b=b;c.rms=[...new Set(c.Q.map(q=>q.rm))];b.C.push(c);return c},num={};const nid=(b,k0)=>`${b.id==='MSB'?'M':b.id.replace('DB','')}${k0}${num[b.id+k0]=(num[b.id+k0]||0)+1}`;
   const L=all.filter(q=>T[q.i.t].wk&&!byId[q.i.id]),lone=[];
   const own=q=>{const b=bOf(q);if(!b)lone.push(q);return b};

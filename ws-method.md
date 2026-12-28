@@ -111,12 +111,25 @@ Not worked out: tripping curves of large breakers, harmonics, lightning protecti
 
 What was taken from other programs: chains of lines, snapping and typed lengths from AutoCAD; straight by itself, and "draw first, then type the size", from SolidWorks; doors that slide along the wall, and walls that stay joined when they move, from the floor plan apps.
 
-## Tests: run all nine after every change
+## Pipes one by one
+
+`ws-pipes.js` and `ws-pipes.css`. In the step Pipes (Cable ways in a big building) a tap on a pipe chooses it.
+
+- **What is kept.** `S.gd.ord` holds the points that have their pipe. `S.gd.pf` says from which point each pipe comes (0 = the board), so a circuit may branch. `S.gd.ps` holds the way of a pipe that was moved by hand. A job from before has only `ord`: then each pipe comes from the point laid before it, as it always was.
+- **Delete** takes out one pipe and no other. The point at its end is open again and gets a ring. Pipes behind it stay where they are, and hang on the line again as soon as one of their points is joined. "Delete it and the pipes after it" takes the whole rest of the line. If the cable of that circuit was in already, it comes out, and its points have to be connected again.
+- **Lay again.** The next pipe starts at the point marked Start. A tap on a point that has its pipe, or on the board, makes that one the start. Two points that are joined already cannot be joined a second time, so there is never a ring.
+- **Move.** Drag the chosen pipe. It stays level or upright, catches at walls and points, and its length is worked out again. "Take the other corner" turns it round the other way.
+- **Lengths** (`runs`) follow the pipes as they are laid. Where a circuit branches, each piece carries only the load behind it. Materials, voltage drop, drawings and the 3D view use the same pipes (`legs`).
+- **Undo** and Ctrl Z take back up to 60 steps while the page is open. The Delete key deletes the chosen pipe.
+- In the steps from Pipes on, a tap on a room no longer offers to edit the room. Rooms are changed in the steps House plan and Points.
+
+## Tests: run all ten after every change
 
     node ws-test-calc.js
     node ws-test-works.js
     node ws-test-room.js
     node ws-test-walls.js
+    node ws-test-pipes.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -131,6 +144,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - `ws-test-works.js`: 9,415 checks of the big buildings: 7 examples, each with 6 kinds of supply, cable and heat. The numbers of the tables fit the resistance of copper, the sums of every board and every cable are worked out a second time, every fault trips something, every area has enough light, every circuit stands in the cable schedule, on a board diagram and on a door chart, all materials are counted, and the job is the same after it is saved and opened.
 - `ws-test-room.js`: 49,728 checks of changed rooms: all example houses and big buildings with 535 random new sizes. No room lies over another, rooms that share a wall still share it, every point stays in its room and at its wall, no door is lost, and a room with a name of its own gets the same light, switches and sockets as before.
 - `ws-test-walls.js`: about 88,000 checks of walls drawn as lines: random lines, slanting ones too, in all example houses and buildings. No room lies over another, no floor area and no door is lost, no point moves or changes its room, a wall that is taken out joins the rooms again, a wall that is moved back gives the same plan, a door stands where the pointer showed it, the drawings can be made, and a saved job comes back the same. `node ws-test-walls.js 5` takes other random lines.
+- `ws-test-pipes.js`: about 100,000 checks of single pipes: in all example houses pipes are deleted, moved, turned, joined from any point to any other and taken back in random order. Deleting takes out one pipe and leaves the others where they are, every point is reached once, and length, cable and voltage drop are the same as in a second, simple calculation. The same for the cable ways of big buildings. `node ws-test-pipes.js 5` takes other random steps.
 - `ws-test-connections.js`: 407,252 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.

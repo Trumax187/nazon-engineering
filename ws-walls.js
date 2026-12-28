@@ -144,7 +144,7 @@ function wlOv(F){const z=scale();if(!isFinite(z)||!(z>0)||!WLT())return'';let s=
   // a finger hides the place: the corner of the plan shows it larger
   if(wlP==='touch'&&rd&&['wl','dn','dr','we'].includes(rd.m)&&wlAtP){const c=rd.m==='wl'&&WD?WD.b:GD?{x:GD.o==='h'?(GD.a+GD.b)/2:GD.at,y:GD.o==='h'?GD.at:(GD.a+GD.b)/2}:rd.n?{x:rd.n[2],y:rd.n[3]}:wlAtP,w=118*z,q=w/2.4,left=F(wlAtP.x)>vb.x+vb.w*.5,X0=left?vb.x+4*z:vb.x+vb.w-w-4*z,Y0=vb.y+4*z,x=F(c.x),y=F(c.y);s+=`<svg x="${X0}" y="${Y0}" width="${w}" height="${w}" viewBox="${x-q/2} ${y-q/2} ${q} ${q}"><rect x="${x-q}" y="${y-q}" width="${2*q}" height="${2*q}" fill="#fff"/><use href="#plAll"/>${WD?ln([WD.a.x,WD.a.y],[WD.b.x,WD.b.y],{w:3,c:N}):''}${GD?door(GD,{}):''}<path d="M${x-q} ${y}H${x+q}M${x} ${y-q}V${y+q}" stroke="#00A5B2" stroke-width="${.8*z}"/></svg><rect x="${X0}" y="${Y0}" width="${w}" height="${w}" rx="${4*z}" fill="none" stroke="${N}" stroke-width="${2.4*z}"/>`}
   return s}
-function wlWrap(s){return S.edit?`<g id="plAll">${s}</g><g id="wlOv">${wlOv(v=>v*k)}</g>${rmChip(v=>v*k)}`:s+rmChip(v=>v*k)}
+function wlWrap(s){return S.edit?`<g id="plAll">${s}</g><g id="wlOv">${wlOv(v=>v*k)}</g>${rmChip(v=>v*k)}`:s+`<g id="piOv">${piOver(v=>v*k)}</g>`+rmChip(v=>v*k)}
 // ---- the panel beside the plan ----
 const wlBt=(a,t,on)=>`<button data-wl="${a}" ${on!=null?`aria-pressed="${!!on}"`:''}>${t}</button>`,wlIn2=(a,v,t)=>`<label>${t}<input data-wi="${a}" inputmode="decimal" autocomplete="off" value="${v}"></label>`;
 function wlPanel(){if(!WLT())return null;const t=S.etool;
