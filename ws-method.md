@@ -48,6 +48,7 @@ Faults, heating, cooling, pumping and the day run faster or slower than in reali
 - `ws-sheets.js` keeps every sheet as a list of lines, circles and texts in millimetres. The same list becomes the picture on the screen, the PDF, the PNG and the DXF file for AutoCAD (format R12, 1 unit = 1 mm of the real house, one layer for each trade). Everything is made on the phone, nothing is sent away.
 - `ws-drawings.js`: A-01 floor plan, E-01 notes, E-02 lighting, E-03 sockets, E-04 supply, solar and water, E-05 security, E-06 single-line diagram, E-07 schedule, E-08 door charts, P-01 all pipes with their numbers, P-02 the list of pipes (from, to, metres). The floor above has the numbers 11 to 17.
 - `ws-records.js`: limits for the readings. Insulation at least 1 MΩ. RCD at most 300 ms at 30 mA. Loop Zs: good under 200 Ω, a warning up to 1,667 Ω (50 V ÷ 0.03 A), then failed. R1+R2 planned = 2 × r × length at 20 °C; a warning above 1.3 times that and 0.1 Ω more.
+- `ws-fields.js`: a page that is drawn again changes only what is different (`putH`), so a field in which somebody is typing keeps its place. New code that draws a part of a page with fields in it must use `putH`, not `innerHTML`. A date counts when its year has four digits, and 26 is taken as 2026. A reading may be written as 45, 45 ohm, 0,35, >999 or OL. "< 200" is the limit and not a reading: it stays where it was written, the field asks for the number on the tester, and it does not count as filled in.
 - The record of tests is not a certificate. A registered person signs that one.
 - `ws-client.js`: the pictures come from the 3D model of the same plan. The days of work are a first guess: 20 points a day for pipes, 25 for cables and for fittings.
 
@@ -138,7 +139,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - When sockets are added or taken away before the pipes are laid, the circuits are shared out again: the fewest circuits whose cable, pipe, breaker and work cost within 15% of the cheapest.
 - **Drawings.** S1/12 is socket 12 on circuit S1.
 
-## Tests: run all eleven after every change
+## Tests: run all twelve after every change
 
     node ws-test-calc.js
     node ws-test-works.js
@@ -146,6 +147,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
     node ws-test-walls.js
     node ws-test-pipes.js
     node ws-test-number.js
+    node ws-test-fields.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -162,6 +164,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - `ws-test-walls.js`: about 88,000 checks of walls drawn as lines: random lines, slanting ones too, in all example houses and buildings. No room lies over another, no floor area and no door is lost, no point moves or changes its room, a wall that is taken out joins the rooms again, a wall that is moved back gives the same plan, a door stands where the pointer showed it, the drawings can be made, and a saved job comes back the same. `node ws-test-walls.js 5` takes other random lines.
 - `ws-test-pipes.js`: about 190,000 checks of single pipes: in all example houses pipes are deleted, moved, turned, joined from any point to any other and taken back in random order. Deleting takes out one pipe and leaves the others where they are, every point is reached once, and length, cable and voltage drop are the same as in a second, simple calculation. The same for the cable ways of big buildings. `node ws-test-pipes.js 5` takes other random steps.
 - `ws-test-number.js`: about 82,000 checks of the numbers: no number twice, the others keep theirs when one is deleted, a saved job keeps them, every number is found, copies hang on a wall of the right room and not in a door, the list of pipes has the metres of the materials.
+- `ws-test-fields.js`: 359 checks of the fields: readings, dates while they are typed, what counts as filled in, and that the window of every kind of part opens.
 - `ws-test-connections.js`: 405,470 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
@@ -184,3 +187,9 @@ These show the app follows the method above. They do not show that the method ma
 3. A house with an inverter has two boards. The materials list had one, and no battery cable, battery breaker, lugs, bonding cable or DC box.
 4. Only a 12,000 BTU aircon could be placed, also where the room needs 18,000.
 5. The solar tab could suggest two panels, too few to wake up the inverter.
+
+## Corrected on 28 December 2026
+
+1. In the step Tests the page was drawn again at every change. A date jumped back to the day as soon as the first figure of the year was typed, and the next field lost its place.
+2. "< 200" in the field for the earth rod disappeared without a word. The grey limits stood inside the empty fields and looked like readings. Now they stand under the fields.
+3. A tap on the prepaid meter did not open its window.

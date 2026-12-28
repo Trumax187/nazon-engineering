@@ -48,3 +48,5 @@ body.gd-hand #works{display:none}
 .jk{border:0;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}.jk legend{font-size:13px;color:var(--mute);padding:0;margin-bottom:6px}.jk label{display:flex;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;flex:1 1 220px}.jk input{width:20px;min-height:20px;accent-color:#0B132B;flex:none}.jk label:has(:checked){background:var(--tint);border-color:var(--tline)}
 .wkf{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end;margin:8px 0 12px}.wkf label,.gdsup{display:grid;gap:4px;font-size:13px;color:var(--mute)}.wkf select,.gdsup select{width:100%;font-size:16px}.gdsup{max-width:340px;margin:0 0 10px}#popN select[data-wo],#popN input[data-wo]{width:100%;font-size:16px;min-height:42px}
 #works h3.s{margin:22px 0 8px}.wkt td,.wkt th{vertical-align:top}.wkt select,.wkt input{min-height:38px;min-width:74px}#works li.bad{color:#B42318}#works li.warn{color:#735C00}
+/* the next field never hides behind the bars at the top and at the bottom */
+html{scroll-padding:76px 0 96px}
