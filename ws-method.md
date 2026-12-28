@@ -42,7 +42,7 @@ Every wire of a diagram has a current in amperes, worked out from the state of t
 | Order of the inverter | Loads take the sun first, then ZESCO. The battery waits for power cuts, charges from extra sun and with up to 1 kW from ZESCO. It stops at 20%. Losses are left out of the picture | App model, same as the 24-hour model |
 | Longest string | Open-circuit voltage at 0 °C must stay under the highest voltage of the inverter. Lusaka has had nights near 0 °C | Panel data in the Lab |
 | Shortest string | Working voltage with cells at 70 °C must stay above the lowest MPPT voltage | Panel data in the Lab |
-| Battery breaker and cable | Inverter power ÷ 0.92 ÷ battery voltage, next breaker up, copper cable clipped direct | BS 7671 Table 4D1A, method C |
+| Battery breaker and cable | Inverter power ÷ 0.92 ÷ voltage of the nearly empty battery, next breaker up, copper cable clipped direct | BS 7671 Table 4D1A, method C |
 | Inverter supply breaker | 1.25 × output current, next size up. The label of the inverter has the last word | Common practice |
 | Current in the board | Load of the circuit × diversity ÷ 230 V. With three phases the neutral carries the vector sum | App model |
 | Short circuit in the picture | 0.95 × 230 ÷ (Ze + 0.6 Ω) | Rough figure for learning |
@@ -145,7 +145,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - When sockets are added or taken away before the pipes are laid, the circuits are shared out again: the fewest circuits whose cable, pipe, breaker and work cost within 15% of the cheapest.
 - **Drawings.** S1/12 is socket 12 on circuit S1.
 
-## Tests: run all fourteen after every change
+## Tests: run all fifteen after every change
 
     node ws-test-calc.js
     node ws-test-works.js
@@ -156,6 +156,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
     node ws-test-fields.js
     node ws-test-supply.js
     node ws-test-backup.js
+    node ws-test-solar.js && python3 ws-test-solar-check.py
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -175,6 +176,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - `ws-test-fields.js`: 359 checks of the fields: readings, dates while they are typed, what counts as filled in, and that the window of every kind of part opens.
 - `ws-test-supply.js`: 422 checks of the supply: examples from outside the app (demand of a teaching example, the printed tables for armoured cable and for the energy of breakers), a motor worked out by hand, all example houses with one and three phases and all ways of counting, jobs from before.
 - `ws-test-backup.js`: 772 checks of the house in a power cut: inverter, generator and both, in all example houses, with one and two floors: message, parts list, drawings, readings, house book, whole house on backup.
+- `ws-test-solar.js`: 23,073 checks of 1 to 40 panels of each kind on every inverter, with one and two solar inputs. `ws-test-solar-check.py` works out 2,160 of these designs again in Python, without looking at the code of the app.
 - `ws-test-connections.js`: about 412,000 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
@@ -220,3 +222,27 @@ These show the app follows the method above. They do not show that the method ma
 - "The inverter does it" counts only with the page of its manual. Otherwise the parts list holds a contactor with a contact closed at rest, at least 40 A and not smaller than the supply of the inverter.
 - The proof is a measurement: ZESCO cut off, neutral to earth at the backup board not more than 5 V, and the time of the RCD in this state. The 5 V is an app rule. The T button of an RCD works without the link, so it proves nothing here.
 - Basis: IET Code of Practice for Electrical Energy Storage Systems, IEC 60364-8-82, BS 7671 section 551. What ZS 791 asks for here has not been checked: requires professional verification.
+
+## Solar side
+
+| Step | How | Basis |
+|---|---|---|
+| Longest string | Voc × number × (1 + coefficient × (25 − coldest morning)). 0 °C unless changed. It must stay under the limit of the inverter | IEC 62548 |
+| Shortest string | Vmp × number, at a cell of 70 °C. It must reach the start voltage of the inverter | App rule for the 70 °C |
+| Sharing the panels | Strings on one solar input have the same length. Two inputs may have different ones. The app proposes only numbers of panels that can be wired | IEC 62548 |
+| DC breaker | Volts of the longest string on a cold morning (550, 800 or 1000 V). Current: 1.25 × Isc ÷ 0.8 | IEC 60364-7-712; 0.8 is an app rule |
+| Fuses | Needed when (strings on one input − 1) × Isc is more than the largest fuse of the panel. Size from 1.5 to 2.4 × Isc and not over that fuse | IEC 62548 |
+| Surge arrester | 1.2 × Voc of the longest string, and not under its cold voltage | IEC 61643-32 |
+| Solar cable | 1.25 × Isc under a hot roof (0.92), and not more than 3% of the volts lost | EN 50618 table A.3; the 3% is an app rule |
+| Battery breaker | Power ÷ 0.92 ÷ voltage of the nearly empty battery | App rule |
+| Supply of the inverter | With an earth rod of the house (TT): an RCD of 100 mA, delayed, as a breaker does not trip at a fault to earth there | BS 7671 chapter 41 and section 712 |
+
+Usual values, not those of one maker: volts and currents of panels and inverters, the largest fuse of a panel (450 W: 20 A, 550 W: 25 A, 100 W: 10 A), and two solar inputs from 5 kW on. Many 5 kW inverters have only one: the page asks for it. Not known to the app: the short-circuit current of the battery, and the highest short-circuit current that the inverter accepts. The page says what the label must show.
+
+Corrected on 28 December 2026, solar side:
+
+13. The DC breaker (32 A, 550 V) and the surge arrester (600 V) were fixed texts. They are worked out now.
+14. The numbers that somebody tried in the moving solar diagram also changed the drawings and the parts list of the job. They no longer do.
+15. Some numbers of panels were shared into strings that the app itself called wrong (7 + 6 + 6). It now looks for a way that works, and proposes the next number if there is none.
+16. Strings were never longer than 10 panels, also on an 800 V inverter.
+17. The solar cable was counted once, also for two or three strings.

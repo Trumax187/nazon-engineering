@@ -8,7 +8,7 @@ rd = lambda n: open(D + n, encoding='utf8').read().strip('\n')
 p = D + 'wiring-studio.html'
 s = open(p, encoding='utf8').read()
 for name, a, b in (('ws-connections.css', '/*WSCSS*/', '/*/WSCSS*/'), ('ws-connections.js', '/*WSCON*/', '/*/WSCON*/'),
-                   ('ws-supply.js', '/*WSSUP*/', '/*/WSSUP*/'), ('ws-backup.js', '/*WSBAK*/', '/*/WSBAK*/'), ('ws-parts.js', '/*WSPARTS*/', '/*/WSPARTS*/'), ('ws-floors.js', '/*WSFLOOR*/', '/*/WSFLOOR*/'),
+                   ('ws-supply.js', '/*WSSUP*/', '/*/WSSUP*/'), ('ws-backup.js', '/*WSBAK*/', '/*/WSBAK*/'), ('ws-solar.js', '/*WSSOL*/', '/*/WSSOL*/'), ('ws-parts.js', '/*WSPARTS*/', '/*/WSPARTS*/'), ('ws-floors.js', '/*WSFLOOR*/', '/*/WSFLOOR*/'),
                    ('ws-furniture.js', '/*WSFURN*/', '/*/WSFURN*/'), ('ws-sheets.js', '/*WSSHEETS*/', '/*/WSSHEETS*/'),
                    ('ws-drawings.js', '/*WSDRAW*/', '/*/WSDRAW*/'), ('ws-records.js', '/*WSREC*/', '/*/WSREC*/'), ('ws-client.js', '/*WSCLI*/', '/*/WSCLI*/'),
                    ('ws-fields.js', '/*WSFIELD*/', '/*/WSFIELD*/'), ('ws-number.js', '/*WSNUM*/', '/*/WSNUM*/'), ('ws-number.css', '/*WSNUMC*/', '/*/WSNUMC*/'), ('ws-pipes.js', '/*WSPIPES*/', '/*/WSPIPES*/'), ('ws-pipes.css', '/*WSPIPESC*/', '/*/WSPIPESC*/'), ('ws-path.js', '/*WSPATH*/', '/*/WSPATH*/'), ('ws-path.css', '/*WSPATHC*/', '/*/WSPATHC*/'), ('ws-room.js', '/*WSROOM*/', '/*/WSROOM*/'), ('ws-room.css', '/*WSROOMC*/', '/*/WSROOMC*/'), ('ws-shape.js', '/*WSSHAPE*/', '/*/WSSHAPE*/'), ('ws-walls.js', '/*WSWALLS*/', '/*/WSWALLS*/'), ('ws-walls.css', '/*WSWALLSC*/', '/*/WSWALLSC*/'), ('ws-works.js', '/*WSWORKS*/', '/*/WSWORKS*/'),

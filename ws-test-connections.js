@@ -45,8 +45,8 @@ for(const[pv,bat,inv]of[['NZ-PV-550','NZ-BAT-5K',''],['NZ-PV-450','NZ-BAT-G200',
       t(D.per.reduce((a,b)=>a+b,0)===D.n,'solar: every panel is in a string');if(f.ib>.1)t(flow(z,'iBp')>0,'solar: a battery that gives sends its current out of +')}}})}
 function cxNight(h){return h<6.5||h>17.5}
 // hand-worked: 9 panels NZ-PV-550 on a 500 V inverter are right, 10 are too many (49.9 V x 1.0675 = 53.27 V each at 0 degrees)
-S.sol.pv='NZ-PV-550';S.sol.bat='NZ-BAT-5K';S.sol.inv='NZ-INV-5K';CX.st.solar={n:9,s:1};let D=W.solWire();t(D.nmax===9&&D.nmin===4,'solar: 4 to 9 panels in a string');t(Math.abs(D.vocC-53.27)<.01,'solar: cold voltage of one panel 53.27 V');t(D.chk.every(c=>c[0]!=='bad'),'solar: 9 in a string is allowed');
-CX.st.solar={n:10,s:1};D=W.solWire();t(D.chk.some(c=>c[0]==='bad'&&/too long/.test(c[1])),'solar: 10 in a string is refused');CX.st.solar={n:3,s:1};D=W.solWire();t(D.chk.some(c=>c[0]==='bad'&&/too short/.test(c[1])),'solar: 3 in a string is refused');
+S.sol.pv='NZ-PV-550';S.sol.bat='NZ-BAT-5K';S.sol.inv='NZ-INV-5K';CX.st.solar={n:9,s:1};let D=W.solWire(1);t(D.nmax===9&&D.nmin===4,'solar: 4 to 9 panels in a string');t(Math.abs(D.vocC-53.27)<.01,'solar: cold voltage of one panel 53.27 V');t(D.chk.every(c=>c[0]!=='bad'),'solar: 9 in a string is allowed');
+CX.st.solar={n:10,s:1};D=W.solWire(1);t(D.chk.some(c=>c[0]==='bad'&&/too long/.test(c[1])),'solar: 10 in a string is refused');CX.st.solar={n:3,s:1};D=W.solWire(1);t(D.chk.some(c=>c[0]==='bad'&&/too short/.test(c[1])),'solar: 3 in a string is refused');
 t(D.bb===125&&D.bc===35,'solar: 5 kW on 48 V needs a 125 A breaker and 35 mm2');t(D.sup[0]===32&&D.sup[1]===6,'solar: 5 kW inverter on a 32 A breaker');S.sol.inv='';
 // ---- distribution board, one and three phases, small and large houses ----
 for(const house of Object.keys(W.PRESETS))for(const ph of['1ph','3ph']){if(house==='Blank')continue;S.house=W.clone(W.PRESETS[house]);S.supply=ph;W.autoDesign();

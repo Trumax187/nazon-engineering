@@ -103,7 +103,7 @@ function fitSizes(){const its=S.items;
   S.house.forEach(r=>{const L=its.filter(i=>i.t==='light'&&roomObj(i.x,i.y)===r),q=LUXT(r)*rA(r)*.9/L.length;L.forEach(i=>{if(q>806)i.k=has(r,'dining')&&q<=1050?'pend':q<=2160?'panel':'chand'})});
   its.filter(i=>i.t==='ac').forEach(i=>{const r=acRuns().find(q=>q.ac===i);if(r)i.btu=r.btu})}
 // panels: enough for the loads, and enough in one string to wake up the inverter
-function minString(c){const pv=nzS(S.sol.pv),iv=nzS(c||S.sol.inv||'NZ-INV-5K'),m=/(\d+)\D+(\d+)/.exec(iv.MPPT)||[0,120,450];return Math.ceil(+m[1]/(pv.Vmp*(1+pv.cP/100*(CXHOT-25))))}
+const minString=c=>solLim(nzS(S.sol.pv),nzS(c||S.sol.inv||'NZ-INV-5K')).nmin;
 // 3D for the new parts
 function richMore(it,on,H){const g=R3.g,low=S.low,box=(w,o,W,Hh,D,m,y)=>{const b=bx(W,Hh,D,m,w.x,y,w.z);b.rotation.y=w.ry;return b},wh=()=>M(0xf7f7f3,{roughness:.35}),cy=(r1,r2,h,m,x,y,z,seg=24)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);c.position.set(x,y,z);c.castShadow=true;g.add(c);return c};
   const top=(low?1.12:H);

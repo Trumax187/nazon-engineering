@@ -58,6 +58,7 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | `ws-pipes.js`, `ws-pipes.css` | Wiring Studio: choosing, deleting, moving and laying single pipes |
 | `ws-supply.js` | Wiring Studio: the supply: kind of earthing, loop readings, highest and smallest fault current, highest demand by two methods, supply cable, earth wires |
 | `ws-backup.js` | Wiring Studio: neutral and earth in a power cut, for the inverter and the generator: question, message, parts, readings |
+| `ws-solar.js` | Wiring Studio: solar side: strings, DC breaker, fuses, surge arrester, solar cable, battery breaker, what the label of the inverter must say |
 | `ws-fields.js` | Wiring Studio: fields that keep their place and their text while the page is drawn again, dates, readings as people write them |
 | `ws-number.js`, `ws-number.css` | Wiring Studio: the numbers on points and pipes, the box that finds a number, copies of a point, the kinds of switches and sockets |
 | `ws-shape.js` | Wiring Studio: rooms of any shape, walls that stand alone, and how doors open |
