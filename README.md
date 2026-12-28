@@ -56,6 +56,7 @@ Everything sits in one folder, so **no two files may share a name**. GitHub repl
 | `wiring-studio-offline.html` | The whole Wiring Studio in one file, written by `nz-app-build.py`. It opens from a folder or a flash disk with a double click, without internet |
 | `ws-path.js`, `ws-path.css` | Wiring Studio: the path of a job in 11 steps, from the name of the client to the handover |
 | `ws-pipes.js`, `ws-pipes.css` | Wiring Studio: choosing, deleting, moving and laying single pipes |
+| `ws-number.js`, `ws-number.css` | Wiring Studio: the numbers on points and pipes, the box that finds a number, copies of a point, the kinds of switches and sockets |
 | `ws-shape.js` | Wiring Studio: rooms of any shape, walls that stand alone, and how doors open |
 | `ws-walls.js`, `ws-walls.css` | Wiring Studio: drawing walls as lines from point to point, moving walls and doors, suggested doors |
 | `ws-room.js`, `ws-room.css` | Wiring Studio: changing one room: a tap on it shows Edit, then its own name, what it is used as, its size and its doors |

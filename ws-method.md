@@ -46,7 +46,7 @@ Faults, heating, cooling, pumping and the day run faster or slower than in reali
 ## Drawings, tests and papers
 
 - `ws-sheets.js` keeps every sheet as a list of lines, circles and texts in millimetres. The same list becomes the picture on the screen, the PDF, the PNG and the DXF file for AutoCAD (format R12, 1 unit = 1 mm of the real house, one layer for each trade). Everything is made on the phone, nothing is sent away.
-- `ws-drawings.js`: A-01 floor plan, E-01 notes, E-02 lighting, E-03 sockets, E-04 supply, solar and water, E-05 security, E-06 single-line diagram, E-07 schedule, E-08 door charts. The floor above has the numbers 11 to 17.
+- `ws-drawings.js`: A-01 floor plan, E-01 notes, E-02 lighting, E-03 sockets, E-04 supply, solar and water, E-05 security, E-06 single-line diagram, E-07 schedule, E-08 door charts, P-01 all pipes with their numbers, P-02 the list of pipes (from, to, metres). The floor above has the numbers 11 to 17.
 - `ws-records.js`: limits for the readings. Insulation at least 1 MΩ. RCD at most 300 ms at 30 mA. Loop Zs: good under 200 Ω, a warning up to 1,667 Ω (50 V ÷ 0.03 A), then failed. R1+R2 planned = 2 × r × length at 20 °C; a warning above 1.3 times that and 0.1 Ω more.
 - The record of tests is not a certificate. A registered person signs that one.
 - `ws-client.js`: the pictures come from the 3D model of the same plan. The days of work are a first guess: 20 points a day for pipes, 25 for cables and for fittings.
@@ -115,21 +115,37 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 
 `ws-pipes.js` and `ws-pipes.css`. In the step Pipes (Cable ways in a big building) a tap on a pipe chooses it.
 
-- **What is kept.** `S.gd.ord` holds the points that have their pipe. `S.gd.pf` says from which point each pipe comes (0 = the board), so a circuit may branch. `S.gd.ps` holds the way of a pipe that was moved by hand. A job from before has only `ord`: then each pipe comes from the point laid before it, as it always was.
+- **What is kept.** `S.gd.ord` holds the points that have their pipe. `S.gd.pf` says from which point each pipe comes (0 = the board), so a circuit may branch. `S.gd.ps` holds the way of each pipe: along first (`H`), up first (`V`), or the place where it was dragged to. A job from before has only `ord`: then each pipe comes from the point laid before it, as it always was.
 - **Delete** takes out one pipe and no other. The point at its end is open again and gets a ring. Pipes behind it stay where they are, and hang on the line again as soon as one of their points is joined. "Delete it and the pipes after it" takes the whole rest of the line. If the cable of that circuit was in already, it comes out, and its points have to be connected again.
 - **Lay again.** The next pipe starts at the point marked Start. A tap on a point that has its pipe, or on the board, makes that one the start. Two points that are joined already cannot be joined a second time, so there is never a ring.
 - **Move.** Drag the chosen pipe. It stays level or upright, catches at walls and points, and its length is worked out again. "Take the other corner" turns it round the other way.
 - **Lengths** (`runs`) follow the pipes as they are laid. Where a circuit branches, each piece carries only the load behind it. Materials, voltage drop, drawings and the 3D view use the same pipes (`legs`).
+- **Ways.** Every corner has 90 degrees, on the plan, in the drawings and in 3D. The pipes of the lights branch: each light hangs on the nearest one, and at most two pipes go on from a light. Sockets and all others stay one line, because the cable is looped from one to the next. That line starts with the nearest point each time and is then shortened as long as turning a part of it round makes it shorter. Of the two corners, a pipe takes the one that does not lie on another pipe of its circuit.
+- **Lay all again the short way** takes all pipes out and lays them again by these rules. Jobs from before 28 December 2026 keep their old ways until this button is used. Cables and connections that are done stay done. Undo brings the old ways back.
 - **Undo** and Ctrl Z take back up to 60 steps while the page is open. The Delete key deletes the chosen pipe.
 - In the steps from Pipes on, a tap on a room no longer offers to edit the room. Rooms are changed in the steps House plan and Points.
 
-## Tests: run all ten after every change
+## Numbers, copies and kinds of switches
+
+`ws-number.js` and `ws-number.css`.
+
+- **Numbers of points.** Sockets, lights, switches and most other parts are counted for themselves, over the whole building: socket 1, 2, 3, light 1, 2, 3. The first count goes from room to room and clockwise in each room. After that a point keeps its number (`i.no`) as long as it exists. A new one takes the lowest number that is free.
+- **Numbers of pipes** (`S.gd.pn`) work the same way. The pipe down to a switch has its own number.
+- **On the plan** the numbers look for a free place beside the symbol. On a small screen the numbers of the points come when the plan is made larger with +, while the pipes are shown. The button 123 hides them.
+- **Find.** 12 shows everything with that number. "socket 12", "pipe 7" or "S1" go straight there. Messages about a wrong point say its number and its room.
+- **Copy it to other places** (tap a point): every tap on the plan puts one more, until Done. Things that hang on a wall go to the wall beside the tap, and not into a door opening. **One more in this room** looks for a free place by itself.
+- **Kind of switch**: 1-way, 2-way, intermediate, pull cord. A 2-way switch needs a second one in the same room, and an intermediate switch needs two of them. The window says so and can put them.
+- When sockets are added or taken away before the pipes are laid, the circuits are shared out again: the fewest circuits whose cable, pipe, breaker and work cost within 15% of the cheapest.
+- **Drawings.** S1/12 is socket 12 on circuit S1.
+
+## Tests: run all eleven after every change
 
     node ws-test-calc.js
     node ws-test-works.js
     node ws-test-room.js
     node ws-test-walls.js
     node ws-test-pipes.js
+    node ws-test-number.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -137,15 +153,16 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
     node ws-test-drawings.js
 
 - `ws-test-calc.js`: 696 checks against published table values and hand-worked sums, and 48 complete house designs.
-- `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,374 circuits) worked out again by a separate Python program. No mismatches on 26 December 2026.
-- `ws-test-drawings.js`: 1,896 checks of 38 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
+- `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,374 circuits) worked out again by a separate Python program. The Python program also checks that every point is reached once and that no line is longer than going to the nearest point each time. No mismatches on 28 December 2026.
+- `ws-test-drawings.js`: 2,072 checks of 32 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
 
 - `ws-test-path.js`: 437 checks of the path of a job with 67 houses drawn without doors: every room can be reached, every room gets its light, switch and sockets, nothing stands in a doorway or on another point, the pipe follows the order of the hand, cables that are too thin for the way are found, and the job is the same after it is saved and opened.
 - `ws-test-works.js`: 9,415 checks of the big buildings: 7 examples, each with 6 kinds of supply, cable and heat. The numbers of the tables fit the resistance of copper, the sums of every board and every cable are worked out a second time, every fault trips something, every area has enough light, every circuit stands in the cable schedule, on a board diagram and on a door chart, all materials are counted, and the job is the same after it is saved and opened.
 - `ws-test-room.js`: 49,728 checks of changed rooms: all example houses and big buildings with 535 random new sizes. No room lies over another, rooms that share a wall still share it, every point stays in its room and at its wall, no door is lost, and a room with a name of its own gets the same light, switches and sockets as before.
 - `ws-test-walls.js`: about 88,000 checks of walls drawn as lines: random lines, slanting ones too, in all example houses and buildings. No room lies over another, no floor area and no door is lost, no point moves or changes its room, a wall that is taken out joins the rooms again, a wall that is moved back gives the same plan, a door stands where the pointer showed it, the drawings can be made, and a saved job comes back the same. `node ws-test-walls.js 5` takes other random lines.
-- `ws-test-pipes.js`: about 100,000 checks of single pipes: in all example houses pipes are deleted, moved, turned, joined from any point to any other and taken back in random order. Deleting takes out one pipe and leaves the others where they are, every point is reached once, and length, cable and voltage drop are the same as in a second, simple calculation. The same for the cable ways of big buildings. `node ws-test-pipes.js 5` takes other random steps.
-- `ws-test-connections.js`: 407,252 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
+- `ws-test-pipes.js`: about 190,000 checks of single pipes: in all example houses pipes are deleted, moved, turned, joined from any point to any other and taken back in random order. Deleting takes out one pipe and leaves the others where they are, every point is reached once, and length, cable and voltage drop are the same as in a second, simple calculation. The same for the cable ways of big buildings. `node ws-test-pipes.js 5` takes other random steps.
+- `ws-test-number.js`: about 82,000 checks of the numbers: no number twice, the others keep theirs when one is deleted, a saved job keeps them, every number is found, copies hang on a wall of the right room and not in a door, the list of pipes has the metres of the materials.
+- `ws-test-connections.js`: 405,470 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
 
