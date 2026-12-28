@@ -21,3 +21,8 @@ function rdNum(v){let s=String(v??'').trim().toLowerCase().replace(/\s+/g,' ');i
   const m=/^(<|>|≤|≥|=|~|≈|less than|under|below|more than|over|above|about)? ?(\d+(?:[.,]\d*)?|[.,]\d+) ?(m?[ωΩω]|m?ohms?|megohms?|ms|milliseconds?|v|volts?|a|amps?)?\.?$/.exec(s);if(!m)return null;return{n:parseFloat(m[2].replace(',','.')),s:/^(<|≤|less|under|below)/.test(m[1]||'')?'<':/^(>|≥|more|over|above)/.test(m[1]||'')?'>':''}}
 // a message when a text is no reading. lim: a text such as "< 200" is not enough
 const rdAsk=(v,lim)=>{if(!String(v??'').trim())return'';const q=rdNum(v);return!q?'write a number, for example 45':lim&&q.s==='<'?'write the number on the tester, for example 45':''};
+// ---- numbers that cannot be right are not used, and the field says which ones it takes ----
+const fLim=x=>x.min!==''&&x.max!==''?`${(+x.min).toLocaleString('en-GB')} to ${(+x.max).toLocaleString('en-GB')}`:x.max!==''?`at most ${x.max}`:`${x.min} or more`;
+function fBad(x){if(x.validity.badInput)return'Write a number';if(x.value==='')return'';const v=+x.value;return x.min!==''&&v<+x.min||x.max!==''&&v>+x.max?`Not used. Write ${fLim(x)}`:''}
+['input','change'].forEach(n=>document.addEventListener(n,e=>{const x=e.target;if(x.nodeName!=='INPUT'||x.type!=='number')return;const m=fBad(x),q=x.nextElementSibling;let s=q&&q.classList.contains('fx')?q:null;if(!m){x.classList.remove('badf');if(s)s.remove();return}
+  e.stopImmediatePropagation();if(n==='input'&&!s&&x.value!==''&&+x.value>=0&&x.min!==''&&+x.value<+x.min)return;x.classList.add('badf');if(!s){s=document.createElement('small');s.className='fh bad fx';x.after(s)}s.textContent=m},true));

@@ -29,13 +29,13 @@ reset();put('db',0,0);put('socket',20,0);r=chk('S1').r;near('one socket carries 
 
 // 4. Lights share the load, stove diversity, pump current
 reset();put('db',0,0);for(let i=1;i<=10;i++)put('light',i*3,0);r=chk('L1').r;near('10 lights × 60 W',r.ib,2.609);ok('lighting limit is 3%',r.lim===3);ok('light run counts less than its length',r.le<r.L&&r.le>r.L/2);
-reset();put('db',0,0);put('stove',4,3);r=chk('K1').r;near('stove: 10 + 0.3 × (26.09 − 10)',r.ib,14.826);near('stove on 6 mm²',r.it,41,0);
+reset();put('db',0,0);put('stove',4,3);r=chk('K1').r;near('stove: 10 + 0.3 × (26.09 − 10) + 5 for the socket of the cooker unit',r.ib,19.826);S.cs.ksk=false;near('without that socket',chk('K1').r.ib,14.826);S.cs.ksk=true;near('stove on 6 mm²',r.it,41,0);
 reset();put('db',0,0);put('bore',10,0);r=chk('P1').r;ok('pump uses 7.5 A from its plate, not 4.8 A',r.ib===7.5,r.ib);ok('pump cable rated 28 A',r.it===28,r.it);ok('type C 16 A needs 160 A',r.mag===160);
 
 // 5. Demand, main switch, supply cable, RCD
-reset();put('db',0,0);put('geyser',1,1);put('stove',2,2);let d=W.demand(W.circuits());near('3000 + 6000 × 50%',d.md,6000,1e-9);near('26.1 A',d.a,26.087);ok('40 A main',d.main===40);
+reset();put('db',0,0);put('geyser',1,1);put('stove',2,2);let d=W.demand(W.circuits());near('list of loads: 3000 + 6000 × 50%',d.list.md,6000,1e-9);near('26.1 A',d.list.a,26.087);near('guide method: 13.04 + 19.83 A',d.a,32.870);ok('40 A main',d.main===40);
 const F=(m,a=0)=>W.feed({main:m,a});S.cs.amb=35;ok('63 A main: 16 mm²',F(63).sz===16);ok('80 A main: 25 mm²',F(80).sz===25,F(80).sz);ok('100 A main: 35 mm²',F(100).sz===35,F(100).sz);ok('RCD never below the main switch',[40,63,80,100,125].every(m=>F(m).rcd>=m));ok('supply cable always carries its main switch',[40,63,80,100,125].every(m=>F(m).iz>=m));ok('too much demand is reported',!F(125,140).ok);
-S.supply='3ph';near('three-phase volt drop for 16 mm² (table: 2.4)',F(63).mv,2.4,.2);S.supply='1ph';
+S.supply='3ph';ok('three-phase 63 A in soil of 25 °C: 64 × 0.95 = 61 A is too little, so 25 mm²',F(63).sz===25&&F(63).mv===1.5);ok('three-phase 40 A: 16 mm², 2.4 mV',F(40).sz===16&&F(40).mv===2.4);S.supply='1ph';
 
 // 6. Three-phase balance
 reset();S.supply='3ph';put('db',0,0);['geyser','geyser','geyser'].forEach((t,i)=>put(t,i+1,0));d=W.demand(W.circuits());near('equal phases give no neutral current',d.ph.N,0,.05);near('each phase 13.04 A',d.a,13.043);
@@ -65,7 +65,7 @@ near('energy 1.5 + 1.0 kWh',so.kwh,2.5,1e-9);near('peak 350 W, geyser left off',
 
 // 9b. Pump in the demand: 1.1 kW at 7.5 A is 1725 VA, so 1329 var. Same current in the schedule and in the cable check
 reset();put('db',0,0);put('bore',10,0);put('geyser',1,1);d=W.demand(W.circuits());near('pump and geyser: √(4100² + 1328.8²) ÷ 230',d.a,Math.hypot(4100,Math.sqrt(1725*1725-1100*1100))/230,1e-6);W.circuits().forEach(c=>near('one design current: '+c.id,c.a,W.sizeCalc(c,parseFloat(c.cab)).ib,1e-9));
-reset();put('db',0,0);put('stove',4,3);near('stove in the schedule: with diversity',W.circuits()[0].a,14.826);
+reset();put('db',0,0);put('stove',4,3);near('stove in the schedule: with diversity',W.circuits()[0].a,19.826);
 // 9c. Aircon size from the room: 5 × 4 m × 650 = 13,000 BTU → 18,000
 reset();S.house=[{n:'Lounge',x:0,y:0,w:5,h:4,d:[]}];put('ac',2,.15);let ar=W.acRuns()[0];ok('room needs 18,000 BTU',ar.btu===18000&&ar.small&&ar.size===12000);S.items[0].btu=18000;ar=W.acRuns()[0];ok('chosen size counts',!ar.small&&W.circuits()[0].w===1900&&W.boq().some(x=>x.n==='Split aircon 18k BTU (indoor + outdoor)'&&x.q===1));S.items[0].btu=24000;ok('24,000 BTU gets a 20 A breaker',W.circuits()[0].mcb===20);
 reset();S.house=W.clone(W.PRESETS['4-bedroom']);W.autoDesign();ok('auto design picks aircons that fit the rooms',W.acRuns().every(a=>!a.small),W.acRuns().map(a=>[a.room,a.btu,a.size]));ok('auto design has a smoke alarm and extractor fans',S.items.some(i=>i.t==='smoke')&&S.items.some(i=>i.t==='xfan'));ok('auto design has no placement errors',!W.checks().some(q=>q.lv==='bad'),W.checks());

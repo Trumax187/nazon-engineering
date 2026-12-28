@@ -6,7 +6,7 @@ function withFloor(n,fn){const f=S.fl;if(!f||f.cur===n)return fn();const o=f.st[
 const floors=()=>S.fl?S.fl.st.map((_,i)=>i):[0],eachFloor=fn=>floors().map(n=>withFloor(n,()=>fn(n))),allItems=()=>eachFloor(()=>S.items).flat(),allCirc=()=>eachFloor(()=>circuits()).flat();
 // the board upstairs is a point on the ground floor plan: it gets its cable from the main board
 Object.assign(T,{up:{n:'Board upstairs (feeder)',w:0,c:'U',h:2.6,col:'#0F6E7C'}});CT.U={n:'Board upstairs',per:1,mcb:32,cab:'6 mm²',col:'#0F6E7C',div:1};
-const upW=()=>S.fl?withFloor(1,()=>Math.round(demand(circuits()).md)):0,UPS={32:'6 mm²',40:'10 mm²',50:'10 mm²',63:'16 mm²'},upMcb=w=>[32,40,50,63].find(r=>r>=w/230*1.15)||63;
+const upW=()=>S.fl?withFloor(1,()=>Math.round(demand(circuits()).md)):0,UPS={32:'6 mm²',40:'10 mm²',50:'10 mm²',63:'16 mm²',80:'25 mm²'},upMcb=w=>[32,40,50,63,80].find(r=>r>=(S.fl?withFloor(1,()=>demand(circuits()).need):w/230*1.15)-1e-9)||80;
 function syncUp(){if(!S.fl||S.wk)return;const d=withFloor(1,()=>S.items.find(i=>i.t==='db'));withFloor(0,()=>{const u=S.items.find(i=>i.t==='up');if(!d){if(u)S.items=S.items.filter(i=>i!==u);return}if(u){u.x=d.x;u.y=d.y}else S.items.push({id:uid++,t:'up',x:d.x,y:d.y})})}
 // what the cable from the main board adds to the circuits upstairs: volts lost, and ohms in the loop
 function upFeed(){return withFloor(0,()=>{const c=circuits().find(c=>c.c==='U');if(!c)return{vd:0,r:0,c:null};const r=sizeCalc(c,parseFloat(c.cab));return{vd:r.vd+r.vdT,r:r.r12,c,L:r.L}})}

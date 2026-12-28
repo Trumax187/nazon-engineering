@@ -9,20 +9,26 @@ Zambia has its own rules for this work: **ZS 791, Wiring of premises (Code of pr
 | Step | Rule | Source |
 |---|---|---|
 | Cable lengths | Square routes on the plan. Up 1.1 m from the board, along the roof space, down to each point. Where the cable loops at a point, that drop counts twice, except at the last point. Plus 5% and 1 m for the check; plus 10% and 1 m for buying | App model |
-| Design current Ib | Sockets: full breaker rating. Stove: 10 A + 30% of the rest. Pumps: plate current, 7.5 A for 1.1 kW and 5.2 A for 0.75 kW. Others: watts ÷ 230 V. One function (`ibOf`) gives it to the schedule, the drawings and the check | Common UK practice |
-| Highest demand | Watts × diversity, and the reactive power of the pumps added at a right angle: √(P² + Q²) ÷ 230 V | App rule |
+| Design current Ib | Sockets: full breaker rating. Stove: 10 A + 30% of the rest, and 5 A more when the cooker unit has a socket. Pumps: plate current, 7.5 A for 1.1 kW and 5.2 A for 0.75 kW. Others: watts ÷ 230 V. One function (`ibOf`) gives it to the schedule, the drawings and the check | Common UK practice |
+| Highest demand | Two methods, and the higher one counts. **Guide method:** lights 66%, sockets 100% of the largest circuit's breaker + 40% of every other one, geyser and pump 100%, stove as above, aircon 100% of the largest + 75% of the others. **List of loads:** watts × a share for each kind, pumps with their reactive power, + 15% for growth. The designer may choose the list alone or a measured current, and the papers then say so | Allowances of the IET On-Site Guide; the list is an app rule |
+| Highest fault current | 230 V ÷ measured loop live to neutral, twice that between three phases, or the number of ZESCO, whichever is higher. Until one of them is known the check of the breakers (6 kA) stays open | Usual rule of thumb for three phases |
+| Heat in a wire at a short circuit | (115 × mm²)² must be more than the energy a class-3 breaker lets through at that fault current | BS EN 60898-1, tables ZA.1 and ZA.2; BS 7671 regulation 434.5.2 |
 | Board upstairs | Its demand is one load on the main board. Its breaker is the next size above 1.15 × that current, with 6, 10 or 16 mm². The volts and ohms of this cable count in every circuit upstairs | App rule |
 | Aircon size | Floor area × 650 BTU per m², next size up: 9, 12, 18 or 24 thousand. Above 24,000 two units | Rule of thumb |
 | Light in a room | Lumens of the lamps ÷ floor area. Wanted: 110 lm/m² to live, eat and sleep in, 215 in kitchens, bathrooms and studies, 55 in corridors. Good from 90% of that | Lower end of the usual home tables |
 | Number of panels | The larger of two: enough for the energy, and enough in one string for the lowest MPPT voltage with cells at 70 °C. Where panels stand on the plan, their number is used everywhere | Panel and inverter data |
-| Heat in a fault | √(I² × 0.1 s) ÷ 115 must be under the smallest wire | BS 7671 regulation 434.5.2, k for copper and PVC |
 | Conduits | Outside area of the cables ÷ inside area of the conduit, at most 40% | Common rule, typical cable sizes |
 | Cable rating Iz | Table rating × Ca (temperature) × Cg (grouping). Needs Ib ≤ In ≤ Iz | BS 7671 Tables 4D1A, 4D4A, 4B1, 4C1 |
 | Voltage drop | mV/A/m × current × length, with the current falling after each point, plus the supply cable. Limit 3% lighting, 5% other | BS 7671 Tables 4D1B, 4D4B, Appendix 4 |
-| Short circuit | 0.95 × 230 ÷ (Ze + 2 × r × 1.2 × length). Must reach 5 × In (type B) or 10 × In (type C) | BS 7671, BS EN 60228 |
+| Smallest fault current | 0.95 × 230 ÷ (loop live to neutral at the main switch + 2 × r × 1.2 × length). 0.8 Ω is assumed until it is measured. Must reach 5 × In (type B) or 10 × In (type C). The cable to a board upstairs may trip more slowly, if it stands (2.55 × In)² × 120 s (60 s up to 32 A) | BS 7671, BS EN 60228, BS EN 60898-1 |
+| Loop live to earth | Kept apart from the loop to the neutral. With a rod of the house (TT) it is about as large as the rod, and the RCD protects. With an earth from ZESCO (TN-S, TN-C-S) the breaker is checked as well | BS 7671 chapter 41 |
 | Earth rod | Reading × 0.03 A ≤ 50 V, and under 200 Ω. Only checked once a reading is entered | BS 7671 Table 41.5 |
-| Supply cable, RCD, changeover | Sized from the main switch | BS 7671 Table 4D1A |
+| Supply cable | Armoured, in the ground (method D, soil 25 °C unless changed) or on a wall (method C). Rating × temperature ≥ main switch. RCD and changeover are sized from the main switch | BS 7671 Tables 4D4A, 4D4B, 4B2 |
+| Earth wire and bonding | 16 mm² up to a supply of 35 mm², then half of it. Bonding: at least half of the earth wire, and for TN-C-S by its own table | BS 7671 Tables 54.7 and 54.8, regulation 544.1.1 |
+| Heat and grouping | The step Pipes asks where the pipes run: 35 °C above a ceiling, 45 °C under iron sheets, 50 °C without moving air. Circuits in one pipe × pipes that touch gives the grouping | BS 7671 Tables 4B1 and 4C1; the temperatures are an app rule |
 | Sockets on each circuit | Tries 8 down to 3, with thicker cable only where needed. Keeps the fewest circuits with cable cost within 15% of the cheapest | App rule |
+
+The tables are those of BS 7671:2018. Amendment 4 of 2026 and ZS 791:2014 have not been compared: that needs a professional.
 
 Not checked for houses: selectivity, socket floor area, motor starting dip, lightning protection beyond the surge arrester.
 
@@ -75,7 +81,7 @@ A new job asks: house or flat, or a big building. For a big building the same 11
 | Main breaker of a board | Load + room for growth (25%, can be changed), and at least 1.6 × the largest breaker behind it, so that the nearest one trips first | Common rule |
 | Cable | Copper, 4 cores, armoured, PVC 70 °C or XLPE 90 °C. Table rating × heat × grouping ≥ breaker. For motors: ≥ 1.25 × motor current, because the overload relay protects the cable | BS 7671 tables 4D4A, 4E4A, 4B1, 4C1 |
 | Voltage lost | From the supply to the end of the cable. Supply from ZESCO at 400 V: 3% for lights, 5% for the rest. Own transformer: 6% and 8% | BS 7671 Appendix 4 |
-| Start of a motor | 7.2 × its current direct, a third of that in star-delta, 3.5 × with a soft starter, 1.1 × with a speed drive. The voltage may fall by 15% at most | Common values |
+| Start of a motor | The start current flows through all cables from the supply to the motor, and the volts of each one count. 7.2 × its current direct, a third of that in star-delta, 3.5 × with a soft starter, 1.1 × with a speed drive. The voltage may fall by 15% at most | Common values |
 | Short circuit | Transformer: 1.05 × rating ÷ (√3 × 400 V × impedance), 4% up to 630 kVA, 5% up to 1,000, then 6%. The cables behind it are added. Breakers are chosen above that | IEC 60909, simple form |
 | Earth fault | 0.95 × 230 V ÷ impedance of the loop must trip the breaker: 10 × type C, 20 × type D. When it is too small, an RCD of 30 or 300 mA or a leakage relay is added | BS 7671 regulation 411 |
 | Transformer | Load + room for growth, next size up | Common sizes 50 to 2,000 kVA |
@@ -139,7 +145,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - When sockets are added or taken away before the pipes are laid, the circuits are shared out again: the fewest circuits whose cable, pipe, breaker and work cost within 15% of the cheapest.
 - **Drawings.** S1/12 is socket 12 on circuit S1.
 
-## Tests: run all twelve after every change
+## Tests: run all thirteen after every change
 
     node ws-test-calc.js
     node ws-test-works.js
@@ -148,6 +154,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
     node ws-test-pipes.js
     node ws-test-number.js
     node ws-test-fields.js
+    node ws-test-supply.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -155,7 +162,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
     node ws-test-drawings.js
 
 - `ws-test-calc.js`: 696 checks against published table values and hand-worked sums, and 48 complete house designs.
-- `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,374 circuits) worked out again by a separate Python program. The Python program also checks that every point is reached once and that no line is longer than going to the nearest point each time. No mismatches on 28 December 2026.
+- `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,434 circuits, with demand by both methods, supply cable and earth wires) worked out again by a separate Python program. The Python program also checks that every point is reached once and that no line is longer than going to the nearest point each time. No mismatches on 28 December 2026.
 - `ws-test-drawings.js`: 2,072 checks of 32 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
 
 - `ws-test-path.js`: 437 checks of the path of a job with 67 houses drawn without doors: every room can be reached, every room gets its light, switch and sockets, nothing stands in a doorway or on another point, the pipe follows the order of the hand, cables that are too thin for the way are found, and the job is the same after it is saved and opened.
@@ -165,6 +172,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - `ws-test-pipes.js`: about 190,000 checks of single pipes: in all example houses pipes are deleted, moved, turned, joined from any point to any other and taken back in random order. Deleting takes out one pipe and leaves the others where they are, every point is reached once, and length, cable and voltage drop are the same as in a second, simple calculation. The same for the cable ways of big buildings. `node ws-test-pipes.js 5` takes other random steps.
 - `ws-test-number.js`: about 82,000 checks of the numbers: no number twice, the others keep theirs when one is deleted, a saved job keeps them, every number is found, copies hang on a wall of the right room and not in a door, the list of pipes has the metres of the materials.
 - `ws-test-fields.js`: 359 checks of the fields: readings, dates while they are typed, what counts as filled in, and that the window of every kind of part opens.
+- `ws-test-supply.js`: 422 checks of the supply: examples from outside the app (demand of a teaching example, the printed tables for armoured cable and for the energy of breakers), a motor worked out by hand, all example houses with one and three phases and all ways of counting, jobs from before.
 - `ws-test-connections.js`: 405,470 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
@@ -193,3 +201,10 @@ These show the app follows the method above. They do not show that the method ma
 1. In the step Tests the page was drawn again at every change. A date jumped back to the day as soon as the first figure of the year was typed, and the next field lost its place.
 2. "< 200" in the field for the earth rod disappeared without a word. The grey limits stood inside the empty fields and looked like readings. Now they stand under the fields.
 3. A tap on the prepaid meter did not open its window.
+4. The loop reading from live to earth was used for the short circuit from live to neutral. With an earth rod of 45 Ω every circuit failed. There are two readings now.
+5. The highest fault current was worked out from the highest impedance (288 A), so the check of the breakers and of the heat in the wires always passed.
+6. The demand of sockets was counted very low (200 W each, 40%). The guide method now stands beside it, and the higher number counts. Main switches of older jobs may grow, and the app says so when such a job is opened.
+7. The buried supply cable was rated like single wires in a conduit. For three phases of 100 A and 125 A it was too small.
+8. When a motor behind a second board starts, the volts lost in the cable to that board were left out.
+9. Impossible numbers, such as 40 hours a day, were accepted. The field now refuses them and says what it takes.
+10. The earth wire was always 16 mm², also for a supply of 50 mm². The socket of the cooker unit was not counted.
