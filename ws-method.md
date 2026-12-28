@@ -145,7 +145,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - When sockets are added or taken away before the pipes are laid, the circuits are shared out again: the fewest circuits whose cable, pipe, breaker and work cost within 15% of the cheapest.
 - **Drawings.** S1/12 is socket 12 on circuit S1.
 
-## Tests: run all thirteen after every change
+## Tests: run all fourteen after every change
 
     node ws-test-calc.js
     node ws-test-works.js
@@ -155,6 +155,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
     node ws-test-number.js
     node ws-test-fields.js
     node ws-test-supply.js
+    node ws-test-backup.js
     node ws-test-crosscheck.js
     python3 ws-test-crosscheck.py
     node ws-test-path.js
@@ -163,7 +164,7 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 
 - `ws-test-calc.js`: 696 checks against published table values and hand-worked sums, and 48 complete house designs.
 - `ws-test-crosscheck.js` and `ws-test-crosscheck.py`: 1,500 random designs (10,434 circuits, with demand by both methods, supply cable and earth wires) worked out again by a separate Python program. The Python program also checks that every point is reached once and that no line is longer than going to the nearest point each time. No mismatches on 28 December 2026.
-- `ws-test-drawings.js`: 2,072 checks of 32 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
+- `ws-test-drawings.js`: 2,108 checks of 32 houses, with one and two floors, with and without solar, one and three phases. Every circuit stands once on a door chart and on the single-line diagram, every text is on its paper, the PDF files open at the right places, sizes add up, no furniture stands in a doorway, and a job with two floors is the same after it is saved and opened.
 
 - `ws-test-path.js`: 437 checks of the path of a job with 67 houses drawn without doors: every room can be reached, every room gets its light, switch and sockets, nothing stands in a doorway or on another point, the pipe follows the order of the hand, cables that are too thin for the way are found, and the job is the same after it is saved and opened.
 - `ws-test-works.js`: 9,415 checks of the big buildings: 7 examples, each with 6 kinds of supply, cable and heat. The numbers of the tables fit the resistance of copper, the sums of every board and every cable are worked out a second time, every fault trips something, every area has enough light, every circuit stands in the cable schedule, on a board diagram and on a door chart, all materials are counted, and the job is the same after it is saved and opened.
@@ -173,7 +174,8 @@ What was taken from other programs: chains of lines, snapping and typed lengths 
 - `ws-test-number.js`: about 82,000 checks of the numbers: no number twice, the others keep theirs when one is deleted, a saved job keeps them, every number is found, copies hang on a wall of the right room and not in a door, the list of pipes has the metres of the materials.
 - `ws-test-fields.js`: 359 checks of the fields: readings, dates while they are typed, what counts as filled in, and that the window of every kind of part opens.
 - `ws-test-supply.js`: 422 checks of the supply: examples from outside the app (demand of a teaching example, the printed tables for armoured cable and for the energy of breakers), a motor worked out by hand, all example houses with one and three phases and all ways of counting, jobs from before.
-- `ws-test-connections.js`: 405,470 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
+- `ws-test-backup.js`: 772 checks of the house in a power cut: inverter, generator and both, in all example houses, with one and two floors: message, parts list, drawings, readings, house book, whole house on backup.
+- `ws-test-connections.js`: about 412,000 checks of the diagrams in many states. What flows into a part must flow out of it again, at every part, every pole and every joint. Power into the solar system equals power out. Nothing flows back into a dead ZESCO line. Each fault trips the right device. Motor starters hold themselves, never start by themselves after a power cut, and never close star and delta together. No mismatches on 27 December 2026.
 
 These show the app follows the method above. They do not show that the method matches a real house: that is what the Site check tab is for.
 
@@ -208,3 +210,13 @@ These show the app follows the method above. They do not show that the method ma
 8. When a motor behind a second board starts, the volts lost in the cable to that board were left out.
 9. Impossible numbers, such as 40 hours a day, were accepted. The field now refuses them and says what it takes.
 10. The earth wire was always 16 mm², also for a supply of 50 mm². The socket of the cooker unit was not counted.
+11. The link of neutral and earth in a power cut was only mentioned in two notes. Without it the RCD of the backup board cannot trip. It is now a question to answer, a part to buy, a symbol on the single-line diagram, two readings in the record of tests, and a yearly check in the house book.
+12. With the whole house on backup, the single-line diagram and the parts list left the inverter out.
+
+## Neutral and earth in a power cut
+
+- ZESCO joins neutral and earth at its transformer. When the inverter cuts the house off, this link is gone and the neutral floats. A fault to earth then finds no way back.
+- The link is made again beside the inverter, before the RCD, once, and only while the inverter runs alone. With ZESCO on it must be open: a fixed wire would trip the RCD.
+- "The inverter does it" counts only with the page of its manual. Otherwise the parts list holds a contactor with a contact closed at rest, at least 40 A and not smaller than the supply of the inverter.
+- The proof is a measurement: ZESCO cut off, neutral to earth at the backup board not more than 5 V, and the time of the RCD in this state. The 5 V is an app rule. The T button of an RCD works without the link, so it proves nothing here.
+- Basis: IET Code of Practice for Electrical Energy Storage Systems, IEC 60364-8-82, BS 7671 section 551. What ZS 791 asks for here has not been checked: requires professional verification.
